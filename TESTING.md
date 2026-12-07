@@ -5,3 +5,5 @@ Antes de este turno: 11 pruebas Node pasan y `npm run check` verifica sintaxis J
 Iteración actual: `npm test` pasó 16 pruebas y `npm run check` pasó. Prueba visual, controles con mando, FPS y distintas pantallas pendientes de verificación en dispositivo/navegador.
 
 La prueba de integración ahora guarda/reanuda un partido activo; pruebas automatizadas 16/16 y sintaxis aprobada. No se probó ejecución gráfica real ni entradas de mando físico.
+
+Se añadió workflow de GitHub Actions que ejecuta npm test y npm run check en cada push y PR. Estado de ejecución remota aún sin verificar.
