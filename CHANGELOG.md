@@ -12,3 +12,5 @@
 - Iteración adicional — iluminación y color de cielo dependientes del horario simulado (no verificados visualmente), prueba de integración del saque lateral.
 
 - Automatización de QA — GitHub Actions ejecuta pruebas y revisión de sintaxis en cada push y PR.
+
+- Calendario semanal — paso de tiempo y edad, estrés/hidratación/condición/salud, acción en interfaz y prueba de cambio de edad.
