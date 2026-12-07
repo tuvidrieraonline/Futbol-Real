@@ -18,7 +18,7 @@ Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Para ab
 - Sesión de definición de dos minutos con arquero que sigue la trayectoria del balón.
 - Primer partido juvenil de tres minutos con diez adversarios de campo, nueve compañeros de campo, tu futbolista y dos arqueros y pase dirigido a un compañero, marcador, reloj y dos tiempos.
 - Ampliación del barrio explorable hacia el oeste de la cancha.
-- Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y fuera de juego al intervenir tras el pase, faltas, tarjetas, tiros libres y penales básicos.
+- Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y fuera de juego al tocar o disputar tras el pase, faltas, tarjetas, tiros libres y penales básicos.
 - Acciones de alimentación, agua, gimnasio y trabajo según edad, con saldo y necesidades persistentes.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
 - Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
