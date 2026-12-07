@@ -31,10 +31,11 @@ Ejecución: `tests/menu-flow.test.js` dispara los mismos handlers de clic, naveg
 | Opción | Qué debería pasar | Qué pasó en la automatización | Qué se corrigió o falta |
 | --- | --- | --- | --- |
 | Continuar sin partida | Conservar el menú y explicar que no hay guardado | Quedó en menú; aviso «No hay una partida guardada» | Correcto en simulación; comprobar aviso visible en Chrome/Edge. |
+| Espacio de guardado | Seleccionar hasta tres carreras independientes | Las partidas 1 y 2 conservaron nombres y progreso distintos | Implementado y probado en memoria; probar almacenamiento real. |
 | Crear jugador | Aceptar nombre e iniciar carrera propia | «Emi», edad 12 y progreso nuevo; se guardó al iniciar | Se guarda el inicio; faltan atributos y apariencia configurables del GDD. |
 | Elegir país y club | Ofrecer clubes según origen y guardar selección | Argentina produjo cinco opciones; River Plate persistió. Uruguay/Peñarol iniciales comprobados | Los clubes son nombres sin planteles ni licencias; falta selección de academia realista. |
 | Empezar carrera | Quitar menú y habilitar mundo y acciones | Estado `started`, botones y guardado activos | Menú visual no verificado. |
-| Continuar con partida | Recuperar jugador, reloj, temporada y progreso al abrir otro proceso | Segunda instancia permaneció en menú hasta hacer clic; recuperó a Emi, un partido y tablas | Se retiró el autoinicio que impedía elegir nueva carrera; almacenamiento `file://` requiere prueba real. |
+| Continuar con partida | Recuperar jugador, reloj, temporada y progreso al abrir otro proceso | Segunda instancia permaneció en menú hasta hacer clic; recuperó a Emi, un partido y tablas en Partida 1, y otro personaje en Partida 2 | Se retiró el autoinicio; almacenamiento `file://` requiere prueba real. |
 | Explorar barrio | Desplazamiento y colisiones del escenario | Movimiento simulado llevó al personaje de la cancha a x < −40 | No se comprobó cámara, geometría ni obstáculos en navegador; barrio ficticio provisional. |
 | Colegio | Interacción cercana aumenta estudios una vez por día | Estudios +5 tras caminar y usar la interacción | Falta interior, clases y docentes del GDD. |
 | Casa | Interacción cercana modifica relación familiar | Familia +5 tras desplazarse al edificio | Falta interior y NPC familiares; acción de estado provisional. |
@@ -53,6 +54,6 @@ Ejecución: `tests/menu-flow.test.js` dispara los mismos handlers de clic, naveg
 | Teléfono: Banco | Consultar saldo e ingresos/gastos | Saldo y gasto de $30 se actualizaron | Consulta básica; falta banca, transacciones, deudas e impuestos. |
 | Teléfono: Estado físico | Mostrar necesidades y condición actual | Mostró condición 43% tras gimnasio | Consulta básica; faltan lesiones, higiene y evolución fisiológica. |
 | Guardar y cerrar | Serializar progreso sin duplicar cierre | Guardado persistió entre dos instancias; semana extra no duplicó historial | Dependencia de `localStorage` del navegador pendiente de validar en archivo local. |
-| Nueva carrera con guardado existente | Permitir elegir empezar de cero | El menú permaneció visible y la nueva jugadora inició con cero partidos | Falta soporte de múltiples partidas para evitar sustituir el guardado anterior. |
+| Nueva carrera con guardado existente | Preservar partida anterior al empezar otra | Partida 1 bloqueó sobrescritura; Partida 2 inició con cero partidos. Ambas se cargaron por separado | **Corregido:** tres espacios de guardado; verificar almacenamiento `file://` en Chrome/Edge. |
 
 Comparación con `GDD.md`: la ruta de crear, vivir, entrenar, jugar y observar consecuencias ya conecta sistemas básicos. Persisten ausentes el mundo abierto urbano real, interiores, humanos realistas, conversaciones libres, economía profunda, ligas/contratos, vida hasta retiro, multijugador y control/render medidos. Ver `TASKS.md` para criterios de aceptación concretos.
