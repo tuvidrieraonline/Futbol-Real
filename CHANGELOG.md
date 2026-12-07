@@ -18,3 +18,5 @@
 - v0.7 — temporada juvenil de 52 semanas, resultados independientes de academias ficticias, tabla ordenada, historial persistente, nueva temporada sin doble cierre y un partido por semana.
 
 - Corrección de temporada — semanas omitidas se simulan una vez; restauración de guardados previos no repite resultados de academias.
+
+- v0.8 — sanciones de fuera de juego por intervención, faltas y tarjetas, tiros libres y penales; entradas jugables, reanudación y tarjetas persistentes, autoguardado de partido y HTML de un archivo. Cobertura Node; visual real pendiente.
