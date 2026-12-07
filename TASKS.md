@@ -13,6 +13,8 @@
 - [x] Posición de fuera de juego al pase, intervención por toque y reinicio; faltas, tarjetas y penales con pruebas de reglas, integración y restauración simulada.
 - [x] Generación de HTML autocontenido sin dependencias de red con comprobación estática y sintáctica.
 
+- [x] Recorrido automatizado de menú, opciones visibles y teléfono; temporada actual/final persistida; calendario conectado al rival; etiqueta de mensajería provisional. Ver tabla de auditoría en TESTING.md.
+
 ## En curso
 
 - [ ] Verificar exhaustivamente reanudación de partido/entrenamiento activo en navegador. El guardado v0.3 serializa sesiones y valida sus campos básicos; falta prueba de interacción real.
@@ -23,12 +25,13 @@
 
 - [ ] Física/animación realista, colisiones corporales, control de todos los jugadores, interferencia sin contacto en fuera de juego y demás casos límite, sustituciones, lesiones y VAR donde proceda. Aceptación: partidos completos con reglas reproducibles y pruebas de casos límite.
 - [ ] Motor/pipeline visual PBR y assets originales/licenciados. Aceptación: medir 60 FPS en hardware definido, opciones escalables y acabado humano/urbano coherente.
+- [ ] Sustituir interacciones de colegio/casa por edificios e interiores jugables con NPC, horario, tareas y consecuencias; la prueba actual comprueba solo la acción de estado cerca del edificio.
 - [ ] Ciudades reales, interiores, navegación, vehículos y transportes. Aceptación: sectores explorables conectados, rutas y restricciones etarias verificadas.
 - [ ] Vida completa, NPC autónomos y conversaciones libres con validación de estado. Aceptación: decisiones y memoria persisten y repercuten causalmente.
 - [ ] Ligas, copas, contratos, carrera desde 12 años a retiro, generaciones y simulación autónoma del universo. Aceptación: temporadas completas reproducibles sin jugador.
-- [ ] Teléfono y economía completos, red social, mapas, banco, compras, viajes y contratos. Aceptación: funciones alteran estado persistente con pruebas de consistencia.
+- [ ] Teléfono completo: mensajes bidireccionales con memoria y estado validado, llamadas, red social, mapas, calendario editable, contactos, compras, viajes y contratos. Economía con banca operable, ingresos, deudas, impuestos, bienes e inversiones. Aceptación: cada acción altera el estado persistente con pruebas de consistencia; las consultas actuales de banco/calendario son parciales.
 - [ ] Controles configurables y acceso táctil/mando plenamente verificables. Aceptación: flujo completo operable en PC, móvil y tablet.
 - [ ] Carrera con amigos, backend, seguridad y multijugador persistente. Aceptación: sesiones simultáneas y reconciliación de estado.
 - [ ] Auditar derechos de marcas/clubes/datos antes de cualquier distribución comercial.
 
-**Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; después expandir disputa de fuera de juego, balones detenidos y calendario equilibrado.
+**Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; en paralelo, implementar mensajes bidireccionales persistentes y múltiples espacios de guardado para que nueva carrera no sustituya silenciosamente la anterior.
