@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEP, createTraining, createCareer, tickTraining, finishTraining, finishCareerMatch, careerAction, crossedGoal, stepBall, stepKeeper, keeperSave, decodeSave } from '../src/core.js';
+import { STEP, createTraining, createCareer, tickTraining, finishTraining, finishCareerMatch, careerAction, advanceWeek, crossedGoal, stepBall, stepKeeper, keeperSave, decodeSave } from '../src/core.js';
 const state = {name:'Emi',country:'Uruguay',club:'Peñarol',age:12,x:0,z:10,yaw:0,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15};
 const ball = {x:0,z:6,y:.22,vx:0,vz:0,vy:0};
 test('whole ball must cross goal line; high-speed shots use crossing coordinates', () => {
@@ -71,6 +71,14 @@ test('education, family and discipline affect match progression', () => {
   finishCareerMatch({ finished: true, resultRecorded: false, home: 0, away: 1 }, career, player);
   assert.equal(career.losses, 1);
   assert.equal(career.matches, 2);
+});
+test('weekly progression ages the player and basic needs affect health', () => {
+  const player = { ...state, minutes: 4 * 365 * 1440 - 5 * 1440, hunger: 90 };
+  const career = { ...createCareer(), hydration: 15 };
+  advanceWeek(player, career);
+  assert.equal(player.age, 16);
+  assert.equal(career.health, 96);
+  assert.ok(player.minutes > 4 * 365 * 1440);
 });
 test('life actions account for money, needs and age restrictions', () => {
   const player = { ...state, money: 30, hunger: 80, energy: 30 };
