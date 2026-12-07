@@ -8,3 +8,5 @@
 - Iteración actual — compañeros despejan balones sueltos, saques laterales/córners/saques de arco y chequeo parcial de fuera de juego en pase asistido; hidratación, salud, motivación, estrés, condición física, reputación, estudio, comidas, agua, gimnasio, trabajo condicionado a edad y economía básica; mejoras responsive de teléfono y HUD. La integración requiere prueba visual.
 
 - v0.6 — sesiones activas en guardado local v0.3 con recuperación de partido/entrenamiento, migración previa; integración de acciones de vida, reinicios y fuera de juego parcial. Responsive en móvil/tablet sin comprobación visual en dispositivo.
+
+- Iteración adicional — iluminación y color de cielo dependientes del horario simulado (no verificados visualmente), prueba de integración del saque lateral.
