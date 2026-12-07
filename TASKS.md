@@ -13,7 +13,7 @@
 - [x] Posición de fuera de juego al pase, intervención por toque y reinicio; faltas, tarjetas y penales con pruebas de reglas, integración y restauración simulada.
 - [x] Generación de HTML autocontenido sin dependencias de red con comprobación estática y sintáctica.
 
-- [x] Recorrido automatizado de menú, opciones visibles y teléfono; temporada actual/final persistida; calendario conectado al rival; etiqueta de mensajería provisional. Ver tabla de auditoría en TESTING.md.
+- [x] Recorrido automatizado de menú, opciones visibles y teléfono; temporada actual/final persistida; calendario conectado al rival; tres espacios de guardado independientes y protegidos; etiqueta de mensajería provisional. Ver tabla de auditoría en TESTING.md.
 
 ## En curso
 
@@ -34,4 +34,4 @@
 - [ ] Carrera con amigos, backend, seguridad y multijugador persistente. Aceptación: sesiones simultáneas y reconciliación de estado.
 - [ ] Auditar derechos de marcas/clubes/datos antes de cualquier distribución comercial.
 
-**Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; en paralelo, implementar mensajes bidireccionales persistentes y múltiples espacios de guardado para que nueva carrera no sustituya silenciosamente la anterior.
+**Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; en paralelo, implementar mensajes bidireccionales persistentes con eventos validados y control de otros NPC.
