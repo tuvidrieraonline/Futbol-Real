@@ -123,6 +123,19 @@ export function careerAction(state, career, action) {
   }
   return 'Acción no disponible.';
 }
+export function advanceWeek(state, career) {
+  state.minutes += 7 * 1440;
+  state.age = clamp(12 + Math.floor(state.minutes / (365 * 1440)), 12, 60);
+  state.energy = clamp(state.energy + 30, 0, 100);
+  state.hunger = clamp(state.hunger + 15, 0, 100);
+  career.hydration = clamp(career.hydration - 10, 0, 100);
+  career.stress = clamp(career.stress - 3, 0, 100);
+  career.fitness = clamp(career.fitness - 1, 0, 100);
+  if (career.hydration < 15 || state.hunger > 85) {
+    career.health = clamp(career.health - 4, 0, 100);
+  }
+  return `Pasó una semana. Tenés ${state.age} años, ${Math.round(career.health)}% de salud.`;
+}
 // Swept line test prevents high-speed shots from skipping the goal line.
 export function crossedGoal(before, after) {
   for (const side of [-1, 1]) {
