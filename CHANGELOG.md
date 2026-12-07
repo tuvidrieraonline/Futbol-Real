@@ -21,3 +21,4 @@
 
 - v0.8 — sanciones de fuera de juego por intervención, faltas y tarjetas, tiros libres y penales; entradas jugables, reanudación y tarjetas persistentes, autoguardado de partido y HTML de un archivo. Cobertura Node; visual real pendiente.
 - v0.9 — tabla y tablas finales en teléfono, rival semanal en calendario, mensajes identificados como provisionales, elección de continuar o nueva carrera desde el menú, actualización inmediata de acciones al cerrar teléfono y prueba integral automatizada del recorrido.
+- v0.9.1 — tres espacios de guardado con protección ante sobrescritura accidental y carga por espacio; la primera mantiene compatibilidad con guardados anteriores.
