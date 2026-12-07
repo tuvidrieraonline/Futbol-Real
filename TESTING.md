@@ -9,3 +9,5 @@ La prueba de integración ahora guarda/reanuda un partido activo; pruebas automa
 Se añadió workflow de GitHub Actions que ejecuta npm test y npm run check en cada push y PR. Estado de ejecución remota aún sin verificar.
 
 Tras avance semanal: 17 pruebas Node pasaron y sintaxis JS pasó. La interfaz aún no tiene prueba visual en navegador real.
+
+Intento de verificación visual local: `chromium --headless` no pudo iniciar. El lanzador `/usr/bin/chromium` apunta a `/usr/lib/chromium/chromium`, binario ausente. La prueba visual sigue pendiente, sin captura ni medición de FPS.
