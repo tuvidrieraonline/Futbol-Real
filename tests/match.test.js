@@ -4,6 +4,8 @@ import { createMatch, advanceMatch, recordGoal } from '../src/match.js';
 
 test('match counts goals for the correct side and finishes only once', () => {
   const match = createMatch();
+  assert.equal(match.teammates.length, 9);
+  assert.equal(match.opponents.length, 10);
   match.active = true;
   const player = { x: 0, z: 12 };
   const ball = { x: 0, z: 0, y: 2, vx: 0, vz: 0, vy: 0 };
