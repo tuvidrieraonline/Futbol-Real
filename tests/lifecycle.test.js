@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import * as core from '../src/core.js';
 import * as matchLogic from '../src/match.js';
+import * as seasonLogic from '../src/season.js';
 
 test('career starts, training pauses, finishes, saves and loads through UI handlers', () => {
   const storage=new Map(), listeners={}, elements=new Map();
@@ -19,7 +20,7 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
     return elements.get(id);
   }
   const window={addEventListener:(name,fn)=>listeners[name]=fn};
-  const context=vm.createContext({...core,...matchLogic,window,
+  const context=vm.createContext({...core,...matchLogic,...seasonLogic,window,
     document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
@@ -51,6 +52,11 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   assert.equal(window.futbolReal.snapshot().ball.x,18);
   vm.runInContext('for(let i=0;i<21601;i++)simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().match.finished,true);
+  for(let week=0;week<52;week++) element('week').click();
+  assert.equal(window.futbolReal.snapshot().career.seasonHistory.length,1);
+  element('load').click();
+  assert.equal(window.futbolReal.snapshot().career.season.number,2);
+  assert.equal(window.futbolReal.snapshot().career.seasonHistory.length,1);
   listeners.blur();
   assert.equal(window.futbolReal.snapshot().paused,true);
 });
