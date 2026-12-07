@@ -50,7 +50,7 @@ Conectar un mando y pulsar un botón para que el navegador lo detecte. Mandos si
 
 ## Pruebas
 
-Node.js 22 o superior: `npm test` y `npm run check`.
+Node.js 22 o superior: `npm test` y `npm run check`. `npm run build` regenera el HTML descargable; `npm run smoke` comprueba las rutas servidas por HTTP. Ver [arquitectura](ARCHITECTURE.md) y [mapa de 32 etapas](ROADMAP.md).
 
 ## Estado visual y alcance
 

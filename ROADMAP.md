@@ -1,11 +1,57 @@
-# Ruta integral
+# Mapa maestro de desarrollo — 32 etapas
 
-Los requisitos completos están en GDD.md y AGENTS.md. Cada fase termina solo cuando sus criterios de TASKS.md están validados; luego se continúa inmediatamente.
+Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza **todo el juego objetivo**; una etapa se trabaja únicamente cuando el usuario la solicita, con sus dependencias estrictas. Los catorce módulos objetivo son `render`, `physics`, `input`, `football`, `world`, `characters`, `life`, `economy`, `ai`, `competitions`, `ui`, `audio`, `persistence` y `multiplayer`. Cada sistema usa contratos entre módulos y el mismo estado persistente; no se crean prototipos aislados para descartarlos. La numeración no implica que haya que rehacer lo implementado ni que una etapa anterior esté terminada.
 
-1. Fundamentos: simulación desacoplada del render, estados persistentes/versionados, pruebas reales de navegador, compatibilidad de controles, CI.
-2. Fútbol: reglas y eventos completos, posesión y física, IA táctica, cuerpo y pelota, porteros, formación, entrenamiento, progresión y pruebas de partidos completos.
-3. Mundo: diseño verificable de barrio, ciudades reales por sectores, interiores, agentes, transporte y viaje; streaming y navegación.
-4. Vida y carrera: necesidades, calendario/edad, relaciones/decisiones, economía, educación, salud, profesión y mundo deportivo autónomo.
-5. Presentación: motor y pipeline PBR, humanos originales/legales, esqueleto y animación, escenarios, iluminación, clima, sonido, cinemática y opciones gráficas.
-6. Conectividad: infraestructura, conversación libre con validación, persistencia de cuenta y carrera compartida, multiplayer autoritativo.
-7. Calidad: medir hardware real, compatibilidad PC/móvil/tablet/mandos, balance, estabilidad, contenido y pruebas de aceptación completas.
+**Estados permitidos:** `pendiente` (sin sistema integrable), `implementación parcial` (existe un subconjunto real, falta aceptación) y `completada/verificada` (todos los criterios, integración y pruebas reales exigibles cumplidos). La etapa 01 está solicitada y **en implementación parcial**. Un pase de pruebas Node no acredita gráficos, FPS ni mandos físicos. Los recursos geométricos y la ciudad ficticia actuales son provisionales.
+
+| Etapa | Sistema y módulo dueño | Depende de | Estado | Criterio comprobable para completarla |
+| --- | --- | --- | --- | --- |
+| 01 | Arquitectura, contratos, estado, eventos, escenas y configuración (`src/architecture/` y módulos de dominio) | — | implementación parcial | Render, simulación y controles separados; estado único, migraciones y eventos sin ciclos; versión actual preservada con pruebas de integración, compilación y ejecución local. |
+| 02 | Menú, identidad, origen, club y espacios de carrera (`ui`, `characters`, `persistence`) | 01 | implementación parcial | Creación y continuación sin pérdida, configuraciones y apariencia persistentes; flujo completo probado en navegador. |
+| 03 | Teclado, mouse, mando y táctil configurables (`input`) | 01 | implementación parcial | Todas las acciones jugables y menús operables, remapeo persistente, detección y pruebas en PC, móvil y tablet. |
+| 04 | Renderizado 3D y cámara (`render`) | 01 | implementación parcial | Escenas/representaciones desacopladas, cámaras y escalado gráfico, medición visual y de rendimiento en hardware definido. |
+| 05 | Pipeline de recursos humanos/urbanos con derechos (`render`, `characters`, `world`) | 01, 04 | pendiente | Assets originales/licenciados, LOD y texturas de alta calidad integrados; inventario de licencias y sustitución de recursos provisionales. |
+| 06 | Anatomía, locomoción, animación y expresiones (`characters`, `render`) | 04, 05 | implementación parcial | Humanos anatómicos con esqueleto, locomoción y expresiones naturales, transiciones y pruebas visuales; los cuerpos geométricos actuales son temporales. |
+| 07 | Física y colisiones compartidas (`physics`) | 01 | implementación parcial | Paso fijo, balón/cuerpo/postes/redes/terreno, contactos reproducibles y pruebas de conservación y casos extremos. |
+| 08 | Control futbolístico, técnica y balón (`football`, `input`) | 03, 07 | implementación parcial | Pases, centros, remates, regates, controles orientados, desmarques y defensa bajo control individual/colectivo, verificados en partido. |
+| 09 | Compañeros y rivales tácticos (`football`, `ai`) | 08 | implementación parcial | Formaciones, roles y decisiones tácticas contextuales reproducibles; sin jugadores que se queden inactivos. |
+| 10 | Arbitraje y reglas (`football`) | 07, 08, 09 | implementación parcial | Faltas, tarjetas, penales, tiros libres, fuera de juego, saques y VAR donde corresponda, con interferencias, reposiciones y pruebas reglamentarias. |
+| 11 | Arqueros y acciones a balón parado (`football`, `characters`) | 07, 10 | implementación parcial | Porteros, barreras, córners y penales jugables con despejes/atascadas y colisiones; casos extremos verificados. |
+| 12 | Entrenamientos, fatiga y lesiones deportivas (`football`, `life`) | 08, 11 | implementación parcial | Ejercicios diferenciados, carga/recuperación/lesión y consecuencias persistentes en la carrera. |
+| 13 | Cantera y temporada juvenil (`competitions`) | 01, 10 | implementación parcial | Categorías infantiles/juveniles, fixture equilibrado, tabla e historial persistentes, avance autónomo e idempotencia al cargar. |
+| 14 | Pirámide profesional Argentina/Uruguay (`competitions`) | 13 | pendiente | Reservas, divisiones, ascensos/descensos y calendarios completos simulados independientemente del jugador. |
+| 15 | Fichajes, contratos, agentes y salarios (`competitions`, `economy`) | 14, 23 | pendiente | Mercado, representantes/captadores, acuerdos y pagos validados, persistentes y con resultados no garantizados. |
+| 16 | Copas, selecciones, premios y patrocinios (`competitions`) | 14, 15 | pendiente | Clasificación, convocatorias, calendario internacional y reconocimiento con reglas verificadas y derechos respetados. |
+| 17 | Primera ciudad real: Uruguay (`world`) | 01, 04 | pendiente | Sectores referenciados legalmente, explorables, cargados por proximidad, navegación y lugares interactivos. El barrio ficticio actual es provisional. |
+| 18 | Primera ciudad real: Argentina (`world`) | 17 | pendiente | Sectores explorables argentinos con conexiones, arquitectura/escala verificadas y persistencia de ubicaciones. |
+| 19 | Interiores, clubes, escuelas, hospitales y comercios (`world`, `life`) | 17, 18 | pendiente | Entrar/salir, horarios, NPC y servicios funcionales en lugares interiores; pruebas de navegación y consecuencias. |
+| 20 | Transporte, viajes y límites de edad (`world`, `economy`) | 19, 23 | pendiente | Caminar, bicicleta, transporte público, auto/taxi/avión, costes, rutas y restricciones de edad coherentes. |
+| 21 | Necesidades, cuerpo, salud e higiene (`life`) | 01 | implementación parcial | Alimentación, agua, sueño, crecimiento, músculo, enfermedad/higiene/estrés y recuperación con consecuencias calibradas. |
+| 22 | Estudios, familia, amistad y pareja (`life`, `characters`) | 21 | implementación parcial | Relaciones, memoria y actividades con tiempo, ubicación y oportunidades persistentes; NPC reales, sin acciones abstractas solamente. |
+| 23 | Economía personal y obligaciones (`economy`) | 01, 21 | implementación parcial | Ingresos/gastos, bienes, inversiones, deudas, impuestos y negocios conciliables; transacciones idempotentes. |
+| 24 | Teléfono y aplicaciones operables (`ui`, dominios) | 02, 13, 23 | implementación parcial | Mensajes/calls/redes/noticias/mapas/calendario/contactos/banco/compras/viajes/contratos/estadísticas conectados a operaciones reales; avisos fijos actuales son provisionales. |
+| 25 | NPC autónomos con personalidad y memoria (`ai`, `characters`) | 19, 22 | pendiente | Objetivos, agenda, relaciones, estados emocionales y economía individuales que evolucionen sin el usuario. |
+| 26 | Conversaciones libres y eventos IA (`ai`, `ui`) | 24, 25 | pendiente | Diálogo libre coherente, memoria resumida/caché y propuestas de eventos; el motor valida cada cambio de estado sin gastos no autorizados. |
+| 27 | Sonido ambiental, comentarios y cinemáticas (`audio`, `render`) | 04, 06, 17 | pendiente | Audio espacial, mezcla adaptable y cinemáticas dinámicas integradas a decisiones reales, con activos licenciados. |
+| 28 | Luz, clima, materiales PBR y rendimiento visual (`render`, `world`) | 04, 05, 17 | implementación parcial | Ciclo día/noche, clima, sombras/reflejos/PBR, opciones escalables y 60 FPS medidos (hasta 120 si el hardware permite). La luz básica actual no cumple el acabado. |
+| 29 | Vida entera, retiro y generaciones (`life`, `competitions`) | 14, 21, 22, 23 | pendiente | Evolución de 12 años a retiro/vejez, profesión posterior y nuevos talentos con continuidad temporal y guardados verificables. |
+| 30 | Carrera cooperativa con amigos (`multiplayer`) | 01, 13, 29 | pendiente | Invitaciones, sesión compartida y conflictos de progreso resueltos sin duplicar resultados; pruebas de dos clientes. |
+| 31 | Universo persistente online seguro (`multiplayer`, `persistence`) | 25, 30 | pendiente | Servidor autoritativo, cuentas, sincronización y validación de comandos, seguridad, recuperación y pruebas concurrentes. |
+| 32 | Calidad integral y publicación (`testing`, todos los módulos) | 01–31 | implementación parcial | Matriz completa automatizada y manual, consola limpia, dispositivos/controles, accesibilidad, licencias, balance, estabilidad y FPS medidos; ningún requisito del GDD queda sin verificar. |
+
+## Correspondencia con el GDD
+
+| Requisito del GDD | Etapas / módulos responsables |
+| --- | --- |
+| Comienzo a los 12 años, carrera con fracaso posible y continuidad generacional | 02 `characters`, 13–16 `competitions`, 21–23 y 29 `life/economy` |
+| Partido once contra once, técnica, física, IA, reglas, lesiones, entrenamiento | 07 `physics`, 08–12 `football/ai/characters` |
+| Uruguay y Argentina, lugares, transporte y restricciones por edad | 17–20 `world`, 21–23 `life/economy` |
+| Necesidades, estudios, relaciones, decisiones y economía | 21–23 `life/economy`, 25 `ai` |
+| Universos deportivos independientes, fichajes, selecciones y generaciones | 13–16 y 29 `competitions`, 23 `economy` |
+| NPC con memoria, diálogo libre y eventos validados | 25–26 `ai`, 01 `architecture`, 24 `ui` |
+| Teléfono y aplicaciones conectadas a la simulación | 24 `ui` y módulos de cada operación, 01 `persistence` |
+| Gráficos humanos/urbanos realistas, día/noche, clima, sonido y cinemáticas | 04–06 y 28 `render/characters`, 17–19 `world`, 27 `audio` |
+| Web primero, teclado/mando/táctil, carrera con amigos, online seguro | 01–03 `architecture/input`, 30–31 `multiplayer` |
+| 60–120 FPS, pantallas, controles, derechos y calidad de entrega | 05, 28 y 32 `render/testing` |
+
+El progreso real, las pruebas y el siguiente paso de **la etapa solicitada** se registran en `PROGRESS.md`, `TASKS.md` y `TESTING.md`; no avanzar automáticamente a una etapa distinta.

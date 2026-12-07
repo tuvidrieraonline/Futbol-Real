@@ -6,19 +6,22 @@ ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
 css = (ROOT / 'src/style.css').read_text(encoding='utf-8')
 modules = []
-for name in ('season', 'core', 'match', 'game'):
+for name in ('physics', 'season', 'competitions', 'economy', 'life', 'core', 'ai', 'match', 'football', 'world', 'characters', 'render', 'architecture/event-bus', 'architecture/config', 'architecture/game-state', 'architecture/scene-manager', 'persistence', 'input', 'ui', 'audio', 'game'):
     source = (ROOT / 'src' / f'{name}.js').read_text(encoding='utf-8')
     exports = re.findall(r'^export (?:function|const)\s+(\w+)', source, re.MULTILINE)
+    for names in re.findall(r'^export \{([^}]+)\};$', source, re.MULTILINE):
+        exports.extend((parts[1] + ': ' + parts[0]) if len(parts := name.strip().split(' as ')) == 2 else parts[0] for name in names.split(','))
+    source = re.sub(r'^export \{[^}]+\};\n', '', source, flags=re.MULTILINE)
     source = re.sub(
-        r"^import \{([^}]+)\} from './(\w+)\.js';\s*$",
-        lambda match: f"const {{{match.group(1)}}} = {match.group(2)}Module;\n",
+        r"^import \{([^}]+)\} from '(?:\./|\.\./)(?:architecture/)?([\w-]+)\.js';\s*$",
+        lambda match: f"const {{{match.group(1)}}} = {match.group(2).replace('-', '_')}Module;\n",
         source, flags=re.MULTILINE,
     )
     source = re.sub(r'^export\s+', '', source, flags=re.MULTILINE)
     if re.search(r'^import |^export ', source, flags=re.MULTILINE):
         raise ValueError(f'Unexpected module syntax in {name}.js')
     modules.append(
-        f"const {name}Module = (() => {{\n{source}\nreturn {{{', '.join(exports)}}};\n}})();"
+        f"const {name.split('/')[-1].replace('-', '_')}Module = (() => {{\n{source}\nreturn {{{', '.join(exports)}}};\n}})();"
     )
 
 html = html.replace('<link rel="stylesheet" href="src/style.css">',

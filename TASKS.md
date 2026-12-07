@@ -35,3 +35,14 @@
 - [ ] Auditar derechos de marcas/clubes/datos antes de cualquier distribución comercial.
 
 **Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; en paralelo, implementar mensajes bidireccionales persistentes con eventos validados y control de otros NPC.
+
+## Etapa 01 solicitada — arquitectura
+
+- [x] Inspección de módulos, commits locales y correspondencia de archivos en GitHub `main`.
+- [x] Separación de simulación física y render; mundo y personajes provisionales fuera del coordinador; módulos de dominio reutilizables.
+- [x] Contratos de estado único, eventos, escenas y configuración; guardados v3 con tres espacios y migración.
+- [x] Pruebas de regresión, imports acíclicos, compilación y servidor HTTP local.
+- [x] Mapa de 32 etapas con GDD y criterios verificables en ROADMAP.md.
+- [ ] Verificación real en navegador WebGL, consola, controles y pantalla; Chromium de este entorno carece del binario, navegador remoto previo rechaza localhost. No marcar etapa 01 como completada/verificada aún.
+
+**Siguiente subtarea de la etapa 01:** abrir el HTML y el servidor en Chrome/Edge real, recorrer menú/partido/guardado y corregir regresiones antes de actualizar el estado de la etapa. No iniciar etapa 02 sin solicitud.

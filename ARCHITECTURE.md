@@ -1,9 +1,46 @@
-# Arquitectura técnica actual y objetivo
+# Arquitectura técnica — etapa 01
 
-## Actual
+## Límite actual
 
-`index.html` presenta interfaz, `src/style.css` estilos, `src/game.js` render WebGL 1 y control/estado interactivo, `src/core.js` simulación y serialización, `src/match.js` partido juvenil y `tests/` pruebas Node. Se sirve por HTTP como módulos ES. No hay dependencias externas ni backend. El guardado v0.3 utiliza localStorage para carrera, balón, cámara y sesiones activas, valida campos al cargar y migra v0.1/v0.2. El objetivo de 120 pasos de simulación por segundo limita el paso temporal; no es evidencia de FPS renderizados.
+La entrada web es `index.html` → `src/game.js`. Este último coordina el bucle de simulación fija, los eventos de interfaz, el menú y las acciones de partida. `src/render.js` solo dibuja a partir de una vista del estado vivo: no avanza el reloj, el partido ni la carrera. `src/physics.js`, reglas de dominio y proyecciones de interfaz son módulos ES sin DOM. No hay backend ni multijugador operativo. El arte geométrico, el barrio ficticio y las señales sintetizadas de audio son **provisionales**.
 
-## Evolución objetivo
+## Contratos y dueños
 
-Separar motor de simulación determinista y reglas verificables, representación del mundo, render/animación/sonido, controles, UI, persistencia/versionado y red. Mantener datos de carrera coherentes en un único sistema transaccional. Para multijugador, servidor autoritativo con validación de comandos. Para NPC con conversación libre, la salida de IA propone acciones y el motor de reglas valida antes de alterar el mundo. Streaming de sectores y nivel de detalle para hardware variable. Evaluar motor gráfico y pipeline de assets con prototipo medido antes de migrar la base actual.
+| Módulo | Interfaz actual | Responsabilidad y límite |
+| --- | --- | --- |
+| `src/architecture/game-state.js` | `createGameState(initial, events)` → `current`, `replace`, `update`, `snapshot` | Raíz única mutable: jugador, balón, carrera, partido, entrenamiento, arqueros y cámara. `replace` conserva la identidad de la raíz al cargar; `update` valida un borrador antes de aplicarlo. |
+| `src/architecture/event-bus.js` | `createEventBus()` → `on`, `once`, `off`, `emit` | Eventos síncronos desacoplados, con fallas agrupadas si no hay manejador de error. |
+| `src/architecture/scene-manager.js` | `createSceneManager()` → `transition`, `setOverlay`, `current`, `paused` | Escenas menú, mundo, entrenamiento y partido; teléfono como superposición que pausa. Rechaza transiciones inválidas. |
+| `src/architecture/config.js` | `createConfig(overrides)` | Configuración validada de paso, límite de delta, píxeles, cámara, cancha y esquema de guardado; valores comunes sin copias divergentes. |
+| `src/render.js` | `createRenderer(canvas,{onFps,maxPixelRatio})` → `drawFrame`, `buildings` | WebGL y cámara; lee el estado compartido. No cambia la simulación. |
+| `src/world.js` | `buildWorld({add,cube,sphere,...})` | Escena geométrica provisional y huellas de edificios; la colisión usa esas mismas huellas. |
+| `src/characters.js` | `drawHuman(...)` | Representación humana geométrica provisional, sin animación esquelética definitiva. |
+| `src/physics.js` | `STEP`, `PITCH`, `clamp`, `stepBall`, `crossedGoal`, `stepKeeper`, `keeperSave` | Física pura de balón/arquero y dimensiones inmutables de la cancha. |
+| `src/input.js` | `createInputState`, `movementIntent`, `bindKeyboard` | Estado transitorio de teclas/táctil e intención de movimiento; el adaptador de mando permanece en el coordinador. |
+| `src/football.js` y `src/match.js` | `createMatch`, `advanceMatch`, sanciones/reanudaciones y resultados | Interfaz estable y reglas actuales del partido. |
+| `src/ai.js` | `moveOpponent` | Política local determinista de persecución/posición; NPC autónomos y conversaciones siguen pendientes. |
+| `src/competitions.js` y `src/season.js` | fixture, tabla, resultado y avance anual | Interfaz estable y simulación juvenil existente. |
+| `src/life.js` y `src/economy.js` | `careerAction`, `spend`, `earn` | Decisiones de vida y contabilidad básica que mutan las referencias de la misma raíz. |
+| `src/ui.js` | `phoneView(app,current)` | Texto del teléfono derivado del estado; el coordinador conecta botones reales. |
+| `src/audio.js` | `createAudioSystem(events,{contextFactory})` | Puerto opcional Web Audio; señales provisionales en eventos de tiro/gol, sin archivos o servicios externos. |
+| `src/persistence.js` | `createSaveStore`, `decodeGameSave`, `restoreMatch`, `restoreTraining` | Tres espacios v3, lectura de v01/v02 en el primero, validación y restauración coherente. |
+| `src/multiplayer.js` | `validateCommand` | **Solo contrato de protocolo**; valida envolventes de comandos, no existe transporte, servidor ni modo online. |
+| `src/core.js` | `createCareer`, `advanceWeek`, `finishCareerMatch`, etc. | Orquestación de carrera existente y exportaciones de compatibilidad. Se migrará internamente en la etapa dueña sin quebrar guardados. |
+
+`game.js` mantiene alias locales de los objetos vivos por compatibilidad con el bucle existente; cuando carga o crea partido, entrenamiento o balón, sincroniza esos alias con `gameState.current`. El guardado toma una instantánea de esa raíz. El render recibe referencias de lectura y el bus solo comunica hechos; ningún módulo de dominio importa `game.js` o `render.js`. `tests/architecture.test.js` recorre el grafo de imports para rechazar ciclos.
+
+## Eventos y estados
+
+Los eventos usados ahora incluyen `scene:changed`, `scene:overlay`, `state:replaced`, `state:updated`, `save:written`, `save:loaded`, `training:started`, `training:finished`, `match:started`, `match:finished`, `football:kick`, `football:goal` y `ui:notification`. Los módulos no deben alterar resultados a partir de textos de interfaz: las reglas deciden primero, el evento informa después.
+
+El partido y entrenamiento solo pueden iniciarse desde mundo; el teléfono es una superposición de pausa. El estado de escena se reconstruye del partido/entrenamiento guardado al continuar. El formato serializado conserva `version:3`, jugador, balón, carrera, partido, entrenamiento, arqueros, cámara y último toque; `decodeGameSave` normaliza valores y partidas antiguas. `createSaveStore` conserva las claves `futbol-real-v03`, `-2` y `-3`.
+
+## Construcción y verificación
+
+- `npm run check`: sintaxis de todos los módulos `src/`.
+- `npm test`: reglas, arquitectura sin ciclos, render sin mutación, recuperación de estados y recorrido de menú/partido/temporada con DOM/WebGL simulado.
+- `npm run build`: genera `dist/Futbol-Real.html` a partir de los mismos módulos, sin entradas remotas.
+- `npm run smoke`: servidor HTTP efímero y respuesta 200 para entrada, módulo de juego y HTML único.
+- `npm start`: servidor local para prueba manual WebGL en navegador real.
+
+La compatibilidad visual, controles físicos y FPS deben verificarse en Chrome/Edge cuando haya un navegador ejecutable. La etapa 01 permanece en **implementación parcial** hasta esa aceptación; las etapas 02–32 conservan sus propias funciones y criterios en `ROADMAP.md`.

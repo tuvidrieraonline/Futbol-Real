@@ -6,6 +6,15 @@ import { readFileSync } from 'node:fs';
 import * as core from '../src/core.js';
 import * as matchLogic from '../src/match.js';
 import * as seasonLogic from '../src/season.js';
+import { createRenderer } from '../src/render.js';
+import { phoneView } from '../src/ui.js';
+import { createAudioSystem } from '../src/audio.js';
+import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
+import { createEventBus } from '../src/architecture/event-bus.js';
+import { createConfig } from '../src/architecture/config.js';
+import { createGameState } from '../src/architecture/game-state.js';
+import { createSceneManager } from '../src/architecture/scene-manager.js';
+import { createSaveStore, decodeGameSave } from '../src/persistence.js';
 
 test('career starts, training pauses, finishes, saves and loads through UI handlers', () => {
   const storage=new Map(), listeners={}, elements=new Map();
@@ -20,7 +29,7 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
     return elements.get(id);
   }
   const window={addEventListener:(name,fn)=>listeners[name]=fn};
-  const context=vm.createContext({...core,...matchLogic,...seasonLogic,window,
+  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,window,
     document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
@@ -32,6 +41,7 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   assert.equal(window.futbolReal.snapshot().state.name,'Emi');
   element('training').click();
   assert.equal(window.futbolReal.snapshot().training.active,true);
+  assert.equal(vm.runInContext('gameState.current.training===training && gameState.current.ball===ball',context),true);
   vm.runInContext('render(16)',context);
   element('phoneBtn').click();
   const remaining=window.futbolReal.snapshot().training.remaining;
@@ -45,9 +55,11 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   assert.equal(window.futbolReal.snapshot().career.sessions,1);
   element('match').click();
   assert.equal(window.futbolReal.snapshot().match.active,true);
+  assert.equal(vm.runInContext('gameState.current.match===match && gameState.current.ball===ball',context),true);
   element('save').click();
   element('load').click();
   assert.equal(window.futbolReal.snapshot().match.active,true);
+  assert.equal(vm.runInContext('gameState.current.state===state && gameState.current.match===match',context),true);
   // A flagged teammate is restored by index, and the whistle only sounds at touch.
   vm.runInContext(`match.teammates[0].x=0;match.teammates[0].z=18;
     state.x=0;state.z=2;ball.x=0;ball.z=3;ball.y=.22;

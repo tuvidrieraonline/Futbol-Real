@@ -1,4 +1,5 @@
-import { clamp, PITCH } from './core.js';
+import { clamp, PITCH } from './physics.js';
+import { moveOpponent } from './ai.js';
 
 export function createMatch() {
   const positions = [
@@ -38,16 +39,7 @@ export function advanceMatch(match, ball, player, dt) {
   for (const opponent of match.opponents) {
     if (match.cards.away[`away-${match.opponents.indexOf(opponent)}`]?.red) continue;
     const chasing = nearest.indexOf(opponent) < 2;
-    const targetX = chasing ? ball.x : opponent.baseX + clamp(ball.x * .16, -3, 3);
-    const targetZ = chasing ? ball.z : opponent.baseZ + clamp(ball.z * .12, -4, 4);
-    const dx = targetX - opponent.x;
-    const dz = targetZ - opponent.z;
-    const distance = Math.hypot(dx, dz);
-    if (distance > .5) {
-      const travel = Math.min(2.8 * dt, distance - .5);
-      opponent.x = clamp(opponent.x + dx / distance * travel, -17, 17);
-      opponent.z = clamp(opponent.z + dz / distance * travel, -31, 31);
-    }
+    moveOpponent(opponent, ball, dt, chasing);
     if (chasing && Math.hypot(ball.x - opponent.x, ball.z - opponent.z) < 1.05 && ball.y < .55 && !match.possessionCooldown) {
       const pending = match.pendingOffside;
       const flagged = pending?.side === 'home' ? match.teammates[pending.receiverIndex] : null;

@@ -1,6 +1,19 @@
 # Fútbol Real — instrucciones permanentes
 
-El encargo del usuario es construir el videojuego entero, no detenerse al completar una versión. Trabajar autónomamente mientras haya capacidad de ejecución. Continuar desde el último avance real, inspeccionar código, commits y documentación antes de modificar, conservar funcionalidades existentes, resolver errores y seguir con la siguiente tarea. No pedir aprobación para decisiones técnicas ordinarias ni repetir preguntas resueltas. No declarar el juego completo hasta cumplir todos los criterios de GDD.md. Los recursos provisionales deben quedar identificados para reemplazo. No comprar servicios, incurrir en gastos, cambiar voluntariamente a modelos más caros ni usar propiedad intelectual sin autorización. El usuario autoriza agentes paralelos para trabajos independientes. Probar y documentar cada sistema antes de declararlo implementado. Subir avances verificados a GitHub, actualizar TASKS.md, PROGRESS.md, CHANGELOG.md y TESTING.md y seguir. Si hay un límite técnico real, dejar la próxima tarea concreta y el estado exacto del proyecto.
+## Protocolo de 32 etapas (instrucción vigente)
+
+Trabajar siempre sobre el último `main` de `tuvidrieraonline/Futbol-Real`. Ejecutar **exclusivamente la etapa solicitada por el usuario** y sus dependencias estrictamente necesarias; no iniciar otra etapa por cuenta propia. El mapa maestro está en `ROADMAP.md`, que conserva exactamente 32 etapas con estado `pendiente`, `implementación parcial` o `completada/verificada`. Una etapa solo se marca completada/verificada cuando su criterio de aceptación se ejecutó y quedó evidenciado; un bloqueo de navegador no se presenta como prueba real.
+
+1. Conservar los sistemas existentes que funcionan; inspeccionar código, commits y pruebas antes de modificar.
+2. Separar los sistemas en módulos reutilizables con contratos documentados y sin ciclos de dependencia. Compartir una única raíz de estado persistente; no crear demostraciones aisladas ni duplicar estado.
+3. Conectar cada función con menú, partida o sistema correspondiente. No añadir botones decorativos u opciones sin funcionamiento.
+4. Mantener como objetivo obligatorio el fotorrealismo 3D inspirado en GTA VI y la jugabilidad futbolística inspirada en EA Sports FC, mediante código y recursos originales o autorizados. Identificar los recursos provisionales; jamás declararlos acabado final.
+5. Ejecutar pruebas unitarias, de integración y reales de navegador cuando estén disponibles; corregir los errores observados antes de cerrar una etapa. Registrar explícitamente lo que no pudo probarse.
+6. Actualizar `GDD.md`, `ROADMAP.md`, `TASKS.md`, `PROGRESS.md`, `ARCHITECTURE.md`, `CHANGELOG.md` y `TESTING.md` después de cada etapa. Guardar código verificado en GitHub y registrar el commit remoto.
+7. No realizar gastos adicionales, cambiar voluntariamente a modelos más caros, eliminar requisitos originales para simplificar ni cambiar la visibilidad del repositorio sin autorización.
+8. Al finalizar cada ejecución informar brevemente sistemas desarrollados, pruebas, errores pendientes, archivos modificados y commit. Si la etapa excede la sesión, dividirla internamente y dejar subtareas exactas, sin afirmar finalización.
+
+El usuario autorizó agentes paralelos para trabajos independientes. Coordinar propiedad de archivos para evitar ediciones simultáneas. Estas reglas de alcance por etapa reemplazan cualquier instrucción anterior de avanzar automáticamente a una etapa diferente.
 
 ## Visión obligatoria
 
@@ -16,4 +29,4 @@ Universo deportivo independiente del jugador: clubes y ligas argentinos/uruguayo
 
 ## Ciclo de trabajo
 
-Identificar tarea y dependencias, implementar, ejecutar, probar en navegador y dispositivos disponibles, revisar consola, visuales y rendimiento, corregir, ejecutar pruebas otra vez, registrar evidencia, subir a GitHub y pasar a la siguiente. No reemplazar sistemas complejos por botones decorativos ni confundir una demostración con el producto final. Si alguna herramienta impide una comprobación, registrar el bloqueo preciso y seguir con tareas independientes. No prometer resultados no observados. Los documentos GDD.md, ROADMAP.md, TASKS.md, PROGRESS.md, CHANGELOG.md, ARCHITECTURE.md y TESTING.md deben reflejar el estado real y permitir continuar desde otra sesión.
+Identificar tareas y dependencias de la etapa solicitada, implementar, ejecutar, probar en navegador y dispositivos disponibles, revisar consola, visuales y rendimiento, corregir, ejecutar pruebas otra vez, registrar evidencia y subir a GitHub. Continuar con las subtareas de **esa misma etapa**; esperar la solicitud del usuario antes de iniciar otra. No reemplazar sistemas complejos por botones decorativos ni confundir una demostración con el producto final. Si alguna herramienta impide una comprobación, registrar el bloqueo preciso y seguir con subtareas independientes de la etapa. No prometer resultados no observados. Los documentos GDD.md, ROADMAP.md, TASKS.md, PROGRESS.md, CHANGELOG.md, ARCHITECTURE.md y TESTING.md deben reflejar el estado real y permitir continuar desde otra sesión.

@@ -57,3 +57,15 @@ Ejecución: `tests/menu-flow.test.js` dispara los mismos handlers de clic, naveg
 | Nueva carrera con guardado existente | Preservar partida anterior al empezar otra | Partida 1 bloqueó sobrescritura; Partida 2 inició con cero partidos. Ambas se cargaron por separado | **Corregido:** tres espacios de guardado; verificar almacenamiento `file://` en Chrome/Edge. |
 
 Comparación con `GDD.md`: la ruta de crear, vivir, entrenar, jugar y observar consecuencias ya conecta sistemas básicos. Persisten ausentes el mundo abierto urbano real, interiores, humanos realistas, conversaciones libres, economía profunda, ligas/contratos, vida hasta retiro, multijugador y control/render medidos. Ver `TASKS.md` para criterios de aceptación concretos.
+
+## Etapa 01 — arquitectura, 2026-12-07
+
+| Comprobación | Resultado | Alcance |
+| --- | --- | --- |
+| `npm run check` | Aprobado: sintaxis de todos los módulos `src/*.js` y `src/architecture/*.js` | Compilación sintáctica, no ejecución gráfica. |
+| `npm run build` | Aprobado: regeneró el HTML de un archivo con módulos reorganizados | Sintaxis del script integrado comprobada por `tests/offline.test.js`. |
+| `npm test` | 37/37 aprobadas | Incluye ocho pruebas nuevas de eventos, escenas, raíz de estado, transacción de actualización, guardado v3/migración, configuración, puertos, render sin mutación y grafo sin ciclos; regresión de entrenamiento, partido, temporada y flujo de menú. DOM y WebGL simulados. |
+| `npm run smoke` | HTTP 200 para `/index.html`, `/src/game.js` y `/dist/Futbol-Real.html` | Servidor iniciado y consultado dentro del mismo proceso; no confirma canvas ni interacción visual. |
+| Chromium local | Código 127: `/usr/lib/chromium/chromium` ausente detrás del lanzador `/usr/bin/chromium` | No pudo abrirse el juego en Chrome/Edge en este entorno. El navegador remoto de la sesión anterior rechazó localhost por token. No afirmar FPS, consola de app o controles reales. |
+
+Próximo control manual de esta misma etapa: abrir `dist/Futbol-Real.html` y la versión servida en Chrome/Edge; ejecutar la ruta `crear → vida → entrenamiento → partido → temporada → guardar → continuar`, revisar consola, canvas, teclado/táctil/mando y comparar el estado antes/después de recargar. Corregir cualquier regresión observada.

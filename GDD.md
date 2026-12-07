@@ -15,3 +15,7 @@ Fútbol completo con once por lado, equipo y control individual, tácticas, regl
 ## Estado verificable
 
 La implementación actual es un WebGL geométrico: predio, calles ficticias, una sesión de entrenamiento, partido juvenil reducido, teléfono con consultas de carrera, temporada, calendario y necesidades, acciones de vida, mensajes fijos explícitamente provisionales, estadísticas y guardado local. Las referencias a clubes en el selector son texto y no suponen licencias. El escenario, humanos y animaciones son provisionales; no confundir con el acabado exigido. Ver PROGRESS.md para versión exacta.
+
+## Trazabilidad de arquitectura
+
+`ROADMAP.md` distribuye estos requisitos en 32 etapas con módulos dueños y criterios de aceptación. La etapa 01 separa contratos, estado, render y simulación, sin reducir la visión final. La representación geométrica, ciudad ficticia, IA de persecución y audio sintético siguen siendo provisionales; el contrato de multijugador no implica un modo jugable.

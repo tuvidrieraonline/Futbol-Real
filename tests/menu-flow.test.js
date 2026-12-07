@@ -7,6 +7,15 @@ import { readFileSync } from 'node:fs';
 import * as core from '../src/core.js';
 import * as match from '../src/match.js';
 import * as season from '../src/season.js';
+import { createRenderer } from '../src/render.js';
+import { phoneView } from '../src/ui.js';
+import { createAudioSystem } from '../src/audio.js';
+import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
+import { createEventBus } from '../src/architecture/event-bus.js';
+import { createConfig } from '../src/architecture/config.js';
+import { createGameState } from '../src/architecture/game-state.js';
+import { createSceneManager } from '../src/architecture/scene-manager.js';
+import { createSaveStore, decodeGameSave } from '../src/persistence.js';
 
 const gameCode=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
 function openGame(storage) {
@@ -27,7 +36,7 @@ function openGame(storage) {
   };
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
