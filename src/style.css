@@ -103,7 +103,7 @@ button:disabled { opacity: .54; cursor: default; }
 }
 #touchBtns {
   position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: calc(98px + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: repeat(2, 58px); gap: 8px;
+  display: none; grid-template-columns: repeat(2, 58px); gap: 8px;
 }
 .touch button { min-height: 55px; border-radius: 50%; touch-action: none; }
 #look { position: fixed; top: 27%; right: 0; width: 46%; height: 34%; touch-action: none; }
@@ -116,6 +116,7 @@ button:disabled { opacity: .54; cursor: default; }
 #toast.show { opacity: 1; }
 @media (pointer: coarse) {
   .touch { display: block; }
+  #touchBtns { display: grid; }
   #hint, .desktop { display: none; }
   #hud { padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
   .panel { padding: 8px 10px; }
