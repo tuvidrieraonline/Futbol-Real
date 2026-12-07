@@ -49,6 +49,11 @@ export function advanceMatch(match, ball, player, dt) {
       opponent.z = clamp(opponent.z + dz / distance * travel, -31, 31);
     }
     if (chasing && Math.hypot(ball.x - opponent.x, ball.z - opponent.z) < 1.05 && ball.y < .55 && !match.possessionCooldown) {
+      const pending = match.pendingOffside;
+      const flagged = pending?.side === 'home' ? match.teammates[pending.receiverIndex] : null;
+      if (flagged && Math.hypot(flagged.x - opponent.x, flagged.z - opponent.z) < 1.4 &&
+          Math.hypot(flagged.x - ball.x, flagged.z - ball.z) < 1.1 &&
+          resolveOffside(match, ball, flagged)) return 'fuera de juego';
       cancelOffside(match);
       const targetX = clamp((player.x - ball.x) * -.4, -3, 3);
       ball.vx = targetX;
