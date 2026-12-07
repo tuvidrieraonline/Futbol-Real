@@ -303,3 +303,25 @@ body.high-contrast { --ink:#fff; --muted:#fff; --surface:#07100f; --edge:#fff; -
 body.high-contrast .menu-screen { filter:contrast(1.22); }
 body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn) { display:none; }
 @media(max-width:700px){ .settings-grid{grid-template-columns:1fr;max-height:56vh} .settings-bindings{grid-template-columns:1fr} }
+/* Stage 04: integrated player creator and shared provisional WebGL mannequin. */
+.creator-layout { display:grid; grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:15px;margin-top:16px;max-height:min(65vh,700px); }
+.creator-preview { position:relative;background:#10211c;border:1px solid #b9ee9350;min-height:320px;overflow:hidden; }
+.creator-preview canvas { position:relative;inset:auto;width:100%;height:clamp(250px,37vh,440px);touch-action:none; }
+.creator-preview p { margin:12px;font-size:10px;line-height:1.4;color:#c6d8c9; }
+.preview-controls { display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;color:#b9ee93;font-size:9px;font-weight:800;letter-spacing:.07em; }
+.preview-controls button { min-width:42px; }
+.creator-fields { overflow-y:auto;min-width:0;padding-right:6px; }
+.creator-heading { display:flex;justify-content:space-between;align-items:center;gap:8px;color:#c8f7a3;font-size:12px;letter-spacing:.1em; }
+.creator-heading button { font-size:10px;min-height:36px; }
+.creator-fields fieldset { min-width:0;margin:12px 0;padding:12px;border:1px solid #b9ee9340;background:#10251f; }
+.creator-fields legend { padding:0 5px;color:#b9ee93;font-size:10px;font-weight:900;letter-spacing:.12em; }
+.creator-fields fieldset p { font-size:11px;color:#c4d6c9;line-height:1.4; }
+.creator-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.creator-grid .menu-field { margin:0;font-size:9px; }
+.creator-grid input, .creator-grid select { min-width:0;width:100%; }
+#start:has(#creatorForm:not([hidden])) .menu-layout { grid-template-columns:minmax(0,1fr); }
+#start:has(#creatorForm:not([hidden])) .menu-aside { display:none; }
+#start:has(#creatorForm:not([hidden])) .menu-content { max-width:1050px; }
+#start:has(#creatorForm:not([hidden])) .menu-detail,
+#start:has(#settingsForm:not([hidden])) .menu-detail { max-width:none; }
+@media(max-width:700px){ .creator-layout{grid-template-columns:1fr;max-height:65vh;overflow-y:auto}.creator-preview{min-height:260px}.creator-preview canvas{height:250px}.creator-fields{overflow:visible}.creator-grid{grid-template-columns:1fr 1fr} }

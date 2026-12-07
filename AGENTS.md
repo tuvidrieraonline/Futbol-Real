@@ -38,3 +38,7 @@ Identificar tareas y dependencias de la etapa solicitada, implementar, ejecutar,
 ## Estado de etapa 03 (2026-12-07)
 
 `src/settings.js` es el único contrato de preferencias del dispositivo (`futbol-real-settings-v2`), validado y separado del guardado v3 de carrera. La UI de configuración sólo ofrece entradas operativas para capacidades existentes; sistemas gráficos sin soporte (texturas, sombras, reflejos, antialiasing configurable), pistas de música/ambiente/voces/comentarios, subtítulos y traducciones se explican como pendientes sin controles decorativos. Los perfiles afectan escala de resolución, distancia y FPS. Modificar un partido ya iniciado no cambia su duración retrospectivamente. Ver `ARCHITECTURE.md` y `TESTING.md` antes de agregar controles o afirmar soporte de hardware.
+
+## Estado de etapa 04 (2026-12-07)
+
+El perfil editable y validado reside únicamente en `state.identity` mediante `src/player-creator.js`; el potencial privado reside en `career.potential` y no se muestra en la interfaz. `core.decodeSave` conserva el perfil en guardados v3 y no asigna una edad falsa a guardados antiguos sin perfil. El mismo `drawHuman` provisional representa futbolista en editor WebGL y mundo. Visor 360° y rasgos geométricos no son un humano fotorrealista ni acabado definitivo. Región/ciudad, género y posición tienen límites de integración explícitos en `TASKS.md`. No declarar etapa completada hasta verificar aspecto real, interacción y consecuencias de todas las elecciones.

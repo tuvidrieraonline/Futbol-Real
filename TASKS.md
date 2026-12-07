@@ -71,3 +71,16 @@
 - [ ] Verificar UI visual en Chrome/Edge, pantalla táctil, mandos reales, vibración, FPS y percepción de perfiles en hardware. Chromium local carece de binario y navegador remoto rechaza localhost por token. La etapa continúa **implementación parcial**.
 
 **Siguiente subtarea de esta etapa:** en entorno con Chrome/Edge ejecutable, recorrer todos los ajustes, comprobar consola/WebGL, tamaños del framebuffer, FPS, remapeo físico y persistencia al reiniciar; corregir observaciones. No iniciar otra etapa automáticamente.
+
+## Etapa 04 solicitada — futbolista
+
+- [x] Editor integrado al menú/carrera con identidad, apariencia, región, club, origen familiar, talento, personalidad, posición, pie y dificultad de vida.
+- [x] Fecha inicial validada para exactamente 12 años, edad posterior calculada por cumpleaños, tres espacios y migración de guardados anteriores.
+- [x] Visor WebGL giratorio 360° con arrastre/botones y geometría humana provisional compartida con el mundo; piel, cabello, ojos, altura, complexión, club/ropa y pierna de animación se reflejan.
+- [x] Generación aleatoria válida; origen modifica dinero, familia, escuela, disciplina, motivación, estrés y atributos; potencial privado limita técnica. Economía familiar y presencia/apoyo afectan acciones posteriores; altura/peso influyen en velocidad y dificultad de vida en desgaste.
+- [x] Pruebas de dominio, persistencia, integración de creación/carga y regresión.
+- [ ] Sustituir maniquí geométrico por anatomía, rostro, expresiones, materiales y animación realistas; verificar visualmente 360° en navegador.
+- [ ] Ciudades/regiones reales con variantes del mundo inicial; hoy se almacena ciudad y se muestra en perfil/HUD, pero el predio ficticio se comparte. Género y apodo persisten; faltan NPC y diálogos que reaccionen a ellos. Posición modifica atributos iniciales, pero la función táctica y el control en partido siguen fijos. Club favorito afecta motivación inicial, no hay rivalidad/eventos sociales todavía.
+- [ ] Comprobar menú, movimiento del visor, guardado y presentación táctil en Chrome/Edge reales. Chromium local sin ejecutable; navegador remoto rechazó localhost por token en la etapa anterior.
+
+**Siguiente subtarea de la etapa 04:** ejecutar y corregir visor/campos/guardado en navegador real; integrar las elecciones pendientes con ciudad, NPC y rol deportivo cuando existan los módulos dueños, manteniendo la etapa en implementación parcial.

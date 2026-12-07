@@ -12,6 +12,7 @@ import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
 import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from '../src/settings.js';
+import { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
 import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
 import { createConfig } from '../src/architecture/config.js';
@@ -40,7 +41,7 @@ function openGame(storage) {
   for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
@@ -297,4 +298,50 @@ test('stage 03 FPS cap skips draw calls and auto profile lowers scale under meas
   const h=openGame(new Map());h.element('play').click();
   h.run("settings={...settings,preset:'auto',fps:60,scale:1};applySettings();render(0);render(2500)");
   assert.ok(h.run('autoScale')<1,JSON.stringify(h.run('({autoScale,preset:settings.preset,started,scene:scenes.current,lastDraw})')));
+});
+
+test('stage 04 creator previews, validates, saves and reloads a custom footballer',()=>{
+  const storage=new Map();let g=openGame(storage),el=g.element;
+  g.run("handleMenuRoute('new')");
+  assert.equal(el('creatorForm').hidden,false);
+  assert.ok(g.run('previewRenderer!==null'));
+  const yaw=g.run('previewYaw');el('rotateRight').click();assert.notEqual(g.run('previewYaw'),yaw);
+  el('country').value='Argentina';el('country').onchange();
+  assert.deepEqual(el('club').options.map(o=>o.textContent),['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']);
+  el('nameInput').value='Lucía';el('lastName').value='Ríos';el('nickname').value='La Zurda';
+  el('gender').value='femenino';el('city').value='Rosario';el('club').value='Racing';el('favoriteClub').value='Boca Juniors';
+  el('birthDate').value='2013-02-01';el('play').click();
+  assert.equal(g.snapshot().started,false);assert.match(el('menuStatus').textContent,/12 años/);
+  el('birthDate').value='2014-10-15';el('skin').value='oscura';el('eyes').value='verdes';el('hair').value='negro';
+  el('height').value='164';el('weight').value='51';el('foot').value='izquierda';el('position').value='Mediocampista';
+  el('familyIncome').value='humilde';el('familyPresence').value='ausente';el('familySupport').value='poco comprometida';
+  el('talent').value='destacado';el('personality').value='disciplinada';el('creatorDifficulty').value='extrema';
+  g.run('refreshPreview()');g.run('render(16)');el('play').click();
+  const snapshot=g.snapshot();assert.equal(snapshot.state.name,'Lucía Ríos');
+  assert.equal(snapshot.state.identity.city,'Rosario');assert.equal(snapshot.state.identity.gender,'femenino');
+  assert.equal(snapshot.state.identity.foot,'izquierda');assert.equal(snapshot.state.identity.lifeDifficulty,'extrema');
+  assert.equal(snapshot.state.money,95);assert.equal(snapshot.career.discipline,62);
+  assert.ok(snapshot.career.potential>=35&&snapshot.career.potential<=94);
+  assert.equal(storage.has('futbol-real-v03'),true);
+  g=openGame(storage);g.element('slot').value='1';g.element('load').click();
+  assert.equal(g.snapshot().state.identity.nickname,'La Zurda');
+  assert.equal(g.snapshot().state.identity.skin,'oscura');
+  assert.equal(g.snapshot().career.potential,snapshot.career.potential);
+  assert.equal(g.snapshot().state.age,12);
+  g.run('state.minutes+=365*1440;updateHud()');
+  assert.equal(g.snapshot().state.age,13);
+});
+
+test('stage 04 random origin creates a valid saved player and extreme life changes wear',()=>{
+  const storage=new Map(),g=openGame(storage),el=g.element;
+  g.run("handleMenuRoute('solo')");el('randomOrigin').click();
+  const profile=g.run('readCreator()');
+  assert.equal(ageOn(profile.birthDate),12);
+  assert.ok(REGIONS[profile.country].cities.includes(profile.city));
+  assert.ok(REGIONS[profile.country].clubs.includes(profile.formativeClub));
+  el('creatorDifficulty').value='extrema';el('play').click();
+  const energy=g.snapshot().state.energy;
+  g.run('keys.add("KeyW");simulate(STEP,{x:0,z:0,run:false})');
+  assert.ok(g.snapshot().state.energy<energy);
+  assert.equal(JSON.parse(storage.get('futbol-real-v03')).state.identity.lifeDifficulty,'extrema');
 });

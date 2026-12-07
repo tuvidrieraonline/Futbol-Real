@@ -7,9 +7,9 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 | Etapa | Sistema y módulo dueño | Depende de | Estado | Criterio comprobable para completarla |
 | --- | --- | --- | --- | --- |
 | 01 | Arquitectura, contratos, estado, eventos, escenas y configuración (`src/architecture/` y módulos de dominio) | — | implementación parcial | Render, simulación y controles separados; estado único, migraciones y eventos sin ciclos; versión actual preservada con pruebas de integración, compilación y ejecución local. |
-| 02 | Menú, identidad, origen, club y espacios de carrera (`ui`, `characters`, `persistence`) | 01 | implementación parcial | Creación y continuación sin pérdida, configuraciones y apariencia persistentes; flujo completo probado en navegador. |
+| 02 | Menú y espacios de carrera (`ui`, `characters`, `persistence`) | 01 | implementación parcial | Creación y continuación sin pérdida, configuraciones y apariencia persistentes; flujo completo probado en navegador. |
 | 03 | Teclado, mouse, mando y táctil configurables (`input`) | 01 | implementación parcial | Todas las acciones jugables y menús operables, remapeo persistente, detección y pruebas en PC, móvil y tablet. |
-| 04 | Renderizado 3D y cámara (`render`) | 01 | implementación parcial | Escenas/representaciones desacopladas, cámaras y escalado gráfico, medición visual y de rendimiento en hardware definido. |
+| 04 | Creación integral del futbolista y visor 3D (`player-creator`, `characters`, `render`) | 01, 02 | implementación parcial | Editor de origen con elecciones persistentes y consecuencias, rotación 360°, personaje compartido con el mundo, guardado/migración y verificación visual anatómica en navegador real. |
 | 05 | Pipeline de recursos humanos/urbanos con derechos (`render`, `characters`, `world`) | 01, 04 | pendiente | Assets originales/licenciados, LOD y texturas de alta calidad integrados; inventario de licencias y sustitución de recursos provisionales. |
 | 06 | Anatomía, locomoción, animación y expresiones (`characters`, `render`) | 04, 05 | implementación parcial | Humanos anatómicos con esqueleto, locomoción y expresiones naturales, transiciones y pruebas visuales; los cuerpos geométricos actuales son temporales. |
 | 07 | Física y colisiones compartidas (`physics`) | 01 | implementación parcial | Paso fijo, balón/cuerpo/postes/redes/terreno, contactos reproducibles y pruebas de conservación y casos extremos. |
@@ -43,7 +43,7 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 
 | Requisito del GDD | Etapas / módulos responsables |
 | --- | --- |
-| Comienzo a los 12 años, carrera con fracaso posible y continuidad generacional | 02 `characters`, 13–16 `competitions`, 21–23 y 29 `life/economy` |
+| Comienzo a los 12 años, carrera con fracaso posible y continuidad generacional | 04 `player-creator/characters`, 13–16 `competitions`, 21–23 y 29 `life/economy` |
 | Partido once contra once, técnica, física, IA, reglas, lesiones, entrenamiento | 07 `physics`, 08–12 `football/ai/characters` |
 | Uruguay y Argentina, lugares, transporte y restricciones por edad | 17–20 `world`, 21–23 `life/economy` |
 | Necesidades, estudios, relaciones, decisiones y economía | 21–23 `life/economy`, 25 `ai` |
@@ -63,3 +63,7 @@ Se implementaron las doce rutas del menú original en `src/menu.js`, conectadas 
 ### Ejecución de etapa 03 — configuración integral
 
 Se integró `src/settings.js` al menú, render, simulación, audio e input. Los perfiles se expresan mediante capacidades existentes: escala de píxeles, distancia de dibujado y límite de FPS; «automático» adapta escala con FPS observados. Duración de partidos, rival, necesidades y velocidad cambian reglas actuales; el remapeo de seis acciones de teclado y cuatro botones principales del mando usa validación sin duplicados. El estado sigue **implementación parcial**: navegador, mandos reales, rendimiento y accesibilidad visual no pudieron comprobarse en este entorno; controles de movimiento siguen fijos y no hay recursos de textura/sombra/reflejo/audio que exponer. Las etapas 04, 05, 27 y 28 son dueñas de esas capacidades futuras.
+
+### Ejecución de etapa 04 — creación del futbolista
+
+Se implementó editor extenso y visor WebGL giratorio que comparte `drawHuman` con el mundo, perfil `state.identity` validado, origen económico/familiar y potencial privado con persistencia/migración. La etapa está en **implementación parcial**: falta anatomía/materiales/animación fotorrealista, ciudades iniciales reales, roles de posición, NPC y verificación visual en navegador. El objetivo anterior de render/cámara general permanece distribuido entre las etapas 05, 06 y 28; no se elimina del GDD.

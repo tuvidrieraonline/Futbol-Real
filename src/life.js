@@ -14,11 +14,13 @@ export function careerAction(state, career, action) {
     return 'Estudiaste 90 minutos. Mejoraron tus estudios y disciplina.';
   }
   if (action === 'family') {
+    if(state.identity?.family?.presence==='ausente')return 'Tu familia no está disponible hoy. Buscá apoyo en otras relaciones cuando existan.';
     if (career.lastFamilyDay === day) return 'Ya compartiste tiempo con tu familia hoy.';
+    const supportive=state.identity?.family?.support!=='poco comprometida';
     career.lastFamilyDay = day;
-    career.family = clamp(career.family + 5, 0, 100);
-    career.stress = clamp((career.stress ?? 20) - 4, 0, 100);
-    career.motivation = clamp((career.motivation ?? 60) + 2, 0, 100);
+    career.family = clamp(career.family + (supportive?5:2), 0, 100);
+    career.stress = clamp((career.stress ?? 20) - (supportive?4:1), 0, 100);
+    career.motivation = clamp((career.motivation ?? 60) + (supportive?2:0), 0, 100);
     state.minutes += 30;
     return 'Compartiste media hora con tu familia.';
   }

@@ -27,3 +27,9 @@ La portada deportiva original ofrece las doce rutas solicitadas. Carrera individ
 ## Configuración (etapa 03)
 
 Preferencias globales del dispositivo: perfiles automáticos/bajo/medio/alto/ultra/personalizado, escala de resolución, distancia de dibujo y límite de dibujo por segundo; volumen general y de efectos sintetizados; cámara, velocidad de rivales, consumo de necesidades, duración del siguiente partido juvenil y velocidad de simulación; movimiento reducido, contraste alto, visibilidad del HUD y remapeo de acciones de teclado/botones principales de mando. La pantalla explica explícitamente las capacidades pendientes del GDD. El idioma actual es español; no existe otro paquete de traducción. Música, ambiente, comentarios, voces y subtítulos de audio dependen de contenido real y sistema de audio posterior. Texturas, sombras, reflejos, iluminación avanzada y antialiasing conmutable dependen del pipeline gráfico futuro; la luz básica diurna no se anuncia como acabado final.
+
+## Futbolista y origen (etapa 04)
+
+El jugador de 12 años tiene nombre, apellido y apodo, identidad de género, nacionalidad/región inicial, ciudad, fecha de nacimiento, altura/peso/complexión, piel/ojos/cabello/rostro/vestimenta, pierna hábil, posición, club favorito y club formativo. Los perfiles de familia combinan economía humilde/media/adinerada, presencia y apoyo, junto con personalidad y talento; la dificultad de vida accesible/realista/extrema afecta el desgaste. La generación aleatoria compone un perfil válido. El potencial se determina con variación oculta y limita crecimiento técnico sin garantizar éxito.
+
+La vista WebGL de 360° usa el mismo maniquí geométrico del mundo, con tonos y proporciones elementales ajustados. Es un recurso **provisional**, no un modelo humano realista. Las ciudades reales, reacción social al género, cambio de rol jugable por posición y pipeline anatómico/materiales todavía requieren sistemas posteriores.

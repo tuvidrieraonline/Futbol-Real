@@ -113,3 +113,18 @@ Corrección adicional: prueba de dos carreras en espacios 1 y 2, carga posterior
 `npm test` y pruebas de integración de menú/temporada; `npm run check`, `npm run build` y `npm run smoke` ejecutados sin fallos en Node/servidor. Chromium local: lanzador `/usr/bin/chromium` termina en 127 porque no existe `/usr/lib/chromium/chromium`. El navegador remoto devolvió `Missing or invalid bearer token` al abrir localhost en la etapa 02. Por ello no se afirman consola limpia, FPS, diseño visual o hardware real.
 
 Prueba adicional del perfil automático y límite FPS: la llamada a WebGL se omite entre cuadros bajo el intervalo configurado; con FPS observados bajos el perfil automático reduce escala. **Total: 48/48 pruebas Node.** La medición de GPU/navegador permanece pendiente.
+
+## Etapa 04 — creador, 2026-12-07
+
+| Ruta o regla | Comprobación ejecutada | Límite |
+| --- | --- | --- |
+| Perfil y origen | Validación de fecha de 12 años, región/ciudad/club, identidad, físico, apariencia, familia, talento y personalidad; se rechazan valores ajenos. | Sin prueba visual de controles físicos. |
+| Generación aleatoria | Perfil creado desde RNG inyectable, normalizado y compatible con las listas de región. | Distribución/balance no calibrados. |
+| Vista 3D | Renderer de preview sin mundo dibuja el mismo `drawHuman`; cámara orbita con ángulo, botón de giro cambia orientación. | WebGL simulado; no observado en pantalla real. Geometría provisional. |
+| Consecuencias | Origen humilde/adinerado: $95/$2500; ausente restringe acción de familia, apoyo altera relación/estrés; talento/potencial limitan progreso; posición, cuerpo y dificultad se conectan a atributos/movimiento/desgaste. | NPC, ciudades reales y roles de campo pendientes. |
+| Menú → crear → guardar → continuar | Integración de país Argentina, Rosario, Racing, fecha inválida bloqueada, creación válida, identidad y potencial restaurados desde guardado. | `file://` y DOM reales pendientes. |
+| Migración | Viejo guardado conserva edad anterior sin perfil; nuevo v3 conserva nacimiento y cumpleaños posterior. | Sin regresión visual en Chrome/Edge. |
+
+`npm test`: pruebas unitarias e integración con DOM/WebGL simulados; `npm run check`, `npm run build`, `npm run smoke` ejecutados. Chromium local sigue fallando con `/usr/lib/chromium/chromium: not found` (código 127). El navegador remoto rechazó localhost con `Missing or invalid bearer token` en etapa anterior. No afirmar captura, consola limpia ni FPS reales.
+
+Resultado final de la etapa: **54/54 pruebas Node aprobadas**; build, sintaxis y smoke HTTP aprobados. No equivale a verificación visual de navegador.

@@ -45,7 +45,45 @@
             <button id="menuBack" class="menu-back" type="button">← VOLVER A OPCIONES</button>
             <span class="section-index">FÚTBOL REAL / MODO</span><h2 id="menuPanelTitle"></h2><p id="menuPanelBody"></p><div id="menuStatus" class="menu-status" role="status" aria-live="polite"></div>
             <label id="slotRow" class="menu-field" hidden>ESPACIO DE GUARDADO<select id="slot"><option value="1">PARTIDA 01</option><option value="2">PARTIDA 02</option><option value="3">PARTIDA 03</option></select></label>
-            <div id="creatorForm" class="menu-form" hidden><label class="menu-field">NOMBRE DEL FUTBOLISTA<input id="nameInput" maxlength="40" value="Mateo Fernández" autocomplete="off"></label><div class="menu-form-pair"><label class="menu-field">ORIGEN<select id="country"><option>Uruguay</option><option>Argentina</option></select></label><label class="menu-field">CLUB DE INICIO<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label></div><button class="menu-commit" id="play">EMPEZAR CARRERA <span aria-hidden="true">↗</span></button></div>
+            <div id="creatorForm" class="creator-layout" hidden>
+              <div class="creator-preview"><canvas id="playerPreview" aria-label="Vista tridimensional giratoria del futbolista"></canvas><div class="preview-controls"><button id="rotateLeft" type="button" aria-label="Girar a la izquierda">↶</button><span>ARRASTRÁ PARA GIRAR · 360°</span><button id="rotateRight" type="button" aria-label="Girar a la derecha">↷</button></div><p>Representación 3D geométrica provisional. El modelo humano final requiere anatomía, materiales y animación originales.</p></div>
+              <div class="creator-fields">
+                <div class="creator-heading"><strong>CREÁ TU FUTBOLISTA</strong><button id="randomOrigin" type="button">GENERAR ORIGEN ALEATORIO</button></div>
+                <fieldset><legend>IDENTIDAD</legend><div class="creator-grid">
+                  <label class="menu-field">NOMBRE<input id="nameInput" maxlength="24" value="Mateo"></label>
+                  <label class="menu-field">APELLIDO<input id="lastName" maxlength="24" value="Fernández"></label>
+                  <label class="menu-field">APODO<input id="nickname" maxlength="24" placeholder="Opcional"></label>
+                  <label class="menu-field">GÉNERO<select id="gender"><option value="masculino">Masculino</option><option value="femenino">Femenino</option><option value="no binario">No binario</option></select></label>
+                  <label class="menu-field">NACIONALIDAD / REGIÓN<select id="country"><option>Uruguay</option><option>Argentina</option></select></label>
+                  <label class="menu-field">CIUDAD<select id="city"><option>Montevideo</option><option>Canelones</option><option>Maldonado</option><option>Salto</option></select></label>
+                  <label class="menu-field">FECHA DE NACIMIENTO<input id="birthDate" type="date" min="2014-03-16" max="2015-03-15" value="2014-10-15"></label>
+                  <label class="menu-field">CLUB FORMATIVO<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label>
+                  <label class="menu-field">CLUB FAVORITO<select id="favoriteClub"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label>
+                </div></fieldset>
+                <fieldset><legend>FÍSICO Y APARIENCIA</legend><div class="creator-grid">
+                  <label class="menu-field">ALTURA A LOS 12 (CM)<input id="height" type="number" min="135" max="185" value="153"></label>
+                  <label class="menu-field">PESO A LOS 12 (KG)<input id="weight" type="number" min="30" max="90" value="46"></label>
+                  <label class="menu-field">COMPLEXIÓN<select id="build"><option value="delgada">Delgada</option><option value="media" selected>Media</option><option value="robusta">Robusta</option></select></label>
+                  <label class="menu-field">PIEL<select id="skin"><option value="clara">Clara</option><option value="media" selected>Media</option><option value="trigueña">Trigueña</option><option value="oscura">Oscura</option></select></label>
+                  <label class="menu-field">OJOS<select id="eyes"><option value="marrones">Marrones</option><option value="verdes">Verdes</option><option value="azules">Azules</option><option value="grises">Grises</option></select></label>
+                  <label class="menu-field">CABELLO<select id="hair"><option value="negro">Negro</option><option value="castaño" selected>Castaño</option><option value="rubio">Rubio</option><option value="pelirrojo">Pelirrojo</option></select></label>
+                  <label class="menu-field">PEINADO<select id="style"><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option><option value="rapado">Rapado</option></select></label>
+                  <label class="menu-field">ROSTRO<select id="face"><option value="ovalado">Ovalado</option><option value="redondo">Redondo</option><option value="angular">Angular</option></select></label>
+                  <label class="menu-field">VESTIMENTA<select id="clothing"><option value="club">Club</option><option value="entrenamiento">Entrenamiento</option><option value="casual">Casual</option></select></label>
+                </div></fieldset>
+                <fieldset><legend>JUEGO Y ORIGEN</legend><div class="creator-grid">
+                  <label class="menu-field">PIERNA HÁBIL<select id="foot"><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option></select></label>
+                  <label class="menu-field">POSICIÓN<select id="position"><option>Arquero</option><option>Defensor</option><option>Mediocampista</option><option selected>Delantero</option></select></label>
+                  <label class="menu-field">ECONOMÍA FAMILIAR<select id="familyIncome"><option value="humilde">Humilde</option><option value="media" selected>Media</option><option value="adinerada">Adinerada</option></select></label>
+                  <label class="menu-field">PRESENCIA FAMILIAR<select id="familyPresence"><option value="presente">Presente</option><option value="ausente">Ausente</option></select></label>
+                  <label class="menu-field">APOYO FAMILIAR<select id="familySupport"><option value="comprensiva">Comprensiva</option><option value="poco comprometida">Poco comprometida</option></select></label>
+                  <label class="menu-field">TALENTO NATURAL<select id="talent"><option value="incipiente">Por descubrir</option><option value="equilibrado" selected>Equilibrado</option><option value="destacado">Destacado</option></select></label>
+                  <label class="menu-field">PERSONALIDAD<select id="personality"><option value="disciplinada">Disciplinada</option><option value="creativa">Creativa</option><option value="resiliente" selected>Resiliente</option><option value="sociable">Sociable</option></select></label>
+                  <label class="menu-field">DIFICULTAD DE VIDA<select id="creatorDifficulty"><option value="accesible">Accesible</option><option value="realista" selected>Realista</option><option value="extrema">Extrema</option></select></label>
+                </div><p>El potencial individual se determina al crear la partida y permanece oculto. La carrera y el éxito no están garantizados.</p></fieldset>
+                <button class="menu-commit" id="play">CONFIRMAR Y EMPEZAR CARRERA <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
             <div id="loadForm" class="menu-form" hidden><button class="menu-commit" id="load">CARGAR ESPACIO ELEGIDO <span aria-hidden="true">↗</span></button></div>
             <div id="settingsForm" class="settings-grid" hidden>
               <fieldset class="settings-card"><legend>GRÁFICOS · MOTOR ACTUAL</legend>

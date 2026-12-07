@@ -310,6 +310,28 @@ body.high-contrast { --ink:#fff; --muted:#fff; --surface:#07100f; --edge:#fff; -
 body.high-contrast .menu-screen { filter:contrast(1.22); }
 body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn) { display:none; }
 @media(max-width:700px){ .settings-grid{grid-template-columns:1fr;max-height:56vh} .settings-bindings{grid-template-columns:1fr} }
+/* Stage 04: integrated player creator and shared provisional WebGL mannequin. */
+.creator-layout { display:grid; grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:15px;margin-top:16px;max-height:min(65vh,700px); }
+.creator-preview { position:relative;background:#10211c;border:1px solid #b9ee9350;min-height:320px;overflow:hidden; }
+.creator-preview canvas { position:relative;inset:auto;width:100%;height:clamp(250px,37vh,440px);touch-action:none; }
+.creator-preview p { margin:12px;font-size:10px;line-height:1.4;color:#c6d8c9; }
+.preview-controls { display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;color:#b9ee93;font-size:9px;font-weight:800;letter-spacing:.07em; }
+.preview-controls button { min-width:42px; }
+.creator-fields { overflow-y:auto;min-width:0;padding-right:6px; }
+.creator-heading { display:flex;justify-content:space-between;align-items:center;gap:8px;color:#c8f7a3;font-size:12px;letter-spacing:.1em; }
+.creator-heading button { font-size:10px;min-height:36px; }
+.creator-fields fieldset { min-width:0;margin:12px 0;padding:12px;border:1px solid #b9ee9340;background:#10251f; }
+.creator-fields legend { padding:0 5px;color:#b9ee93;font-size:10px;font-weight:900;letter-spacing:.12em; }
+.creator-fields fieldset p { font-size:11px;color:#c4d6c9;line-height:1.4; }
+.creator-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.creator-grid .menu-field { margin:0;font-size:9px; }
+.creator-grid input, .creator-grid select { min-width:0;width:100%; }
+#start:has(#creatorForm:not([hidden])) .menu-layout { grid-template-columns:minmax(0,1fr); }
+#start:has(#creatorForm:not([hidden])) .menu-aside { display:none; }
+#start:has(#creatorForm:not([hidden])) .menu-content { max-width:1050px; }
+#start:has(#creatorForm:not([hidden])) .menu-detail,
+#start:has(#settingsForm:not([hidden])) .menu-detail { max-width:none; }
+@media(max-width:700px){ .creator-layout{grid-template-columns:1fr;max-height:65vh;overflow-y:auto}.creator-preview{min-height:260px}.creator-preview canvas{height:250px}.creator-fields{overflow:visible}.creator-grid{grid-template-columns:1fr 1fr} }
 </style>
 </head>
 <body>
@@ -350,7 +372,45 @@ body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn
             <button id="menuBack" class="menu-back" type="button">← VOLVER A OPCIONES</button>
             <span class="section-index">FÚTBOL REAL / MODO</span><h2 id="menuPanelTitle"></h2><p id="menuPanelBody"></p><div id="menuStatus" class="menu-status" role="status" aria-live="polite"></div>
             <label id="slotRow" class="menu-field" hidden>ESPACIO DE GUARDADO<select id="slot"><option value="1">PARTIDA 01</option><option value="2">PARTIDA 02</option><option value="3">PARTIDA 03</option></select></label>
-            <div id="creatorForm" class="menu-form" hidden><label class="menu-field">NOMBRE DEL FUTBOLISTA<input id="nameInput" maxlength="40" value="Mateo Fernández" autocomplete="off"></label><div class="menu-form-pair"><label class="menu-field">ORIGEN<select id="country"><option>Uruguay</option><option>Argentina</option></select></label><label class="menu-field">CLUB DE INICIO<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label></div><button class="menu-commit" id="play">EMPEZAR CARRERA <span aria-hidden="true">↗</span></button></div>
+            <div id="creatorForm" class="creator-layout" hidden>
+              <div class="creator-preview"><canvas id="playerPreview" aria-label="Vista tridimensional giratoria del futbolista"></canvas><div class="preview-controls"><button id="rotateLeft" type="button" aria-label="Girar a la izquierda">↶</button><span>ARRASTRÁ PARA GIRAR · 360°</span><button id="rotateRight" type="button" aria-label="Girar a la derecha">↷</button></div><p>Representación 3D geométrica provisional. El modelo humano final requiere anatomía, materiales y animación originales.</p></div>
+              <div class="creator-fields">
+                <div class="creator-heading"><strong>CREÁ TU FUTBOLISTA</strong><button id="randomOrigin" type="button">GENERAR ORIGEN ALEATORIO</button></div>
+                <fieldset><legend>IDENTIDAD</legend><div class="creator-grid">
+                  <label class="menu-field">NOMBRE<input id="nameInput" maxlength="24" value="Mateo"></label>
+                  <label class="menu-field">APELLIDO<input id="lastName" maxlength="24" value="Fernández"></label>
+                  <label class="menu-field">APODO<input id="nickname" maxlength="24" placeholder="Opcional"></label>
+                  <label class="menu-field">GÉNERO<select id="gender"><option value="masculino">Masculino</option><option value="femenino">Femenino</option><option value="no binario">No binario</option></select></label>
+                  <label class="menu-field">NACIONALIDAD / REGIÓN<select id="country"><option>Uruguay</option><option>Argentina</option></select></label>
+                  <label class="menu-field">CIUDAD<select id="city"><option>Montevideo</option><option>Canelones</option><option>Maldonado</option><option>Salto</option></select></label>
+                  <label class="menu-field">FECHA DE NACIMIENTO<input id="birthDate" type="date" min="2014-03-16" max="2015-03-15" value="2014-10-15"></label>
+                  <label class="menu-field">CLUB FORMATIVO<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label>
+                  <label class="menu-field">CLUB FAVORITO<select id="favoriteClub"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label>
+                </div></fieldset>
+                <fieldset><legend>FÍSICO Y APARIENCIA</legend><div class="creator-grid">
+                  <label class="menu-field">ALTURA A LOS 12 (CM)<input id="height" type="number" min="135" max="185" value="153"></label>
+                  <label class="menu-field">PESO A LOS 12 (KG)<input id="weight" type="number" min="30" max="90" value="46"></label>
+                  <label class="menu-field">COMPLEXIÓN<select id="build"><option value="delgada">Delgada</option><option value="media" selected>Media</option><option value="robusta">Robusta</option></select></label>
+                  <label class="menu-field">PIEL<select id="skin"><option value="clara">Clara</option><option value="media" selected>Media</option><option value="trigueña">Trigueña</option><option value="oscura">Oscura</option></select></label>
+                  <label class="menu-field">OJOS<select id="eyes"><option value="marrones">Marrones</option><option value="verdes">Verdes</option><option value="azules">Azules</option><option value="grises">Grises</option></select></label>
+                  <label class="menu-field">CABELLO<select id="hair"><option value="negro">Negro</option><option value="castaño" selected>Castaño</option><option value="rubio">Rubio</option><option value="pelirrojo">Pelirrojo</option></select></label>
+                  <label class="menu-field">PEINADO<select id="style"><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option><option value="rapado">Rapado</option></select></label>
+                  <label class="menu-field">ROSTRO<select id="face"><option value="ovalado">Ovalado</option><option value="redondo">Redondo</option><option value="angular">Angular</option></select></label>
+                  <label class="menu-field">VESTIMENTA<select id="clothing"><option value="club">Club</option><option value="entrenamiento">Entrenamiento</option><option value="casual">Casual</option></select></label>
+                </div></fieldset>
+                <fieldset><legend>JUEGO Y ORIGEN</legend><div class="creator-grid">
+                  <label class="menu-field">PIERNA HÁBIL<select id="foot"><option value="derecha">Derecha</option><option value="izquierda">Izquierda</option></select></label>
+                  <label class="menu-field">POSICIÓN<select id="position"><option>Arquero</option><option>Defensor</option><option>Mediocampista</option><option selected>Delantero</option></select></label>
+                  <label class="menu-field">ECONOMÍA FAMILIAR<select id="familyIncome"><option value="humilde">Humilde</option><option value="media" selected>Media</option><option value="adinerada">Adinerada</option></select></label>
+                  <label class="menu-field">PRESENCIA FAMILIAR<select id="familyPresence"><option value="presente">Presente</option><option value="ausente">Ausente</option></select></label>
+                  <label class="menu-field">APOYO FAMILIAR<select id="familySupport"><option value="comprensiva">Comprensiva</option><option value="poco comprometida">Poco comprometida</option></select></label>
+                  <label class="menu-field">TALENTO NATURAL<select id="talent"><option value="incipiente">Por descubrir</option><option value="equilibrado" selected>Equilibrado</option><option value="destacado">Destacado</option></select></label>
+                  <label class="menu-field">PERSONALIDAD<select id="personality"><option value="disciplinada">Disciplinada</option><option value="creativa">Creativa</option><option value="resiliente" selected>Resiliente</option><option value="sociable">Sociable</option></select></label>
+                  <label class="menu-field">DIFICULTAD DE VIDA<select id="creatorDifficulty"><option value="accesible">Accesible</option><option value="realista" selected>Realista</option><option value="extrema">Extrema</option></select></label>
+                </div><p>El potencial individual se determina al crear la partida y permanece oculto. La carrera y el éxito no están garantizados.</p></fieldset>
+                <button class="menu-commit" id="play">CONFIRMAR Y EMPEZAR CARRERA <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
             <div id="loadForm" class="menu-form" hidden><button class="menu-commit" id="load">CARGAR ESPACIO ELEGIDO <span aria-hidden="true">↗</span></button></div>
             <div id="settingsForm" class="settings-grid" hidden>
               <fieldset class="settings-card"><legend>GRÁFICOS · MOTOR ACTUAL</legend>
@@ -574,11 +634,13 @@ function careerAction(state, career, action) {
     return 'Estudiaste 90 minutos. Mejoraron tus estudios y disciplina.';
   }
   if (action === 'family') {
+    if(state.identity?.family?.presence==='ausente')return 'Tu familia no está disponible hoy. Buscá apoyo en otras relaciones cuando existan.';
     if (career.lastFamilyDay === day) return 'Ya compartiste tiempo con tu familia hoy.';
+    const supportive=state.identity?.family?.support!=='poco comprometida';
     career.lastFamilyDay = day;
-    career.family = clamp(career.family + 5, 0, 100);
-    career.stress = clamp((career.stress ?? 20) - 4, 0, 100);
-    career.motivation = clamp((career.motivation ?? 60) + 2, 0, 100);
+    career.family = clamp(career.family + (supportive?5:2), 0, 100);
+    career.stress = clamp((career.stress ?? 20) - (supportive?4:1), 0, 100);
+    career.motivation = clamp((career.motivation ?? 60) + (supportive?2:0), 0, 100);
     state.minutes += 30;
     return 'Compartiste media hora con tu familia.';
   }
@@ -629,6 +691,73 @@ function careerAction(state, career, action) {
 
 return {careerAction};
 })();
+const player_creatorModule = (() => {
+// Player identity is one validated object in state; career stores only derived stats and hidden potential.
+const REGIONS=Object.freeze({
+  Uruguay:{cities:['Montevideo','Canelones','Maldonado','Salto'],clubs:['Peñarol','Nacional','Defensor Sporting','Danubio']},
+  Argentina:{cities:['Buenos Aires','Córdoba','Rosario','La Plata'],clubs:['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']}
+});
+const APPEARANCE=Object.freeze({skin:['clara','media','trigueña','oscura'],eyes:['marrones','verdes','azules','grises'],hair:['negro','castaño','rubio','pelirrojo'],style:['corto','medio','largo','rapado'],face:['ovalado','redondo','angular'],clothing:['club','entrenamiento','casual'],build:['delgada','media','robusta']});
+const FAMILY=Object.freeze({income:['humilde','media','adinerada'],presence:['presente','ausente'],support:['comprensiva','poco comprometida']});
+const PERSONALITIES=Object.freeze(['disciplinada','creativa','resiliente','sociable']);
+const POSITIONS=Object.freeze(['Arquero','Defensor','Mediocampista','Delantero']);
+const START_DATE='2027-03-15';
+const choice=(value,options,fallback)=>options.includes(value)?value:fallback;
+const clean=(value,fallback,max=40)=>typeof value==='string'&&value.trim()?value.trim().slice(0,max):fallback;
+const numeric=(value,min,max,fallback)=>Number.isFinite(Number(value))&&String(value).trim()!==''?Math.max(min,Math.min(max,Number(value))):fallback;
+function ageOn(date,current=START_DATE){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return NaN;
+  const d=new Date(`${date}T00:00:00Z`),now=new Date(`${current}T00:00:00Z`);
+  if(Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==date||Number.isNaN(now.getTime()))return NaN;
+  let age=now.getUTCFullYear()-d.getUTCFullYear();if(now.getUTCMonth()<d.getUTCMonth()||now.getUTCMonth()===d.getUTCMonth()&&now.getUTCDate()<d.getUTCDate())age--;
+  return age;
+}
+function ageInGame(identity,minutes,day=15){
+  const date=new Date(Date.UTC(2027,2,day+Math.floor(minutes/1440))).toISOString().slice(0,10);
+  return ageOn(identity.birthDate,date);
+}
+function createPlayerProfile(raw={}){
+  const country=choice(raw.country,Object.keys(REGIONS),'Uruguay');
+  const region=REGIONS[country];
+  const birthDate=ageOn(raw.birthDate)===12?raw.birthDate:'2014-10-15';
+  return {
+    firstName:clean(raw.firstName,'Mateo',24),lastName:clean(raw.lastName,'Fernández',24),nickname:clean(raw.nickname,'',24),
+    gender:choice(raw.gender,['masculino','femenino','no binario'],'masculino'),
+    country,city:choice(raw.city,region.cities,region.cities[0]),birthDate,
+    height:numeric(raw.height,135,185,153),weight:numeric(raw.weight,30,90,46),
+    build:choice(raw.build,APPEARANCE.build,'media'),skin:choice(raw.skin,APPEARANCE.skin,'media'),
+    eyes:choice(raw.eyes,APPEARANCE.eyes,'marrones'),hair:choice(raw.hair,APPEARANCE.hair,'castaño'),
+    style:choice(raw.style,APPEARANCE.style,'corto'),face:choice(raw.face,APPEARANCE.face,'ovalado'),
+    clothing:choice(raw.clothing,APPEARANCE.clothing,'club'),
+    foot:choice(raw.foot,['derecha','izquierda'],'derecha'),position:choice(raw.position,POSITIONS,'Delantero'),
+    favoriteClub:choice(raw.favoriteClub,region.clubs,region.clubs[0]),
+    formativeClub:choice(raw.formativeClub,region.clubs,region.clubs[0]),
+    family:{income:choice(raw.family?.income,FAMILY.income,'media'),presence:choice(raw.family?.presence,FAMILY.presence,'presente'),support:choice(raw.family?.support,FAMILY.support,'comprensiva')},
+    talent:choice(raw.talent,['incipiente','equilibrado','destacado'],'equilibrado'),
+    personality:choice(raw.personality,PERSONALITIES,'resiliente'),
+    lifeDifficulty:choice(raw.lifeDifficulty,['accesible','realista','extrema'],'realista')
+  };
+}
+function randomPlayerProfile(random=Math.random){
+  const pick=options=>options[Math.min(options.length-1,Math.floor(Math.max(0,Math.min(.999999,random()))*options.length))];
+  const country=pick(Object.keys(REGIONS)),region=REGIONS[country];
+  const birth=new Date(Date.UTC(2014,2,16+Math.floor(random()*365))).toISOString().slice(0,10);
+  return createPlayerProfile({firstName:pick(['Mateo','Lucía','Valentina','Santiago','Emilia','Tomás']),lastName:pick(['Fernández','Pereira','Gómez','Silva','Rodríguez']),nickname:pick(['','La Joya','El Rayo','La Zurda']),gender:pick(['masculino','femenino','no binario']),country,city:pick(region.cities),birthDate:birth,height:145+Math.floor(random()*29),weight:37+Math.floor(random()*23),build:pick(APPEARANCE.build),skin:pick(APPEARANCE.skin),eyes:pick(APPEARANCE.eyes),hair:pick(APPEARANCE.hair),style:pick(APPEARANCE.style),face:pick(APPEARANCE.face),clothing:pick(APPEARANCE.clothing),foot:pick(['derecha','izquierda']),position:pick(POSITIONS),favoriteClub:pick(region.clubs),formativeClub:pick(region.clubs),family:{income:pick(FAMILY.income),presence:pick(FAMILY.presence),support:pick(FAMILY.support)},talent:pick(['incipiente','equilibrado','destacado']),personality:pick(PERSONALITIES),lifeDifficulty:pick(['accesible','realista','extrema'])});
+}
+function createPlayerOrigin(profile,random=Math.random){
+  const p=createPlayerProfile(profile),income={humilde:95,media:500,adinerada:2500}[p.family.income];
+  const present=p.family.presence==='presente',support=p.family.support==='comprensiva';
+  const talent={incipiente:6,equilibrado:10,destacado:15}[p.talent];
+  return {money:income,school:present?55:42,family:present?(support?65:38):(support?30:12),
+    discipline:p.personality==='disciplinada'?62:50,fitness:p.position==='Defensor'?44:p.build==='robusta'?43:40,
+    motivation:(support?65:48)+(p.favoriteClub===p.formativeClub?3:0),stress:present?(support?17:33):(support?38:52),
+    technique:talent+(p.position==='Mediocampista'?2:0),reputation:10,
+    // Hidden from the creator; private career ceiling influences gains, never guarantees success.
+    potential:Math.max(35,Math.min(94,Math.round(53+talent*1.4+(random()-.5)*24)))};
+}
+
+return {REGIONS, APPEARANCE, FAMILY, PERSONALITIES, POSITIONS, START_DATE, ageOn, ageInGame, createPlayerProfile, randomPlayerProfile, createPlayerOrigin};
+})();
 const coreModule = (() => {
 // Pure simulation rules: metres, seconds and m/s. No browser dependencies.
 const { createSeason, recordSeasonMatch, advanceSeason, restoreSeason, weekOf } = competitionsModule;
@@ -637,12 +766,15 @@ const { STEP, clamp, PITCH, crossedGoal, stepBall, stepKeeper, keeperSave } = ph
 
 const { careerAction } = lifeModule;
 
+const { createPlayerProfile, createPlayerOrigin, ageInGame } = player_creatorModule;
+
 function createTraining() {
   return { active: false, remaining: 120, attempts: 0, goals: 0, saves: 0, completed: false, rewarded: false };
 }
-function createCareer() {
-  return { technique: 10, discipline: 50, school: 50, family: 50, fitness: 40,
-    motivation: 60, stress: 20, reputation: 10, hydration: 85, health: 100,
+function createCareer(profile=null,random=Math.random) {
+  const origin=profile?createPlayerOrigin(profile,random):null;
+  return { technique: origin?.technique??10, discipline: origin?.discipline??50, school: origin?.school??50, family: origin?.family??50, fitness: origin?.fitness??40,
+    motivation: origin?.motivation??60, stress: origin?.stress??20, reputation: 10, hydration: 85, health: 100, potential: origin?.potential??100,
     sessions: 0, matches: 0, wins: 0, draws: 0, losses: 0, points: 0,
     lastSchoolDay: -1, lastFamilyDay: -1, lastGymDay: -1, lastWorkDay: -1,
     earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [] };
@@ -661,7 +793,7 @@ function finishTraining(training, career) {
   if (!training.completed || training.rewarded) return false;
   training.rewarded = true;
   career.sessions++;
-  career.technique = clamp(career.technique + Math.min(5, training.goals), 0, 100);
+  career.technique = clamp(career.technique + Math.min(5, training.goals), 0, Math.max(career.technique,career.potential??100));
   career.discipline = clamp(career.discipline + 2, 0, 100);
   career.fitness = clamp((career.fitness ?? 40) + 2, 0, 100);
   career.motivation = clamp((career.motivation ?? 60) + 2, 0, 100);
@@ -679,7 +811,7 @@ function finishCareerMatch(match, career, state) {
   career.points = (career.points || 0) + (match.home > match.away ? 3 : Number(match.home === match.away));
   career.discipline = clamp(career.discipline + 1, 0, 100);
   const readiness = Math.min(career.discipline, career.school, career.family);
-  career.technique = clamp(career.technique + (match.home > match.away ? 2 : 1) + Number(readiness >= 60), 0, 100);
+  career.technique = clamp(career.technique + (match.home > match.away ? 2 : 1) + Number(readiness >= 60), 0, Math.max(career.technique,career.potential??100));
   career.reputation = clamp((career.reputation ?? 10) + (match.home > match.away ? 3 : match.home === match.away ? 1 : -1), 0, 100);
   career.motivation = clamp((career.motivation ?? 60) + (match.home > match.away ? 4 : match.home === match.away ? 0 : -3), 0, 100);
   career.stress = clamp((career.stress ?? 20) + 3, 0, 100);
@@ -693,7 +825,7 @@ function advanceWeek(state, career) {
   state.minutes += 7 * 1440;
   const result = advanceSeason(career.season, career.seasonHistory, weekOf(state.minutes), state.club);
   career.season = result.season;
-  state.age = clamp(12 + Math.floor(state.minutes / (365 * 1440)), 12, 60);
+  state.age = clamp(state.identity?ageInGame(state.identity,state.minutes,state.day):12 + Math.floor(state.minutes / (365 * 1440)), 12, 60);
   state.energy = clamp(state.energy + 30, 0, 100);
   state.hunger = clamp(state.hunger + 15, 0, 100);
   career.hydration = clamp(career.hydration - 10, 0, 100);
@@ -722,8 +854,10 @@ function decodeSave(raw, defaultState, defaultBall) {
   state.country = ['Uruguay','Argentina'].includes(data.state.country) ? data.state.country : defaultState.country;
   const clubs = state.country === 'Uruguay' ? ['Peñarol','Nacional','Defensor Sporting','Danubio'] : ['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo'];
   state.club = clubs.includes(data.state.club) ? data.state.club : clubs[0];
+  if(data.state.identity){state.identity=createPlayerProfile({...data.state.identity,country:state.country,formativeClub:state.club});}
+  else delete state.identity;
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
-  const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
+  const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],potential:[35,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
   career.season = data.career?.season ? restoreSeason(data.career.season, weekOf(state.minutes)) : createSeason(1, weekOf(state.minutes));
   career.seasonHistory = Array.isArray(data.career?.seasonHistory)
     ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))
@@ -986,10 +1120,36 @@ return buildings;
 return {buildWorld};
 })();
 const charactersModule = (() => {
-// Current geometric human representation; provisional until licensed/original
-// anatomical models and skeletal animations are integrated in later stages.
+// Provisional articulated geometric mannequin shared by world and 3D creator.
+// Anatomical mesh, skin materials and facial animation remain future assets.
+const SKIN={clara:[.82,.67,.56],media:[.69,.48,.34],trigueña:[.49,.31,.20],oscura:[.29,.17,.11]};
+const HAIR={negro:[.08,.07,.08],castaño:[.18,.11,.08],rubio:[.65,.48,.23],pelirrojo:[.50,.20,.11]};
+const EYES={marrones:[.18,.11,.06],verdes:[.21,.42,.24],azules:[.18,.35,.58],grises:[.39,.43,.44]};
+const SHIRTS={'Peñarol':[.79,.62,.11],Nacional:[.88,.88,.82],'River Plate':[.89,.89,.86],'Boca Juniors':[.13,.22,.52],Racing:[.35,.62,.78],Independiente:[.72,.14,.14],'San Lorenzo':[.22,.31,.56],Danubio:[.88,.89,.87],'Defensor Sporting':[.37,.18,.48]};
 function drawHuman(x,z,y,phase,moving,player,state,kickAnim,{draw,model,sphere,cube,white,black}){
-let skin=[.69,.48,.34],shirt=player?(state.club==='Peñarol'?[.79,.62,.11]:[.20,.37,.57]):[.37,.44,.47],shorts=[.10,.12,.12],c=Math.cos(y),s=Math.sin(y);function at(a,b,d){return[x+c*a+s*d,b,z-s*a+c*d]}function part(a,b,d,w,h,l,col,rx=0,shape=sphere){let p=at(a,b,d);draw(shape,model(...p,w,h,l,y,rx),col)}part(0,.76,0,.37,.29,.24,shorts);part(0,1.02,0,.43,.49,.27,shirt);if(player&&state.club==='Peñarol')for(let a of [-.12,.12])part(a,1.04,.12,.055,.38,.035,black,0,cube);part(0,1.29,0,.13,.13,.12,skin);part(0,1.43,0,.26,.30,.25,skin);part(0,1.53,-.018,.27,.17,.26,[.16,.12,.09]);part(0,1.42,.12,.07,.06,.07,skin);for(let sign of [-1,1]){let swing=moving?Math.sin(phase)*sign*.55:0,legKick=player&&kickAnim>0&&sign===1?-.85:0,rot=swing+legKick;part(sign*.12,.59,Math.sin(rot)*.12,.17,.35,.17,shorts,rot);part(sign*.12,.30,Math.sin(rot)*.27,.13,.34,.13,skin,rot);part(sign*.12,.15,Math.sin(rot)*.31,.13,.20,.13,white,rot);part(sign*.12,.075,Math.sin(rot)*.32+.045,.16,.12,.26,black);part(sign*.27,1.03,-Math.sin(swing)*.12,.15,.28,.15,shirt,-swing);part(sign*.29,.82,-Math.sin(swing)*.23,.12,.28,.12,skin,-swing)}
+  const identity=player?state.identity:null;
+  const skin=SKIN[identity?.skin]||SKIN.media,hair=HAIR[identity?.hair]||HAIR.castaño,eyes=EYES[identity?.eyes]||EYES.marrones;
+  const shirt=player?(identity?.clothing==='casual'?[.25,.36,.31]:identity?.clothing==='entrenamiento'?[.23,.31,.38]:SHIRTS[state.club]||[.20,.37,.57]):[.37,.44,.47];
+  const shorts=[.10,.12,.12],c=Math.cos(y),s=Math.sin(y),height=player?Math.max(.85,Math.min(1.2,(identity?.height||153)/153)):1;
+  const width=identity?.build==='robusta'?1.13:identity?.build==='delgada'?.88:1;
+  function at(a,b,d){return[x+c*a+s*d,b*height,z-s*a+c*d]}
+  function part(a,b,d,w,h,l,col,rx=0,shape=sphere){const p=at(a,b,d);draw(shape,model(...p,w*width,h*height,l*width,y,rx),col)}
+  part(0,.76,0,.37,.29,.24,shorts);part(0,1.02,0,.43,.49,.27,shirt);
+  if(player&&identity?.clothing!=='casual'&&state.club==='Peñarol')for(const a of [-.12,.12])part(a,1.04,.12,.055,.38,.035,black,0,cube);
+  part(0,1.29,0,.13,.13,.12,skin);part(0,1.43,0,identity?.face==='angular'?.25:.26,.30,.25,skin);
+  if(identity?.style!=='rapado')part(0,1.54,-.018,.27,identity?.style==='largo'?.24:.17,.26,hair);
+  else part(0,1.57,-.018,.26,.055,.25,hair);
+  part(0,1.42,.12,.07,.06,.07,skin);
+  for(const sign of [-1,1]){
+    const swing=moving?Math.sin(phase)*sign*.55:0,legKick=player&&kickAnim>0&&sign===(identity?.foot==='izquierda'?-1:1)?-.85:0,rot=swing+legKick;
+    part(sign*.12,.59,Math.sin(rot)*.12,.17,.35,.17,shorts,rot);
+    part(sign*.12,.30,Math.sin(rot)*.27,.13,.34,.13,skin,rot);
+    part(sign*.12,.15,Math.sin(rot)*.31,.13,.20,.13,white,rot);
+    part(sign*.12,.075,Math.sin(rot)*.32+.045,.16,.12,.26,black);
+    part(sign*.27,1.03,-Math.sin(swing)*.12,.15,.28,.15,shirt,-swing);
+    part(sign*.29,.82,-Math.sin(swing)*.23,.12,.28,.12,skin,-swing);
+    part(sign*.08,1.46,.19,.025,.025,.02,eyes);
+  }
 }
 
 return {drawHuman};
@@ -1001,7 +1161,7 @@ const { buildWorld } = worldModule;
 
 // WebGL representation. Receives a read-only view of the live simulation each frame.
 // This module never advances the clock or changes career/match state.
-function createRenderer(canvas, { onFps, maxPixelRatio=1.6 } = {}) {
+function createRenderer(canvas, { onFps, maxPixelRatio=1.6, preview=false } = {}) {
 let pixelRatioLimit=maxPixelRatio,renderDistance=220;
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 if(!gl)throw Error('WebGL no disponible');
@@ -1019,12 +1179,16 @@ function cubeMesh(){let a=[];let faces=[[[1,0,0],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5
 function sphereMesh(){let a=[],p=(i,j)=>{let lat=i*Math.PI/12,lon=j*Math.PI*2/20;return [Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon)]};for(let i=0;i<12;i++)for(let j=0;j<20;j++){let q=[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)];for(let k of [0,1,2,0,2,3])a.push(...q[k].map(v=>v*.5),...q[k])}return mesh(a)}
 const cube=cubeMesh(),sphere=sphereMesh();let VP,eye,curMesh;function draw(m,mat,col,unlit=0){if(curMesh!==m){gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(loc.p);gl.enableVertexAttribArray(loc.n);gl.vertexAttribPointer(loc.p,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.n,3,gl.FLOAT,false,24,12);curMesh=m}gl.uniformMatrix4fv(loc.model,false,mat);gl.uniformMatrix4fv(loc.mvp,false,mul(VP,mat));gl.uniform3fv(loc.col,col);gl.uniform1f(loc.unlit,unlit);gl.drawArrays(gl.TRIANGLES,0,m.count)}
 const white=[.91,.92,.87],grass=[.22,.36,.15],road=[.23,.24,.24],concrete=[.49,.49,.44],black=[.07,.08,.08];const statics=[];function add(x,y,z,sx,sy,sz,col,mesh=cube,ry=0,rx=0){statics.push([mesh,model(x,y,z,sx,sy,sz,ry,rx),col])}function box(x,y,z,sx,sy,sz,col,ry=0,rx=0){draw(cube,model(x,y,z,sx,sy,sz,ry,rx),col)}function ell(x,y,z,sx,sy,sz,col,ry=0,rx=0){draw(sphere,model(x,y,z,sx,sy,sz,ry,rx),col)}
-const buildings=buildWorld({add,cube,sphere,white,road,concrete});
+const buildings=preview?[]:buildWorld({add,cube,sphere,white,road,concrete});
 let frames=0,fpsStart=performance.now();
 function drawFrame(now, snapshot){
 const {state,ball,yaw,pitch,cameraMode,training,match,keeper,homeKeeper,steps,velocity,kickAnim}=snapshot;
 const human=(x,z,y,phase,moving,player=true)=>drawHuman(x,z,y,phase,moving,player,state,kickAnim,{draw,model,sphere,cube,white,black});
-let dpr=Math.min(3,(globalThis.devicePixelRatio||1)*pixelRatioLimit),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);let hour=(state.minutes%1440)/60,daylight=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);gl.uniform1f(loc.daylight,daylight);gl.uniform1f(loc.fog,renderDistance);gl.clearColor(.025+.615*daylight,.05+.68*daylight,.11+.66*daylight,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);let target;let s=Math.sin(yaw),c=Math.cos(yaw);if(cameraMode===1){eye=[state.x,1.48,state.z];target=[state.x-s*8,1.48-Math.sin(pitch)*5,state.z-c*8]}else if(cameraMode===2){eye=[state.x+9,12,state.z+12];target=[state.x,0,state.z]}else{eye=[state.x+s*5.7,1.6+Math.sin(pitch)*6,state.z+c*5.7];target=[state.x,.95,state.z]}VP=mul(proj(Math.PI/3.2,w/Math.max(1,h)),view(eye,target));gl.uniform3fv(loc.eye,eye);curMesh=null;for(let [m,mat,col]of statics)if(Math.hypot(mat[12]-eye[0],mat[14]-eye[2])<renderDistance)draw(m,mat,col);ell(state.x,.035,state.z,.75,.025,.55,[.15,.22,.11]);if(cameraMode!==1)human(state.x,state.z,state.yaw,steps,velocity>0);ell(ball.x,.033,ball.z,.47,.019,.4,[.13,.20,.11]);ell(ball.x,ball.y,ball.z,.44,.44,.44,white);for(let i=0;i<7;i++){let a=i*2*Math.PI/7+ball.z*2.8;ell(ball.x+Math.cos(a)*.19,ball.y+.05,ball.z+Math.sin(a)*.19,.09,.09,.09,black)}if(training.active||match.active)human(keeper.x,keeper.z,Math.PI,now*.006,true,false);if(match.active)human(homeKeeper.x,homeKeeper.z,0,now*.006,true,true);if(match.active){for(const opponent of match.opponents)human(opponent.x,opponent.z,Math.PI,now*.006,true,false);for(const teammate of match.teammates)human(teammate.x,teammate.z,0,now*.006,true,true)}human(-12,-10,.5,0,false,false);human(13,7,-.5,0,false,false);frames++;if(now-fpsStart>1000){onFps?.(Math.round(frames*1000/(now-fpsStart)));frames=0;fpsStart=now}
+let dpr=Math.min(3,(globalThis.devicePixelRatio||1)*pixelRatioLimit),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);let hour=(state.minutes%1440)/60,daylight=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);gl.uniform1f(loc.daylight,daylight);gl.uniform1f(loc.fog,renderDistance);gl.clearColor(.025+.615*daylight,.05+.68*daylight,.11+.66*daylight,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);if(preview){
+  eye=[Math.sin(yaw)*3.3,1.68,Math.cos(yaw)*3.3];
+  VP=mul(proj(Math.PI/3.2,w/Math.max(1,h)),view(eye,[0,.85,0]));
+  gl.uniform3fv(loc.eye,eye);curMesh=null;human(0,0,0,0,false,true);return;
+}let target;let s=Math.sin(yaw),c=Math.cos(yaw);if(cameraMode===1){eye=[state.x,1.48,state.z];target=[state.x-s*8,1.48-Math.sin(pitch)*5,state.z-c*8]}else if(cameraMode===2){eye=[state.x+9,12,state.z+12];target=[state.x,0,state.z]}else{eye=[state.x+s*5.7,1.6+Math.sin(pitch)*6,state.z+c*5.7];target=[state.x,.95,state.z]}VP=mul(proj(Math.PI/3.2,w/Math.max(1,h)),view(eye,target));gl.uniform3fv(loc.eye,eye);curMesh=null;for(let [m,mat,col]of statics)if(Math.hypot(mat[12]-eye[0],mat[14]-eye[2])<renderDistance)draw(m,mat,col);ell(state.x,.035,state.z,.75,.025,.55,[.15,.22,.11]);if(cameraMode!==1)human(state.x,state.z,state.yaw,steps,velocity>0);ell(ball.x,.033,ball.z,.47,.019,.4,[.13,.20,.11]);ell(ball.x,ball.y,ball.z,.44,.44,.44,white);for(let i=0;i<7;i++){let a=i*2*Math.PI/7+ball.z*2.8;ell(ball.x+Math.cos(a)*.19,ball.y+.05,ball.z+Math.sin(a)*.19,.09,.09,.09,black)}if(training.active||match.active)human(keeper.x,keeper.z,Math.PI,now*.006,true,false);if(match.active)human(homeKeeper.x,homeKeeper.z,0,now*.006,true,true);if(match.active){for(const opponent of match.opponents)human(opponent.x,opponent.z,Math.PI,now*.006,true,false);for(const teammate of match.teammates)human(teammate.x,teammate.z,0,now*.006,true,true)}human(-12,-10,.5,0,false,false);human(13,7,-.5,0,false,false);frames++;if(now-fpsStart>1000){onFps?.(Math.round(frames*1000/(now-fpsStart)));frames=0;fpsStart=now}
 }
 return {drawFrame,buildings,setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');pixelRatioLimit=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');renderDistance=value}};
 }
@@ -1481,6 +1645,8 @@ const { MENU_ROUTES, createMenuNavigation } = menuModule;
 
 const { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } = settingsModule;
 
+const { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } = player_creatorModule;
+
 const { phoneView } = uiModule;
 
 const { careerAction } = lifeModule;
@@ -1517,7 +1683,7 @@ try{renderer=createRenderer(canvas,{onFps:fps=>{ $('fps').textContent=`${fps} FP
 catch(e){document.body.innerHTML='<div style="padding:30px">Tu navegador no ofrece WebGL. Probá con un navegador actualizado y aceleración gráfica activada.</div>';throw e}
 const buildings=renderer.buildings;
 // State and persistence; simulation runs only during active play.
-let state={name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15};let ball={x:0,z:6,y:.22,vx:0,vz:0,vy:0};let yaw=0,pitch=.30,cameraMode=0,started=false,paused=false,last=performance.now(),lastHud=0,steps=0,velocity=0,kickAnim=0,goalCooldown=0,toastTimer;const {keys,touch}=createInputState();let prevButtons=[],gamepadActive=false;
+let state={name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:createPlayerProfile(),age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15};let ball={x:0,z:6,y:.22,vx:0,vz:0,vy:0};let yaw=0,pitch=.30,cameraMode=0,started=false,paused=false,last=performance.now(),lastHud=0,steps=0,velocity=0,kickAnim=0,goalCooldown=0,toastTimer;const {keys,touch}=createInputState();let prevButtons=[],gamepadActive=false;
 function notify(s){events.emit('ui:notification',{message:s});$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function resetBall(){shotPending=false;ball={x:state.x+Math.sin(state.yaw)*1.3,z:state.z+Math.cos(state.yaw)*1.3,y:.22,vx:0,vz:0,vy:0};gameState.current.ball=ball;goalCooldown=.3}let activeSlot='1',autosaveAccum=0;let match=createMatch(),career=createCareer(),training=createTraining(),keeper={x:0,z:30.9,speed:3.1},homeKeeper={x:0,z:-30.9,speed:3.1},accumulator=0,shotPending=false,lastTouch='home';
 const gameState=createGameState({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch},events);
@@ -1600,7 +1766,7 @@ function completeTraining(){if(mode==='career')finishTraining(training,career);e
 function begin(){started=true;paused=false;if(scenes.current==='menu')scenes.transition('world');$('start').hidden=true;updateHud();notify('Bienvenido al predio de entrenamiento.')}function camera(){cameraMode=(cameraMode+1)%3;notify(['Tercera persona','Primera persona','Cámara de entrenamiento'][cameraMode])}
 function resumeGame(){if(!started)return;scenes.transition('world');if(match.active)scenes.transition('match');else if(training.active)scenes.transition('training');$('start').hidden=true;paused=false;accumulator=0;keys.clear();updateHud()}
 function freshSession(){
-  const root={state:{name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15},ball:{x:0,z:6,y:.22,vx:0,vz:0,vy:0},career:createCareer(),match:createMatch(),training:createTraining(),keeper:{x:0,z:30.9,speed:3.1},homeKeeper:{x:0,z:-30.9,speed:3.1},yaw:0,cameraMode:0,lastTouch:'home'};
+  const root={state:{name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:createPlayerProfile(),age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15},ball:{x:0,z:6,y:.22,vx:0,vz:0,vy:0},career:createCareer(),match:createMatch(),training:createTraining(),keeper:{x:0,z:30.9,speed:3.1},homeKeeper:{x:0,z:-30.9,speed:3.1},yaw:0,cameraMode:0,lastTouch:'home'};
   gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;started=false;autosaveAccum=0;
 }
 function openMenu(){
@@ -1649,7 +1815,7 @@ function handleMenuRoute(route){
   }
   if(route==='new'||route==='solo'){
     menuPanel(route,'Empezá a los 12 años. Tu historia continuará en el espacio de guardado que elijas.');
-    $('slotRow').hidden=false;$('creatorForm').hidden=false;return;
+    $('slotRow').hidden=false;$('creatorForm').hidden=false;openCreatorPreview();return;
   }
   if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;return}
   if(route==='quick'||route==='training'){temporary(route==='quick'?'quick':'free-training');return}
@@ -1662,7 +1828,7 @@ function handleMenuRoute(route){
     menuPanel(route,'Controles disponibles en el juego actual.');
     $('controlList').hidden=false;$('controlList').textContent='Teclado: WASD mover · Shift correr · mouse arrastrar cámara · E interactuar · Espacio rematar · Q pasar · F entrada · C cámara · M teléfono · Esc menú. Mando PlayStation / Xbox: stick izquierdo mover · stick derecho cámara · Cruz / A pase · Círculo / B remate · Triángulo / Y interactuar · Cuadrado / X entrada · Options / Menu menú. Táctil: palanca y acciones en pantalla.';return;
   }
-  if(route==='profile'){const person=mode==='career'&&started?{state,career}:suspendedCareer;menuPanel(route,person?person.state.name+' · '+person.state.age+' años · '+person.state.country+' · '+person.state.club+' · '+person.state.goals+' goles · Técnica '+person.career.technique:'No hay una carrera activa. Creá o cargá una para ver tu futbolista.');return}
+  if(route==='profile'){const person=mode==='career'&&started?{state,career}:suspendedCareer;menuPanel(route,person?person.state.name+(person.state.identity?.nickname?' «'+person.state.identity.nickname+'»':'')+' · '+person.state.age+' años · '+(person.state.identity?.city||person.state.country)+' · '+person.state.club+' · '+(person.state.identity?.position||'Juvenil')+' · '+person.state.goals+' goles · Técnica '+person.career.technique:'No hay una carrera activa. Creá o cargá una para ver tu futbolista.');return}
   if(route==='credits')menuPanel(route,'Fútbol Real · desarrollo original. Gráficos WebGL, geometría y sonido sintetizado provisionales. Sin marcas, futbolistas ni recursos comerciales licenciados.');
 }
 const menuNav=createMenuNavigation($('start'),{onSelect:handleMenuRoute,onBack:backMenu});
@@ -1723,14 +1889,40 @@ function tackle(){
   else{ball.vx=Math.sin(state.yaw)*4;ball.vz=Math.cos(state.yaw)*5;ball.vy=.4;lastTouch='home';cancelOffside(match);notify('Entrada limpia.');}
 }
 
-function updateHud(){state.age=Math.max(state.age,Math.min(60,12+Math.floor(state.minutes/(365*1440))));let mins=Math.floor(state.minutes)%1440,hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');$('playerName').textContent=state.name;$('profile').textContent=`${state.age} años · ${state.country==='Uruguay'?'Montevideo':'Buenos Aires'} · ${state.club}`;$('sessionLabel').textContent=match.active?'Partido juvenil · '+Math.ceil(match.remaining)+' s'+(match.restartFor?' · '+match.restartType:''):match.finished?'Partido terminado':training.active?'Definición · '+Math.ceil(training.remaining)+' s':training.completed?'Sesión terminada · '+training.goals+' goles':'Entrenamiento libre';$('training').disabled=!started||paused||training.active||match.active;$('match').disabled=!started||paused||match.active||training.active||career.season.lastPlayedWeek===weekOf(state.minutes);$('week').disabled=!started||paused||match.active||training.active;$('score').textContent=match.active||match.finished?match.home+' - '+match.away:`${state.goals} ${state.goals===1?'GOL':'GOLES'}`;$('cards').textContent=match.active||match.finished?'Tarjetas: '+Object.values(match.cards?.home||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.home||{}).filter(c=>c.red).length+' rojas · Rival '+Object.values(match.cards?.away||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.away||{}).filter(c=>c.red).length+' rojas':'';$('clock').textContent=`${new Date(Date.UTC(2027,2,state.day+Math.floor(state.minutes/1440))).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · ${hh}:${mm}`;for(let a of ['energy','hunger']){$(a).style.width=state[a]+'%';$(a+'Text').textContent=Math.round(state[a])}$('device').textContent=gamepadActive?'Mando conectado':('ontouchstart'in window?'Teclado / táctil':'Teclado / mouse');$('objective').textContent=len(state.x-ball.x,state.z-ball.z)<1.8?'Balón al alcance · apuntá y rematá.':'Explorá el barrio: colegio al oeste y casa al sudoeste.'}
+function updateHud(){state.age=state.identity?Math.max(12,Math.min(60,ageInGame(state.identity,state.minutes,state.day))):Math.max(state.age,Math.min(60,12+Math.floor(state.minutes/(365*1440))));let mins=Math.floor(state.minutes)%1440,hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');$('playerName').textContent=state.name;$('profile').textContent=`${state.age} años · ${state.identity?.city||(state.country==='Uruguay'?'Montevideo':'Buenos Aires')} · ${state.club}`;$('sessionLabel').textContent=match.active?'Partido juvenil · '+Math.ceil(match.remaining)+' s'+(match.restartFor?' · '+match.restartType:''):match.finished?'Partido terminado':training.active?'Definición · '+Math.ceil(training.remaining)+' s':training.completed?'Sesión terminada · '+training.goals+' goles':'Entrenamiento libre';$('training').disabled=!started||paused||training.active||match.active;$('match').disabled=!started||paused||match.active||training.active||career.season.lastPlayedWeek===weekOf(state.minutes);$('week').disabled=!started||paused||match.active||training.active;$('score').textContent=match.active||match.finished?match.home+' - '+match.away:`${state.goals} ${state.goals===1?'GOL':'GOLES'}`;$('cards').textContent=match.active||match.finished?'Tarjetas: '+Object.values(match.cards?.home||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.home||{}).filter(c=>c.red).length+' rojas · Rival '+Object.values(match.cards?.away||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.away||{}).filter(c=>c.red).length+' rojas':'';$('clock').textContent=`${new Date(Date.UTC(2027,2,state.day+Math.floor(state.minutes/1440))).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · ${hh}:${mm}`;for(let a of ['energy','hunger']){$(a).style.width=state[a]+'%';$(a+'Text').textContent=Math.round(state[a])}$('device').textContent=gamepadActive?'Mando conectado':('ontouchstart'in window?'Teclado / táctil':'Teclado / mouse');$('objective').textContent=len(state.x-ball.x,state.z-ball.z)<1.8?'Balón al alcance · apuntá y rematá.':'Explorá el barrio: colegio al oeste y casa al sudoeste.'}
 $('week').onclick=()=>{if(!started||paused||training.active||match.active)return;notify(advanceWeek(state,career));save();updateHud()};$('match').onclick=startMatch;$('training').onclick=startTraining;document.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>{if(training.active||match.active)return;notify(careerAction(state,career,b.dataset.life));save();showApp('career');updateHud()});
-$('country').onchange=()=>{$('club').replaceChildren(...($('country').value==='Uruguay'?['Peñarol','Nacional','Defensor Sporting','Danubio']:['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']).map(c=>{let o=document.createElement('option');o.textContent=c;return o}))};$('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}if(started&&mode==='career')save(true);freshSession();mode='career';suspendedCareer=null;activeSlot=slot;state.name=$('nameInput').value.trim()||'Mateo Fernández';state.country=$('country').value;state.club=$('club').value;begin();save(true)};$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
+function option(value){const el=document.createElement('option');el.textContent=value;el.value=value;return el}
+function regionChanged(){const region=REGIONS[$('country').value]||REGIONS.Uruguay;for(const [id,values] of [['city',region.cities],['club',region.clubs],['favoriteClub',region.clubs]])$(id).replaceChildren(...values.map(option));refreshPreview()}
+$('country').onchange=regionChanged;
+function readCreator(){return createPlayerProfile({firstName:$('nameInput').value,lastName:$('lastName').value,nickname:$('nickname').value,gender:$('gender').value,country:$('country').value,city:$('city').value,birthDate:$('birthDate').value,height:$('height').value,weight:$('weight').value,build:$('build').value,skin:$('skin').value,eyes:$('eyes').value,hair:$('hair').value,style:$('style').value,face:$('face').value,clothing:$('clothing').value,foot:$('foot').value,position:$('position').value,formativeClub:$('club').value,favoriteClub:$('favoriteClub').value,family:{income:$('familyIncome').value,presence:$('familyPresence').value,support:$('familySupport').value},talent:$('talent').value,personality:$('personality').value,lifeDifficulty:$('creatorDifficulty').value})}
+function fillCreator(profile){
+  const p=createPlayerProfile(profile);$('country').value=p.country;regionChanged();
+  for(const [id,value] of Object.entries({nameInput:p.firstName,lastName:p.lastName,nickname:p.nickname,gender:p.gender,city:p.city,birthDate:p.birthDate,height:p.height,weight:p.weight,build:p.build,skin:p.skin,eyes:p.eyes,hair:p.hair,style:p.style,face:p.face,clothing:p.clothing,foot:p.foot,position:p.position,club:p.formativeClub,favoriteClub:p.favoriteClub,familyIncome:p.family.income,familyPresence:p.family.presence,familySupport:p.family.support,talent:p.talent,personality:p.personality,creatorDifficulty:p.lifeDifficulty}))$(id).value=String(value);
+  refreshPreview();
+}
+let previewRenderer=null,previewYaw=0,previewDrag=null;
+function openCreatorPreview(){if(!previewRenderer)try{previewRenderer=createRenderer($('playerPreview'),{preview:true,maxPixelRatio:1})}catch{$('menuStatus').textContent='Vista 3D no disponible en este dispositivo.'}refreshPreview()}
+let previewProfile=createPlayerProfile();
+function refreshPreview(){previewProfile=readCreator()}
+$('creatorForm').addEventListener('input',refreshPreview);$('creatorForm').addEventListener('change',refreshPreview);
+$('randomOrigin').onclick=()=>fillCreator(randomPlayerProfile());
+$('rotateLeft').onclick=()=>previewYaw=(previewYaw-Math.PI/6+Math.PI*2)%(Math.PI*2);
+$('rotateRight').onclick=()=>previewYaw=(previewYaw+Math.PI/6)%(Math.PI*2);
+$('playerPreview').addEventListener('pointerdown',e=>{previewDrag={id:e.pointerId,x:e.clientX};e.currentTarget.setPointerCapture?.(e.pointerId)});
+$('playerPreview').addEventListener('pointermove',e=>{if(previewDrag?.id===e.pointerId){previewYaw=(previewYaw+(e.clientX-previewDrag.x)*.012+Math.PI*2)%(Math.PI*2);previewDrag.x=e.clientX}});
+for(const type of ['pointerup','pointercancel'])$('playerPreview').addEventListener(type,()=>previewDrag=null);
+$('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}
+  if($('birthDate').value&&ageOn($('birthDate').value)!==12)return $('menuStatus').textContent='La carrera debe comenzar a los 12 años. Revisá la fecha de nacimiento.';
+  const profile=readCreator();if(started&&mode==='career')save(true);freshSession();mode='career';suspendedCareer=null;activeSlot=slot;
+  state.identity=profile;state.name=(( $('nameInput').value.trim()||profile.firstName)+($('lastName').value.trim()?' '+profile.lastName:'')).slice(0,40);
+  state.country=profile.country;state.club=profile.formativeClub;career=createCareer(profile);gameState.current.career=career;
+  state.money={humilde:95,media:500,adinerada:2500}[profile.family.income];begin();save(true)};
+$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
 bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,bindings:()=>settings.bindings,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)phone(true)});
 let lastDraw=-Infinity,drag=null;function lookStart(e){if(!started||paused)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}function lookMove(e){if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006*settings.sensitivity;pitch=clamp(pitch+(e.clientY-drag.y)*.004*settings.sensitivity,.04,.9);drag.x=e.clientX;drag.y=e.clientY}for(let el of [canvas,$('look')]){el.addEventListener('pointerdown',lookStart);el.addEventListener('pointermove',lookMove);el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null)}
 let padId=null;function padMove(e){if(padId!==e.pointerId)return;let r=$('pad').getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,z=(e.clientY-r.top-r.height/2)/45,l=Math.max(1,len(x,z));touch.x=x/l;touch.z=z/l;$('stick').style.transform=`translate(${touch.x*40}px,${touch.z*40}px)`}$('pad').onpointerdown=e=>{padId=e.pointerId;$('pad').setPointerCapture(padId);padMove(e)};$('pad').onpointermove=padMove;$('pad').onpointerup=$('pad').onpointercancel=()=>{padId=null;touch.x=touch.z=0;$('stick').style.transform=''};$('touchKick').onclick=()=>kick();$('touchPass').onclick=()=>kick(7);$('touchTackle').onclick=tackle;$('touchInteract').onclick=interact;$('touchRun').onpointerdown=e=>{touch.run=true;e.currentTarget.setPointerCapture(e.pointerId)};$('touchRun').onpointerup=$('touchRun').onpointercancel=()=>touch.run=false;
 function gamepad(dt){let gp=Array.from(navigator.getGamepads?.()||[]).find(Boolean);gamepadActive=!!gp;if(!gp){prevButtons=[];return {x:0,z:0,run:false}}const wasPaused=paused;let b=gp.buttons.map(v=>v.pressed),pressed=i=>b[i]&&!prevButtons[i],a=i=>Math.abs(gp.axes[i]||0)>settings.deadzone?gp.axes[i]:0;if(scenes.current==='menu'){if(pressed(12)||pressed(14))menuNav.move(-1);if(pressed(13)||pressed(15))menuNav.move(1);if(pressed(0))menuNav.activate();if(pressed(1))menuNav.back();if(pressed(9)&&started)resumeGame();prevButtons=b;return{x:0,z:0,run:false}}if(started){if(pressed(9)){openMenu();}else if(paused){const buttons=[...document.querySelectorAll('#phone button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));let focus=buttons.indexOf(document.activeElement);if(pressed(13))buttons[(focus+1)%buttons.length]?.focus();if(pressed(12))buttons[(focus-1+buttons.length)%buttons.length]?.focus();if(pressed(0))document.activeElement?.click();if(pressed(1))phone(false);}if(pressed(8)&&!paused)startTraining();if(pressed(11)&&!paused)startMatch();if(!paused&&!wasPaused&&!pressed(9)){if(pressed(settings.pad.shoot))kick();if(pressed(settings.pad.pass))kick(7);if(pressed(settings.pad.interact))interact();if(pressed(settings.pad.tackle))tackle();if(pressed(10))camera();yaw-=a(2)*dt*2.5*settings.sensitivity;pitch=clamp(pitch+a(3)*dt*1.5*settings.sensitivity,.04,.9)}}prevButtons=b;return{x:a(0),z:a(1),run:b[7]}}
-function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let speed=(run?5.4:2.85)*(.55+state.energy*.0045);if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(match.active){autosaveAccum+=dt;if(autosaveAccum>=5){autosaveAccum=0;save(true);}}}
+function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let physical=state.identity?Math.max(.88,Math.min(1.08,1+(state.identity.height-153)*.003-(state.identity.weight-46)*.002)):1;let speed=(run?5.4:2.85)*(.55+state.energy*.0045)*physical;if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(match.active){autosaveAccum+=dt;if(autosaveAccum>=5){autosaveAccum=0;save(true);}}}
 
 function render(now){
   const dt=Math.min(config.simulation.maxFrameDelta,(now-last)/1000);last=now;
@@ -1738,6 +1930,7 @@ function render(now){
   if(started&&!paused){accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
   else accumulator=0;
   if(now-lastDraw>=1000/settings.fps){renderer.drawFrame(now,{...gameState.current,yaw,pitch,cameraMode,steps,velocity,kickAnim});lastDraw=now;}
+  if(previewRenderer&&!$('creatorForm').hidden&&['new','solo'].includes(menuRoute))previewRenderer.drawFrame(now,{state:{...state,identity:previewProfile,club:previewProfile.formativeClub,minutes:480},ball,yaw:previewYaw,pitch:0,cameraMode:0,training,match,keeper,homeKeeper,steps:0,velocity:0,kickAnim:0});
   if(now-lastHud>180){updateHud();lastHud=now}
   requestAnimationFrame(render);
 }
