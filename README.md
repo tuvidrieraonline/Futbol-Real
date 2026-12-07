@@ -1,0 +1,51 @@
+# Fútbol Real
+
+Simulador de vida y carrera de un futbolista desde los 12 años. Primera plataforma: web 3D; teclado, mouse, mandos y táctil.
+
+## Ejecutar
+
+Con Python 3 instalado, ejecutar desde esta carpeta:
+
+```sh
+python3 -m http.server 8000
+```
+
+Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir mediante HTTP; no abrir index.html mediante file:// porque utiliza módulos.
+
+## v0.2 — implementado
+
+- Predio 3D explorable y tres cámaras, recuperados de v0.1.
+- Sesión de definición de dos minutos con arquero que sigue la trayectoria del balón.
+- Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
+- Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo.
+- Guardado local validado y migración automática de partidas v0.1.
+- Simulación con pasos de 1/120 s, independiente del refresco de pantalla.
+- Pausa automática al perder foco o esconder la pestaña.
+
+## Controles
+
+| Acción | Teclado / mouse | Xbox / PlayStation (mapeo estándar del navegador) |
+| --- | --- | --- |
+| Mover | WASD o flechas | Stick izquierdo |
+| Mirar | Arrastrar sobre el mundo | Stick derecho |
+| Correr | Shift | RT / R2 |
+| Pase | Q | A / Cruz |
+| Remate | Espacio | B / Círculo |
+| Interactuar | E | Y / Triángulo |
+| Cámara | C | Pulsar stick izquierdo |
+| Teléfono / pausa | M | Menu / Options |
+| Iniciar sesión de entrenamiento | Botón Entrenar | View / Share |
+| Elegir opción del teléfono | Tab + Enter | Cruceta arriba/abajo + A/Cruz |
+| Cerrar teléfono | Escape | B / Círculo |
+
+Conectar un mando y pulsar un botón para que el navegador lo detecte. Mandos sin mapeo estándar pueden requerir configuración del sistema. Los controles táctiles aparecen en dispositivos con puntero táctil.
+
+## Pruebas
+
+Node.js 22 o superior: `npm test` y `npm run check`.
+
+## Estado visual y alcance
+
+Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y no tiene partidos completos ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
+
+Ver [requisitos recuperados](docs/VISION.md) y [próximas etapas](docs/ROADMAP.md). La sesión de definición usa un terreno de entrenamiento reducido de 36 × 64,8 m. El balón tiene rebote, gravedad y fricción simplificados; faltan colisiones de postes y redes, contactos corporales y animación esquelética.
