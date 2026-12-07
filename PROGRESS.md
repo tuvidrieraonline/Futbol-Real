@@ -5,3 +5,5 @@ Fecha 2026-12-07. Repositorio GitHub `tuvidrieraonline/Futbol-Real`, rama `main`
 Trabajo paralelo integrado: reglas de reinicio y fuera de juego parcial, compañeros que despejan, acciones diarias adicionales con economía/edad y estilos responsive. `npm test` 16/16 y `npm run check` pasaron. Verificación visual real pendiente porque el navegador remoto no accedió al servidor local; registrar cualquier intento nuevo en TESTING.md. El guardado v0.3 serializa y reanuda sesiones activas, con una prueba de integración. Hay variación básica de iluminación según horario simulado; requiere revisión visual. Siguiente tarea: prueba visual en navegador real, física/reglas de partido completas y pipeline gráfico PBR. Provisional: mundo geométrico no basado en cartografía real, personajes de formas básicas, sin licencias de assets, sin shaders PBR, sin backend ni conversaciones libres. No afirmar que el juego está terminado.
 
 Workflow de QA agregado; verificar su primera ejecución remota tras publicarlo.
+
+Se incorporó avance de calendario por semanas con edad y necesidades; siguiente tarea: sistema de temporadas, envejecimiento/retirada y test visual real.
