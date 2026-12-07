@@ -10,15 +10,18 @@
 - [x] Acciones de alimentación, hidratación, fuerza y trabajo según edad; límites y persistencia básicos con pruebas unitarias.
 - [x] Temporada juvenil de 52 semanas, tabla e historial persistente, nueva temporada sin cierre duplicado, probados en simulación y flujo de interfaz sin GPU.
 
+- [x] Posición de fuera de juego al pase, intervención por toque y reinicio; faltas, tarjetas y penales con pruebas de reglas, integración y restauración simulada.
+- [x] Generación de HTML autocontenido sin dependencias de red con comprobación estática y sintáctica.
+
 ## En curso
 
 - [ ] Verificar exhaustivamente reanudación de partido/entrenamiento activo en navegador. El guardado v0.3 serializa sesiones y valida sus campos básicos; falta prueba de interacción real.
 - [ ] Prueba visual en navegador, pantalla móvil y mando real; documentar consola y FPS. La prueba de browser local anterior no pudo conectarse al servidor de desarrollo.
-- [ ] Completar el partido: están implementados algunos reinicios, compañeros que despejan y un chequeo parcial de fuera de juego; siguen pendientes reglas completas, arbitraje, defensa, porteros y pruebas de navegación.
+- [ ] Ampliar el partido: fuera de juego por disputa/bloqueo, lesiones, sustituciones, VAR, arqueros y lanzamiento de pelota parada más profundos. Ya funcionan las sanciones básicas de fuera de juego por toque, falta, tarjetas, tiro libre y penal con pruebas Node.
 
 ## Pendientes
 
-- [ ] Física/animación realista, colisiones, control de todos los jugadores, faltas, tarjetas, fuera de juego, tiros libres, penales, sustituciones, lesiones y VAR donde proceda. Aceptación: partidos completos con reglas reproducibles y pruebas de casos límite.
+- [ ] Física/animación realista, colisiones corporales, control de todos los jugadores, situaciones completas de fuera de juego, sustituciones, lesiones y VAR donde proceda. Aceptación: partidos completos con reglas reproducibles y pruebas de casos límite.
 - [ ] Motor/pipeline visual PBR y assets originales/licenciados. Aceptación: medir 60 FPS en hardware definido, opciones escalables y acabado humano/urbano coherente.
 - [ ] Ciudades reales, interiores, navegación, vehículos y transportes. Aceptación: sectores explorables conectados, rutas y restricciones etarias verificadas.
 - [ ] Vida completa, NPC autónomos y conversaciones libres con validación de estado. Aceptación: decisiones y memoria persisten y repercuten causalmente.
@@ -28,4 +31,4 @@
 - [ ] Carrera con amigos, backend, seguridad y multijugador persistente. Aceptación: sesiones simultáneas y reconciliación de estado.
 - [ ] Auditar derechos de marcas/clubes/datos antes de cualquier distribución comercial.
 
-**Siguiente tarea concreta:** verificar en navegador real partida a mitad del encuentro y temporada, luego reglas completas y calendario de partidos equilibrado.
+**Siguiente tarea concreta:** probar el HTML local en Chrome/Edge real y corregir eventuales fallas WebGL, controles y persistencia `file://`; después expandir disputa de fuera de juego, balones detenidos y calendario equilibrado.
