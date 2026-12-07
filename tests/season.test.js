@@ -33,3 +33,14 @@ test('only one player fixture per week counts and table survives reload', () => 
   assert.equal(result.closed.table.some(row=>row.club==='Peñarol'),true);
   assert.equal(history.length,1);
 });
+test('rivals advance through skipped weeks without duplicating after reload', () => {
+  const history=[];
+  const first=advanceSeason(createSeason(),history,15,'Peñarol');
+  const snapshot=JSON.stringify(first.season);
+  const repeat=advanceSeason(restoreSeason(first.season),history,15,'Peñarol');
+  assert.equal(JSON.stringify(repeat.season),snapshot);
+  const next=advanceSeason(repeat.season,history,104,'Peñarol');
+  assert.deepEqual(history.map(item=>item.number),[1,2]);
+  assert.equal(next.season.number,3);
+  assert.equal(next.season.lastSimulatedWeek,104);
+});
