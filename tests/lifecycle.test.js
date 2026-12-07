@@ -39,10 +39,13 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   element('closePhone').click();
   vm.runInContext('for(let i=0;i<14401;i++)simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().career.sessions,1);
-  assert.ok(storage.has('futbol-real-v02'));
+  assert.ok(storage.has('futbol-real-v03'));
   element('load').click();
   assert.equal(window.futbolReal.snapshot().career.sessions,1);
   element('match').click();
+  assert.equal(window.futbolReal.snapshot().match.active,true);
+  element('save').click();
+  element('load').click();
   assert.equal(window.futbolReal.snapshot().match.active,true);
   vm.runInContext('for(let i=0;i<21601;i++)simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().match.finished,true);
