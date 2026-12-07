@@ -1,0 +1,17 @@
+# Fútbol Real — documento maestro de diseño
+
+## Premisa
+
+El jugador crea a un futbolista de 12 años y vive una trayectoria abierta. Entrenamiento, partidos, escuela, familia, amistades, salud, dinero y relaciones influyen entre sí. Puede fracasar, cambiar de profesión y eventualmente legar una continuidad generacional. El juego aspira a mundo abierto y realismo visual y deportivo comparables en calidad de experiencia a las referencias del usuario, con sistemas originales y derechos respetados. El inicio es web 3D y la arquitectura debe permitir futuras plataformas.
+
+## Bucle objetivo
+
+Explorar y conversar; decidir cómo emplear tiempo y dinero; entrenar, estudiar, descansar y jugar; simular el resto del universo; observar consecuencias; avanzar calendario, edad y trayectoria. Los resultados deportivos y sociales cambian oportunidades sin garantizar éxito. NPC actúan de manera independiente y toda actualización de estado pasa por reglas verificables.
+
+## Sistemas objetivo
+
+Fútbol completo con once por lado, equipo y control individual, tácticas, reglas, árbitros, porteros, VAR cuando aplique, entrenamientos, física, fatiga y lesiones. Ciudades reales de Uruguay y Argentina como primeras regiones, interiores, lugares públicos, transporte y viajes sujetos a edad. Vida con necesidades físicas/mentales, educación, familia, amistades y pareja. Economía con ingresos, gastos, bienes, inversiones y obligaciones. Pirámide deportiva con divisiones, juveniles, mercados, selecciones, nueva generación y retiro. Teléfono y conversaciones dinámicas. Control teclado/mouse, mandos y táctil. Opciones de gráficos y accesibilidad, objetivo medible de 60–120 FPS. Futuro multijugador con servidor y persistencia.
+
+## Estado verificable
+
+La implementación actual es un WebGL geométrico: predio, calles ficticias, una sesión de entrenamiento, partido juvenil reducido, teléfono con algunas funciones, estadísticas y guardado local. Las referencias a clubes en el selector son texto y no suponen licencias. El escenario, humanos y animaciones son provisionales; no confundir con el acabado exigido. Ver PROGRESS.md para versión exacta.
