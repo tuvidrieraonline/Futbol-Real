@@ -202,7 +202,7 @@ export function decodeSave(raw, defaultState, defaultBall) {
   state.club = clubs.includes(data.state.club) ? data.state.club : clubs[0];
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
   const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
-  career.season = data.career?.season ? restoreSeason(data.career.season) : createSeason(1, weekOf(state.minutes));
+  career.season = data.career?.season ? restoreSeason(data.career.season, weekOf(state.minutes)) : createSeason(1, weekOf(state.minutes));
   career.seasonHistory = Array.isArray(data.career?.seasonHistory)
     ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))
     : [];
