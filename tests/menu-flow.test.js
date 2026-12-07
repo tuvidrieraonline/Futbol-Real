@@ -1,0 +1,138 @@
+// DOM/event integration without a browser binary. The WebGL methods are inert;
+// state changes and button handlers are real game code.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { readFileSync } from 'node:fs';
+import * as core from '../src/core.js';
+import * as match from '../src/match.js';
+import * as season from '../src/season.js';
+
+const gameCode=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
+function openGame(storage) {
+  const elements=new Map(), listeners={};
+  const apps=['career','season','life','messages','calendar','bank','stats'];
+  const actions=['school','family','rest','eat','drink','gym','work'];
+  const gl=new Proxy({}, {get:(_,key)=>key==='getShaderParameter'||key==='getProgramParameter'?()=>true:()=>({})});
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{
+      id,value:({nameInput:'Mateo Fernández',country:'Uruguay',club:'Peñarol'})[id]||'',
+      options:[],style:{},classList:{add(){},remove(){}},hidden:id==='phone',
+      clientWidth:1280,clientHeight:720,disabled:false,dataset:{},
+      addEventListener(){},setPointerCapture(){},getContext:()=>gl,
+      replaceChildren(...options){this.options=options;this.value=options[0]?.textContent||''},
+      matches:()=>false,click(){if(!this.disabled)this.onclick?.()},focus(){}
+    });
+    return elements.get(id);
+  };
+  for(const app of apps)element('app-'+app).dataset.app=app;
+  for(const action of actions)element('life-'+action).dataset.life=action;
+  const context=vm.createContext({...core,...match,...season,
+    window:{addEventListener:(event,fn)=>listeners[event]=fn},
+    document:{getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
+    navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
+    setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
+    localStorage:{setItem:(key,value)=>storage.set(key,value),getItem:key=>storage.get(key)||null}
+  });
+  vm.runInContext(gameCode,context);
+  return {element,context,listeners,snapshot:()=>context.window.futbolReal.snapshot(),run:code=>vm.runInContext(code,context)};
+}
+
+test('all visible menu and phone options, neighborhood, season and save continuation', () => {
+  const storage=new Map();
+  let g=openGame(storage),el=g.element;
+  el('load').click();
+  assert.equal(g.snapshot().started,false);
+  assert.match(el('toast').textContent,/No hay una partida guardada/);
+  assert.equal(el('country').value,'Uruguay');
+  assert.equal(el('club').value,'Peñarol');
+  el('nameInput').value='Emi';
+  el('country').value='Argentina';el('country').onchange();
+  assert.deepEqual(el('club').options.map(option=>option.textContent),
+    ['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']);
+  el('club').value='River Plate';el('play').click();
+  assert.equal(g.snapshot().state.name,'Emi');
+  assert.equal(g.snapshot().state.country,'Argentina');
+  assert.equal(g.snapshot().state.club,'River Plate');
+  assert.ok(storage.has('futbol-real-v03'));
+  el('cam').click();
+  assert.equal(g.snapshot().cameraMode,1);
+  el('reset').click();
+  assert.ok(Math.hypot(g.snapshot().ball.x-g.snapshot().state.x,g.snapshot().ball.z-g.snapshot().state.z)<1.4);
+  // Walk across the neighborhood, then use the interaction input at both facilities.
+  g.run('yaw=0;for(let i=0;i<160;i++)simulate(.1,{x:-1,z:0,run:false})');
+  assert.ok(g.snapshot().state.x < -40);
+  const school=g.snapshot().career.school;
+  g.run('interact()');
+  assert.equal(g.snapshot().career.school,school+5);
+  g.run('for(let i=0;i<100;i++)simulate(.1,{x:0,z:-1,run:false})');
+  const family=g.snapshot().career.family;
+  g.run('interact()');
+  assert.equal(g.snapshot().career.family,family+5);
+  el('phoneBtn').click();
+  for(const [app,expected] of Object.entries({
+    career:'Partidos:',season:'Temporada 1',life:'Elegí cómo usar tu tiempo',
+    messages:'aún no permite responder',calendar:'Próximo rival: Academia Norte',bank:'Saldo personal',stats:'Hidratación:'
+  })){
+    el('app-'+app).click();
+    assert.match(el('phoneBody').textContent,new RegExp(expected));
+  }
+  assert.match(el('phoneTitle').textContent,/Estado físico/);
+  el('app-messages').click();
+  assert.match(el('phoneTitle').textContent,/provisional/);
+  el('app-life').click();
+  const money=g.snapshot().state.money;
+  el('life-eat').click();
+  assert.equal(g.snapshot().state.money,money-25);
+  el('app-life').click();el('life-drink').click();
+  assert.equal(g.snapshot().state.money,money-30);
+  el('app-life').click();el('life-gym').click();
+  assert.equal(g.snapshot().career.fitness,43);
+  el('app-life').click();el('life-work').click();
+  assert.equal(g.snapshot().career.earnings,0,'work is age restricted at 12');
+  el('app-life').click();el('life-rest').click();
+  assert.equal(g.snapshot().state.energy,100);
+  el('app-bank').click();
+  assert.match(el('phoneBody').textContent,/Saldo personal: \$470/);
+  el('app-stats').click();
+  assert.match(el('phoneBody').textContent,/Condición: 43%/);
+  el('closePhone').click();
+  el('training').click();
+  assert.equal(g.snapshot().training.active,true);
+  g.run('for(let i=0;i<14401;i++)simulate(STEP,{x:0,z:0,run:false})');
+  assert.equal(g.snapshot().career.sessions,1);
+  el('match').click();
+  assert.equal(g.snapshot().match.active,true);
+  g.run('for(let i=0;i<21601;i++)simulate(STEP,{x:0,z:0,run:false})');
+  assert.equal(g.snapshot().match.finished,true);
+  assert.equal(g.snapshot().career.matches,1);
+  el('phoneBtn').click();el('app-season').click();
+  assert.match(el('phoneBody').textContent,/River Plate: 1 pts · 1 PJ/);
+  el('closePhone').click();
+  el('week').click();
+  assert.equal(g.snapshot().career.season.number,1);
+  for(let i=1;i<52;i++)el('week').click();
+  assert.equal(g.snapshot().career.seasonHistory.length,1);
+  el('phoneBtn').click();el('app-season').click();
+  assert.match(el('phoneBody').textContent,/Temporada 2/);
+  assert.match(el('phoneBody').textContent,/Temporada 1 · tabla final/);
+  const seasonView=el('phoneBody').textContent;
+  el('closePhone').click();el('save').click();
+  g=openGame(storage);el=g.element;
+  assert.equal(g.snapshot().started,false,'the saved game must not skip the initial menu');
+  el('load').click();
+  assert.equal(g.snapshot().started,true);
+  assert.equal(g.snapshot().state.name,'Emi');
+  assert.equal(g.snapshot().career.matches,1);
+  assert.equal(g.snapshot().career.seasonHistory.length,1);
+  el('phoneBtn').click();el('app-season').click();
+  assert.equal(el('phoneBody').textContent,seasonView);
+  el('closePhone').click();el('week').click();
+  assert.equal(g.snapshot().career.seasonHistory.length,1);
+  const newCareer=openGame(storage);
+  assert.equal(newCareer.snapshot().started,false);
+  newCareer.element('nameInput').value='Otra jugadora';
+  newCareer.element('play').click();
+  assert.equal(newCareer.snapshot().state.name,'Otra jugadora');
+  assert.equal(newCareer.snapshot().career.matches,0);
+});
