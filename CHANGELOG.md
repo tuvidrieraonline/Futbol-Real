@@ -16,3 +16,5 @@
 - Calendario semanal — paso de tiempo y edad, estrés/hidratación/condición/salud, acción en interfaz y prueba de cambio de edad.
 
 - v0.7 — temporada juvenil de 52 semanas, resultados independientes de academias ficticias, tabla ordenada, historial persistente, nueva temporada sin doble cierre y un partido por semana.
+
+- Corrección de temporada — semanas omitidas se simulan una vez; restauración de guardados previos no repite resultados de academias.
