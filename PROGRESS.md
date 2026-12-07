@@ -9,3 +9,5 @@ Workflow de QA agregado; verificar su primera ejecución remota tras publicarlo.
 Se incorporó avance de calendario por semanas con edad y necesidades; siguiente tarea: sistema de temporadas, envejecimiento/retirada y test visual real.
 
 Bloqueo visual efectivo: Chromium instalado como lanzador sin binario ejecutable; el navegador remoto previo rechazó localhost con `Missing or invalid bearer token`. No hay verificación gráfica en esta sesión. Continuar con instalación/entorno de navegador funcional en una sesión con acceso apropiado y probar WebGL/controles/FPS.
+
+2026-12-07: temporada juvenil de 52 semanas, tabla de cuatro academias (tres rivales ficticios), un partido jugable semanal, simulación independiente de rivales, historial persistente y transición anual idempotente. Se probó con Node el flujo de interfaz y recarga, sin navegador gráfico. Alternativa instalada: Python Playwright está disponible, pero no hay binarios de Chromium, Firefox, WebKit o Chrome en la máquina; no permite prueba de navegador real. Próximo: verificación gráfica con navegador ejecutable y luego ampliar reglas y calendario equilibrado.
