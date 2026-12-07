@@ -1395,6 +1395,7 @@ function resetBall(){shotPending=false;ball={x:state.x+Math.sin(state.yaw)*1.3,z
 const gameState=createGameState({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch},events);
 let saveStore;try{saveStore=createSaveStore(localStorage,config.save)}catch(e){}
 let mode='career',suspendedCareer=null,menuRoute=null;
+const lastSlotKey='futbol-real-last-slot';
 const settingsKey='futbol-real-settings-v1';
 const defaultSettings={quality:'medium',volume:50,motion:'auto'};
 let settings={...defaultSettings};
@@ -1412,6 +1413,7 @@ function save(silent=false){
     if(!saveStore)throw new Error('Storage unavailable');
     Object.assign(gameState.current,{yaw,cameraMode,lastTouch});
     saveStore.write(activeSlot,gameState.snapshot());
+    try{localStorage.setItem(lastSlotKey,activeSlot)}catch{}
     events.emit('save:written',{slot:activeSlot});
     if(!silent)notify('Partida guardada en este dispositivo.');
   }catch(e){if(!silent)notify('El navegador no permite guardar.')}
@@ -1424,6 +1426,7 @@ function load(){
     gameState.replace(data);mode='career';suspendedCareer=null;
     ({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);
     activeSlot=slot;
+    try{localStorage.setItem(lastSlotKey,slot)}catch{}
     if(scenes.current!=='menu')scenes.transition('menu');
     $('phone').hidden=true;
     begin();
@@ -1475,6 +1478,7 @@ function restoreCareer(){
   suspendedCareer=null;mode='career';started=true;resumeGame();return true;
 }
 function latestSlot(){
+  try{const preferred=localStorage.getItem(lastSlotKey);if(preferred&&saveStore?.has(preferred))return preferred}catch{}
   for(const slot of ['3','2','1'])if(saveStore?.has(slot))return slot;
   return null;
 }
@@ -1500,7 +1504,7 @@ function handleMenuRoute(route){
     menuPanel(route,'Controles disponibles en el juego actual.');
     $('controlList').hidden=false;$('controlList').textContent='Teclado: WASD mover · Shift correr · mouse arrastrar cámara · E interactuar · Espacio rematar · Q pasar · F entrada · C cámara · M teléfono · Esc menú. Mando PlayStation / Xbox: stick izquierdo mover · stick derecho cámara · Cruz / A pase · Círculo / B remate · Triángulo / Y interactuar · Cuadrado / X entrada · Options / Menu menú. Táctil: palanca y acciones en pantalla.';return;
   }
-  if(route==='profile'){menuPanel(route,started&&mode==='career'?state.name+' · '+state.age+' años · '+state.country+' · '+state.club+' · '+state.goals+' goles · Técnica '+career.technique:'No hay una carrera activa. Creá o cargá una para ver tu futbolista.');return}
+  if(route==='profile'){const person=mode==='career'&&started?{state,career}:suspendedCareer;menuPanel(route,person?person.state.name+' · '+person.state.age+' años · '+person.state.country+' · '+person.state.club+' · '+person.state.goals+' goles · Técnica '+person.career.technique:'No hay una carrera activa. Creá o cargá una para ver tu futbolista.');return}
   if(route==='credits')menuPanel(route,'Fútbol Real · desarrollo original. Gráficos WebGL, geometría y sonido sintetizado provisionales. Sin marcas, futbolistas ni recursos comerciales licenciados.');
 }
 const menuNav=createMenuNavigation($('start'),{onSelect:handleMenuRoute,onBack:backMenu});

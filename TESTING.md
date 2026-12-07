@@ -90,4 +90,6 @@ Prueba automatizada de integración con DOM/WebGL simulado y pruebas de contrato
 | Créditos | Declara autoría original y recursos geométricos/audio provisionales. | Funcional en integración. |
 | Salir al menú principal | Desde mundo/partido/entrenamiento y teléfono pausa, conserva sesión, autoguarda carrera y permite volver. | Funcional en integración; pendiente navegador real. |
 
-`npm test`: 41/41; `npm run check`: aprobado; `npm run build`: HTML autocontenido; `npm run smoke`: HTTP 200 para entrada, módulo y HTML. Chromium local: `/usr/lib/chromium/chromium: not found` (exit 127). Navegador remoto: localhost devuelve `Missing or invalid bearer token`. No se verificaron consola real, visuales, pantalla táctil/mando físico, `file://` ni FPS; no se marca etapa completada/verificada.
+`npm test`: 42/42; `npm run check`: aprobado; `npm run build`: HTML autocontenido; `npm run smoke`: HTTP 200 para entrada, módulo y HTML. Chromium local: `/usr/lib/chromium/chromium: not found` (exit 127). Navegador remoto: localhost devuelve `Missing or invalid bearer token`. No se verificaron consola real, visuales, pantalla táctil/mando físico, `file://` ni FPS; no se marca etapa completada/verificada.
+
+Corrección adicional: prueba de dos carreras en espacios 1 y 2, carga posterior del 1 y «Continuar» tras nueva instancia. Recuperó «Primera» desde el último espacio usado; el perfil temporal lee la carrera suspendida. Total final: 42/42 pruebas Node.

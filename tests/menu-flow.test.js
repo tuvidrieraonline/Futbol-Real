@@ -201,7 +201,9 @@ test('stage 02 menu routes connect playable modes and label future dependencies'
   const remaining=g.snapshot().training.remaining;
   g.run('render(1000)');
   assert.equal(g.snapshot().training.remaining,remaining);
-  el('homeResume').click();
+  g.run("handleMenuRoute('profile')");
+  assert.match(el('menuPanelBody').textContent,/Emi/);
+  el('menuResume').click();
   assert.equal(g.snapshot().scene,'training');
   g.run('openMenu()');
   g.run("handleMenuRoute('continue')");
@@ -248,4 +250,15 @@ test('stage 02 menu accepts pointer, keyboard and gamepad selection',()=>{
   assert.equal(el('start').ownerDocument.activeElement.dataset.menu,'new');
   g.run("navigator.getGamepads=()=>[{buttons:Array.from({length:16},(_,i)=>({pressed:i===0})),axes:[0,0,0,0]}];gamepad(.016)");
   assert.equal(el('creatorForm').hidden,false);
+});
+
+test('Continue remembers the last used save slot across a new instance',()=>{
+  const storage=new Map();let g=openGame(storage);
+  g.element('nameInput').value='Primera';g.element('slot').value='1';g.element('play').click();
+  g.run('openMenu()');g.element('slot').value='2';g.element('nameInput').value='Segunda';g.element('play').click();
+  assert.equal(storage.get('futbol-real-last-slot'),'2');
+  g.run('openMenu()');g.element('slot').value='1';g.element('load').click();
+  assert.equal(storage.get('futbol-real-last-slot'),'1');
+  g=openGame(storage);g.run("handleMenuRoute('continue')");
+  assert.equal(g.snapshot().state.name,'Primera');
 });
