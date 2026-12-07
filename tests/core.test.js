@@ -57,8 +57,20 @@ test('match result changes career and cannot be awarded twice', () => {
   assert.equal(finishCareerMatch(match, career, player), false);
   assert.equal(career.matches, 1);
   assert.equal(career.wins, 1);
+  assert.equal(career.points, 3);
   assert.equal(career.technique, 12);
   assert.equal(player.energy, 85);
+});
+test('education, family and discipline affect match progression', () => {
+  const career = { ...createCareer(), school: 62, family: 62, discipline: 62 };
+  const player = { ...state };
+  finishCareerMatch({ finished: true, resultRecorded: false, home: 0, away: 0 }, career, player);
+  assert.equal(career.draws, 1);
+  assert.equal(career.points, 1);
+  assert.equal(career.technique, 12);
+  finishCareerMatch({ finished: true, resultRecorded: false, home: 0, away: 1 }, career, player);
+  assert.equal(career.losses, 1);
+  assert.equal(career.matches, 2);
 });
 test('v0.1 save migrates, v0.2 keeps career, malformed saves are rejected', () => {
   const old=decodeSave(JSON.stringify({state,ball}),state,ball);
