@@ -10,7 +10,7 @@ Con Python 3 instalado, ejecutar desde esta carpeta:
 python3 -m http.server 8000
 ```
 
-Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Para abrir sin instalar nada, descargar `dist/Futbol-Real.html` y hacer doble clic en Chrome o Edge. El archivo contiene estilos y lógica completos. `index.html` usa módulos y requiere HTTP; los guardados del archivo local dependen de la configuración de almacenamiento del navegador.
+Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Para abrir sin instalar nada, descargar `dist/Futbol-Real.html` y hacer doble clic en Chrome o Edge. El archivo contiene estilos y lógica completos. En el menú elegí Partida 1, 2 o 3; una carrera nueva no sobrescribe un espacio ocupado. `index.html` usa módulos y requiere HTTP; los guardados del archivo local dependen de la configuración de almacenamiento del navegador.
 
 ## Desarrollo en curso — implementación verificada parcialmente
 
