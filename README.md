@@ -10,7 +10,7 @@ Con Python 3 instalado, ejecutar desde esta carpeta:
 python3 -m http.server 8000
 ```
 
-Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir mediante HTTP; no abrir index.html mediante file:// porque utiliza módulos.
+Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Para abrir sin instalar nada, descargar `dist/Futbol-Real.html` y hacer doble clic en Chrome o Edge. El archivo contiene estilos y lógica completos. `index.html` usa módulos y requiere HTTP; los guardados del archivo local dependen de la configuración de almacenamiento del navegador.
 
 ## Desarrollo en curso — implementación verificada parcialmente
 
@@ -18,7 +18,7 @@ Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir 
 - Sesión de definición de dos minutos con arquero que sigue la trayectoria del balón.
 - Primer partido juvenil de tres minutos con diez adversarios de campo, nueve compañeros de campo, tu futbolista y dos arqueros y pase dirigido a un compañero, marcador, reloj y dos tiempos.
 - Ampliación del barrio explorable hacia el oeste de la cancha.
-- Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y chequeo parcial de fuera de juego en el pase.
+- Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y fuera de juego al intervenir tras el pase, faltas, tarjetas, tiros libres y penales básicos.
 - Acciones de alimentación, agua, gimnasio y trabajo según edad, con saldo y necesidades persistentes.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
 - Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
@@ -38,6 +38,7 @@ Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir 
 | Correr | Shift | RT / R2 |
 | Pase | Q | A / Cruz |
 | Remate | Espacio | B / Círculo |
+| Entrada defensiva | F | X / Cuadrado |
 | Interactuar | E | Y / Triángulo |
 | Cámara | C | Pulsar stick izquierdo |
 | Teléfono / pausa | M | Menu / Options |
@@ -53,6 +54,6 @@ Node.js 22 o superior: `npm test` y `npm run check`.
 
 ## Estado visual y alcance
 
-Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y tiene un primer partido simplificado de tres minutos, sin faltas, fuera de juego, árbitro ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
+Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y tiene un primer partido simplificado de tres minutos, con arbitraje básico de faltas y fuera de juego por toque, pero sin arbitraje completo, VAR ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
 
 Ver [requisitos recuperados](docs/VISION.md) y [próximas etapas](docs/ROADMAP.md). La sesión de definición usa un terreno de entrenamiento reducido de 36 × 64,8 m. El balón tiene rebote, gravedad y fricción simplificados; faltan colisiones de postes y redes, contactos corporales y animación esquelética.
