@@ -1,0 +1,7 @@
+# Estado de pruebas
+
+Antes de este turno: 11 pruebas Node pasan y `npm run check` verifica sintaxis JS. Las pruebas incluyen física básica, arquero, entrenamiento, resultado de partido, vida y migración del guardado. Esto no demuestra experiencia visual, controles físicos ni 60 FPS. En un intento anterior el navegador de prueba devolvió `Missing or invalid bearer token` al acceder al servidor local; no se debe declarar verificación visual. Ejecutar de nuevo tras cambios integrados y registrar resultados y bloqueos concretos.
+
+Iteración actual: `npm test` pasó 16 pruebas y `npm run check` pasó. Prueba visual, controles con mando, FPS y distintas pantallas pendientes de verificación en dispositivo/navegador.
+
+La prueba de integración ahora guarda/reanuda un partido activo; pruebas automatizadas 16/16 y sintaxis aprobada. No se probó ejecución gráfica real ni entradas de mando físico.
