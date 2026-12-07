@@ -13,3 +13,5 @@ Tras avance semanal: 17 pruebas Node pasaron y sintaxis JS pasó. La interfaz a�
 Intento de verificación visual local: `chromium --headless` no pudo iniciar. El lanzador `/usr/bin/chromium` apunta a `/usr/lib/chromium/chromium`, binario ausente. La prueba visual sigue pendiente, sin captura ni medición de FPS.
 
 Prueba de alternativa: paquete Python Playwright presente, ejecutables de navegador ausentes del sistema y caché. `npm test` pasó 19/19, incluyendo cierre y recarga de temporada y una sola recompensa por partido; `npm run check` verifica ahora `src/season.js`. Esto es una prueba en simulador de DOM, no una verificación visual con WebGL.
+
+Tras corrección de semanas omitidas: 20 pruebas pasaron, incluida reanudación repetida y dos cierres de temporada sin duplicación.
