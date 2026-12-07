@@ -1,4 +1,4 @@
-import { clamp } from './core.js';
+import { clamp, PITCH } from './core.js';
 
 export function createMatch() {
   const positions = [
@@ -53,8 +53,10 @@ export function advanceMatch(match, ball, player, dt) {
     }
   }
   for (const teammate of match.teammates) {
-    const x = clamp(teammate.baseX + (player.x - teammate.baseX) * .18, -16, 16);
-    const z = clamp(teammate.baseZ + (ball.z - teammate.baseZ) * .2, -28, 29);
+    const ballDistance = Math.hypot(ball.x - teammate.x, ball.z - teammate.z);
+    const helping = ballDistance < 5 && teammate.z > ball.z - 8;
+    const x = helping ? ball.x : clamp(teammate.baseX + (player.x - teammate.baseX) * .18, -16, 16);
+    const z = helping ? ball.z : clamp(teammate.baseZ + (ball.z - teammate.baseZ) * .2, -28, 29);
     const dx = x - teammate.x, dz = z - teammate.z;
     const distance = Math.hypot(dx, dz);
     if (distance > .01) {
@@ -62,8 +64,44 @@ export function advanceMatch(match, ball, player, dt) {
       teammate.x += dx / distance * travel;
       teammate.z += dz / distance * travel;
     }
+    if (helping && Math.hypot(ball.x - teammate.x, ball.z - teammate.z) < .9 &&
+        ball.y < .55 && match.possessionCooldown === 0) {
+      ball.vx = clamp(-ball.x * .3, -4, 4);
+      ball.vz = ball.z > 19 ? 15 : 8;
+      ball.vy = ball.z > 19 ? 2 : .5;
+      match.possessionCooldown = 1.3;
+      return 'compañero';
+    }
   }
   return null;
+}
+
+// Called after ball physics and goal detection. Restart decisions use the
+// physical touchline and the team that last touched the ball.
+export function classifyRestart(ball, lastTouch = 'home') {
+  if (Math.abs(ball.x) > PITCH.halfWidth + PITCH.radius) {
+    return { type: 'saque lateral', side: lastTouch === 'home' ? 'away' : 'home',
+      x: clamp(ball.x, -PITCH.halfWidth, PITCH.halfWidth),
+      z: clamp(ball.z, -PITCH.halfLength, PITCH.halfLength) };
+  }
+  if (Math.abs(ball.z) > PITCH.halfLength + PITCH.radius) {
+    const north = ball.z > 0;
+    const defending = north ? 'away' : 'home';
+    const attacking = north ? 'home' : 'away';
+    const type = lastTouch === defending ? 'córner' : 'saque de arco';
+    return { type, side: type === 'córner' ? attacking : defending,
+      x: type === 'córner' ? Math.sign(ball.x || 1) * PITCH.halfWidth : 0,
+      z: Math.sign(ball.z) * (type === 'córner' ? PITCH.halfLength : PITCH.halfLength - 5) };
+  }
+  return null;
+}
+
+// Home attacks north; the away goalkeeper is the last defender on this pitch.
+// Position is sampled at the instant the pass leaves the foot.
+export function isOffside(receiver, ball, opponents) {
+  if (receiver.z <= 0 || receiver.z <= ball.z) return false;
+  const fieldDefenderLine = Math.max(...opponents.map(defender => defender.z));
+  return receiver.z > fieldDefenderLine;
 }
 
 export function passTarget(match, player) {
