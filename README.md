@@ -12,10 +12,12 @@ python3 -m http.server 8000
 
 Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir mediante HTTP; no abrir index.html mediante file:// porque utiliza módulos.
 
-## v0.2 — implementado
+## v0.3 — implementado
 
 - Predio 3D explorable y tres cámaras, recuperados de v0.1.
 - Sesión de definición de dos minutos con arquero que sigue la trayectoria del balón.
+- Primer partido juvenil de tres minutos con tres adversarios que persiguen la pelota, un compañero, marcador y reloj.
+- Ampliación del barrio explorable hacia el oeste de la cancha.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
 - Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo.
 - Guardado local validado y migración automática de partidas v0.1.
@@ -46,6 +48,6 @@ Node.js 22 o superior: `npm test` y `npm run check`.
 
 ## Estado visual y alcance
 
-Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y no tiene partidos completos ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
+Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y tiene un primer partido simplificado de tres minutos, sin reglas completas ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
 
 Ver [requisitos recuperados](docs/VISION.md) y [próximas etapas](docs/ROADMAP.md). La sesión de definición usa un terreno de entrenamiento reducido de 36 × 64,8 m. El balón tiene rebote, gravedad y fricción simplificados; faltan colisiones de postes y redes, contactos corporales y animación esquelética.
