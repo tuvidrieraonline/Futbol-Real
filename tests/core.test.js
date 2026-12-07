@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEP, createTraining, createCareer, tickTraining, finishTraining, careerAction, crossedGoal, stepBall, stepKeeper, keeperSave, decodeSave } from '../src/core.js';
+import { STEP, createTraining, createCareer, tickTraining, finishTraining, finishCareerMatch, careerAction, crossedGoal, stepBall, stepKeeper, keeperSave, decodeSave } from '../src/core.js';
 const state = {name:'Emi',country:'Uruguay',club:'Peñarol',age:12,x:0,z:10,yaw:0,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15};
 const ball = {x:0,z:6,y:.22,vx:0,vz:0,vy:0};
 test('whole ball must cross goal line; high-speed shots use crossing coordinates', () => {
@@ -48,6 +48,17 @@ test('daily actions consume time and cannot be farmed within a day', () => {
   assert.equal(c.family,55);
   s.minutes+=1440;careerAction(s,c,'school');
   assert.equal(c.school,60);
+});
+test('match result changes career and cannot be awarded twice', () => {
+  const match = { finished: true, resultRecorded: false, home: 2, away: 1 };
+  const career = createCareer();
+  const player = { ...state };
+  assert.equal(finishCareerMatch(match, career, player), true);
+  assert.equal(finishCareerMatch(match, career, player), false);
+  assert.equal(career.matches, 1);
+  assert.equal(career.wins, 1);
+  assert.equal(career.technique, 12);
+  assert.equal(player.energy, 85);
 });
 test('v0.1 save migrates, v0.2 keeps career, malformed saves are rejected', () => {
   const old=decodeSave(JSON.stringify({state,ball}),state,ball);
