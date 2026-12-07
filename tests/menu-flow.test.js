@@ -16,7 +16,7 @@ function openGame(storage) {
   const gl=new Proxy({}, {get:(_,key)=>key==='getShaderParameter'||key==='getProgramParameter'?()=>true:()=>({})});
   const element=id=>{
     if(!elements.has(id))elements.set(id,{
-      id,value:({nameInput:'Mateo Fernández',country:'Uruguay',club:'Peñarol'})[id]||'',
+      id,value:({nameInput:'Mateo Fernández',country:'Uruguay',club:'Peñarol',slot:'1'})[id]||'',
       options:[],style:{},classList:{add(){},remove(){}},hidden:id==='phone',
       clientWidth:1280,clientHeight:720,disabled:false,dataset:{},
       addEventListener(){},setPointerCapture(){},getContext:()=>gl,
@@ -133,6 +133,17 @@ test('all visible menu and phone options, neighborhood, season and save continua
   assert.equal(newCareer.snapshot().started,false);
   newCareer.element('nameInput').value='Otra jugadora';
   newCareer.element('play').click();
+  assert.equal(newCareer.snapshot().started,false,'existing save is protected');
+  assert.match(newCareer.element('toast').textContent,/Ya existe una carrera/);
+  newCareer.element('slot').value='2';
+  newCareer.element('play').click();
   assert.equal(newCareer.snapshot().state.name,'Otra jugadora');
   assert.equal(newCareer.snapshot().career.matches,0);
+  assert.ok(storage.has('futbol-real-v03-2'));
+  const oldCareer=openGame(storage);
+  oldCareer.element('load').click();
+  assert.equal(oldCareer.snapshot().state.name,'Emi');
+  const secondCareer=openGame(storage);
+  secondCareer.element('slot').value='2';secondCareer.element('load').click();
+  assert.equal(secondCareer.snapshot().state.name,'Otra jugadora');
 });
