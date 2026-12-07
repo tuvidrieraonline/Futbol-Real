@@ -6,7 +6,9 @@ export function createMatch() {
     [-12, -8], [0, -7], [12, -8],
     [-9, 9], [0, 10], [9, 9]
   ];
-  const teammates = positions.map(([x, z]) => ({ x, z: -z, baseX: x, baseZ: -z }));
+  // The controllable player fills the tenth field position on the home side.
+  const teammates = positions.filter((_, index) => index !== 8)
+    .map(([x, z]) => ({ x, z: -z, baseX: x, baseZ: -z }));
   const opponents = positions.map(([x, z]) => ({ x, z, baseX: x, baseZ: z }));
   return { active: false, remaining: 180, home: 0, away: 0, finished: false,
     opponents, teammates, teammate: teammates[0], possessionCooldown: 0,
