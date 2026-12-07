@@ -11,6 +11,7 @@ import { createRenderer } from '../src/render.js';
 import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
 import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
+import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from '../src/settings.js';
 import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
 import { createConfig } from '../src/architecture/config.js';
@@ -39,7 +40,7 @@ function openGame(storage) {
   for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
@@ -192,8 +193,8 @@ test('stage 02 menu routes connect playable modes and label future dependencies'
   assert.equal(el('settingsForm').hidden,false);
   el('graphicsQuality').value='low';el('masterVolume').value='35';el('motionMode').value='reduced';
   el('settingsApply').click();
-  assert.equal(JSON.parse(storage.get('futbol-real-settings-v1')).volume,35);
-  assert.match(el('menuStatus').textContent,/guardada/);
+  assert.equal(JSON.parse(storage.get('futbol-real-settings-v2')).master,35);
+  assert.match(el('menuStatus').textContent,/guardados/);
   g.run("handleMenuRoute('training')");
   assert.equal(g.snapshot().training.active,true);
   assert.equal(g.snapshot().scene,'training');
@@ -261,4 +262,39 @@ test('Continue remembers the last used save slot across a new instance',()=>{
   assert.equal(storage.get('futbol-real-last-slot'),'1');
   g=openGame(storage);g.run("handleMenuRoute('continue')");
   assert.equal(g.snapshot().state.name,'Primera');
+});
+
+test('stage 03 settings change live simulation, match length and survive reload',()=>{
+  const storage=new Map();let g=openGame(storage),el=g.element;
+  g.run("handleMenuRoute('settings')");
+  el('graphicsQuality').value='custom';el('resolutionScale').value='50';el('renderDistance').value='40';
+  el('fpsLimit').value='30';el('masterVolume').value='0';el('effectsVolume').value='0';
+  el('cameraSetting').value='2';el('sportDifficulty').value='hard';el('lifeDifficulty').value='hard';
+  el('matchDuration').value='60';el('simSpeed').value='2';el('motionMode').value='reduced';
+  el('hudSetting').checked=false;el('lookSensitivity').value='200';el('stickDeadzone').value='30';
+  el('settingsApply').click();
+  assert.equal(g.run('settings.duration'),60);assert.equal(g.run('settings.speed'),2);
+  assert.equal(g.snapshot().cameraMode,2);
+  assert.equal(JSON.parse(storage.get('futbol-real-settings-v2')).distance,40);
+  el('nameInput').value='Ajustes';el('play').click();el('match').click();
+  assert.equal(g.snapshot().match.remaining,60);
+  g.run('render(1000)');
+  assert.ok(g.snapshot().match.remaining<60);
+  const previous=g.snapshot().match.remaining;
+  el('menuBtn').click();g.run('render(2000)');
+  assert.equal(g.snapshot().match.remaining,previous);
+  g=openGame(storage);assert.equal(g.run('settings.duration'),60);
+  assert.equal(g.run('settings.master'),0);assert.equal(g.run('settings.hud'),false);
+  g.run("handleMenuRoute('settings')");g.element('settingsReset').click();
+  assert.equal(g.run('settings.duration'),180);
+  assert.equal(createSettingsStore({getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}).current.hud,true);
+});
+
+test('stage 03 FPS cap skips draw calls and auto profile lowers scale under measured load',()=>{
+  const g=openGame(new Map());
+  g.run('settings={...settings,fps:30};let drawCount=0;renderer.drawFrame=()=>{drawCount++};render(0);render(10);render(20);render(35)');
+  assert.equal(g.run('drawCount'),2);
+  const h=openGame(new Map());h.element('play').click();
+  h.run("settings={...settings,preset:'auto',fps:60,scale:1};applySettings();render(0);render(2500)");
+  assert.ok(h.run('autoScale')<1,JSON.stringify(h.run('({autoScale,preset:settings.preset,started,scene:scenes.current,lastDraw})')));
 });

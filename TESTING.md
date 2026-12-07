@@ -93,3 +93,23 @@ Prueba automatizada de integración con DOM/WebGL simulado y pruebas de contrato
 `npm test`: 42/42; `npm run check`: aprobado; `npm run build`: HTML autocontenido; `npm run smoke`: HTTP 200 para entrada, módulo y HTML. Chromium local: `/usr/lib/chromium/chromium: not found` (exit 127). Navegador remoto: localhost devuelve `Missing or invalid bearer token`. No se verificaron consola real, visuales, pantalla táctil/mando físico, `file://` ni FPS; no se marca etapa completada/verificada.
 
 Corrección adicional: prueba de dos carreras en espacios 1 y 2, carga posterior del 1 y «Continuar» tras nueva instancia. Recuperó «Primera» desde el último espacio usado; el perfil temporal lee la carrera suspendida. Total final: 42/42 pruebas Node.
+
+## Etapa 03 — matriz de ajustes, 2026-12-07
+
+| Ajuste | Efecto ejecutado en pruebas Node | Estado pendiente |
+| --- | --- | --- |
+| Bajo, medio, alto, ultra, automático y personalizado | Perfiles establecen escala/distancia/FPS; automático modifica escala según FPS del renderer | Medir FPS y aspecto real en GPU. |
+| Resolución interna y distancia | Framebuffer cambió 400×300→800×600 en canvas 800×600; dibujado lejano aumentó al subir distancia | No se cambia resolución del monitor; pruebas visuales pendientes. |
+| Límite FPS | `render` dibuja como máximo según umbral sin reducir paso fijo de simulación | Medición de cadencia en navegador pendiente. |
+| Texturas, sombras, reflejos, iluminación avanzada, antialiasing configurable | No hay entradas editables: el render actual carece de esos sistemas | Etapas 04, 05 y 28. Luz básica día/noche existente. |
+| Audio general y efectos | 0% impide crear contexto/cue; ganancia de ambos controles combinada | Escucha real pendiente. |
+| Música, ambiente, comentarios, voces | Texto de dependencia; no hay pistas ni controles simulados | Etapa 27. |
+| Cámara, rival, necesidades, duración y velocidad | Cámara activa; rival recorre más metros según dificultad; consumo y reloj responden a velocidad; partido 60/300 segundos y duración 300 restaurada tras guardado | Balance y percepción real pendientes. |
+| Idioma y subtítulos | Español es el único idioma seleccionable; se indica dependencia de audio/localización para subtítulos | Localización y voces posteriores. |
+| Movimiento, contraste y HUD | Clases CSS cambian presentación; el botón de menú permanece visible con HUD oculto | Revisar contraste y navegación táctil reales. |
+| Teclado, mando, sensibilidad, zona muerta, vibración | Tecla remapeada dispara acción; mapas validados sin duplicados; sensibilidad y filtro se aplican; vibración solicitada sólo si existe actuador | Mandos físicos PlayStation/Xbox, vibración y táctil sin verificar. |
+| Persistencia y reset | Migración v1, lectura/escritura v2 y restauración probadas en nueva instancia; valores inválidos caen a predeterminados | Persistencia `file://` real sin verificar. |
+
+`npm test` y pruebas de integración de menú/temporada; `npm run check`, `npm run build` y `npm run smoke` ejecutados sin fallos en Node/servidor. Chromium local: lanzador `/usr/bin/chromium` termina en 127 porque no existe `/usr/lib/chromium/chromium`. El navegador remoto devolvió `Missing or invalid bearer token` al abrir localhost en la etapa 02. Por ello no se afirman consola limpia, FPS, diseño visual o hardware real.
+
+Prueba adicional del perfil automático y límite FPS: la llamada a WebGL se omite entre cuadros bajo el intervalo configurado; con FPS observados bajos el perfil automático reduce escala. **Total: 48/48 pruebas Node.** La medición de GPU/navegador permanece pendiente.

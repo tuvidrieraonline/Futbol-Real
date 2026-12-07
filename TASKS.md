@@ -58,3 +58,16 @@
 - [ ] Verificación visual en Chrome/Edge, consola, navegación por mouse/táctil y mando físico PlayStation/Xbox, `file://` y FPS. Chromium local carece del ejecutable; navegador remoto rechaza localhost por bearer token. Mantener etapa en **implementación parcial**.
 
 **Siguiente subtarea de etapa 02:** ejecutar `npm start` o abrir `dist/Futbol-Real.html` en Chrome/Edge de una máquina con navegador funcional, recorrer las doce opciones y las rutas de retorno, medir comportamiento real y corregir cualquier falla observada. No comenzar etapa 03 sin solicitud.
+
+## Etapa 03 solicitada — configuración integral
+
+- [x] Contrato único de preferencias v2 con validación, migración v1 y restauración de fábrica; sobreviven a nueva instancia sin alterar guardados de carrera.
+- [x] Menú operativo de perfiles bajo/medio/alto/ultra/auto, escala de resolución, distancia y límite de FPS; selección automática ajusta escala con FPS medidos.
+- [x] Volumen general y de efectos reales del audio sintetizado; silencio 0% evita crear contexto.
+- [x] Cámara, velocidad de rival, consumo de energía/hambre, duración del próximo partido y velocidad de simulación; duración se conserva en guardado v3.
+- [x] Movimiento reducido, contraste alto, HUD con salida al menú accesible y español único disponible.
+- [x] Remapeo de seis acciones de teclado/cuatro botones de mando, sensibilidad de cámara, zona muerta y vibración condicional al actuador; guardado y validación sin duplicados.
+- [x] Texturas, sombras, reflejos, antialiasing configurable, iluminación avanzada, música, ambiente, comentarios, voces, traducciones y subtítulos identificados como dependencias y sin selectores falsos.
+- [ ] Verificar UI visual en Chrome/Edge, pantalla táctil, mandos reales, vibración, FPS y percepción de perfiles en hardware. Chromium local carece de binario y navegador remoto rechaza localhost por token. La etapa continúa **implementación parcial**.
+
+**Siguiente subtarea de esta etapa:** en entorno con Chrome/Edge ejecutable, recorrer todos los ajustes, comprobar consola/WebGL, tamaños del framebuffer, FPS, remapeo físico y persistencia al reiniciar; corregir observaciones. No iniciar otra etapa automáticamente.

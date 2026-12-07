@@ -16,8 +16,9 @@ function restoreTraining(saved){const next=createTraining();if(!saved||typeof sa
 function restoreMatch(saved){
   const next=createMatch();
   if(!saved||typeof saved!=='object')return next;
+  if(Number.isFinite(saved.totalDuration))next.totalDuration=clamp(saved.totalDuration,60,600);
   for(const field of ['remaining','home','away','period','possessionCooldown','restartTimer'])
-    if(Number.isFinite(saved[field]))next[field]=clamp(saved[field],0,field==='remaining'?180:field==='period'?2:1e6);
+    if(Number.isFinite(saved[field]))next[field]=clamp(saved[field],0,field==='remaining'?next.totalDuration:field==='period'?2:1e6);
   for(const field of ['active','finished','resultRecorded'])next[field]=saved[field]===true;
   if(next.finished||next.resultRecorded)next.active=false;
   for(const team of ['teammates','opponents'])

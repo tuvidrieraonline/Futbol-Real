@@ -59,3 +59,7 @@ El progreso real, las pruebas y el siguiente paso de **la etapa solicitada** se 
 ### Ejecución de etapa 02 — 2026-12-07
 
 Se implementaron las doce rutas del menú original en `src/menu.js`, conectadas al coordinador y a los sistemas ya disponibles. La creación/carga/continuación por espacios, las sesiones temporales de partido/entrenamiento, las configuraciones guardadas y el retorno desde mundo, partido, entrenamiento y teléfono pasan pruebas automatizadas. La etapa sigue en **implementación parcial**: falta verificar visuales, dispositivos físicos y rendimiento en un navegador real. La etapa 03 conserva el remapeo configurable de controles y la validación de hardware como trabajo independiente; las etapas 30 y 31 siguen pendientes.
+
+### Ejecución de etapa 03 — configuración integral
+
+Se integró `src/settings.js` al menú, render, simulación, audio e input. Los perfiles se expresan mediante capacidades existentes: escala de píxeles, distancia de dibujado y límite de FPS; «automático» adapta escala con FPS observados. Duración de partidos, rival, necesidades y velocidad cambian reglas actuales; el remapeo de seis acciones de teclado y cuatro botones principales del mando usa validación sin duplicados. El estado sigue **implementación parcial**: navegador, mandos reales, rendimiento y accesibilidad visual no pudieron comprobarse en este entorno; controles de movimiento siguen fijos y no hay recursos de textura/sombra/reflejo/audio que exponer. Las etapas 04, 05, 27 y 28 son dueñas de esas capacidades futuras.

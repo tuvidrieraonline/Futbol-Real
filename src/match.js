@@ -1,7 +1,8 @@
 import { clamp, PITCH } from './physics.js';
 import { moveOpponent } from './ai.js';
 
-export function createMatch() {
+export function createMatch(duration=180) {
+  if(!Number.isFinite(duration)||duration<60||duration>600)throw new RangeError('Invalid match duration');
   const positions = [
     [-12, -22], [-4, -23], [4, -23], [12, -22],
     [-12, -8], [0, -7], [12, -8],
@@ -11,13 +12,13 @@ export function createMatch() {
   const teammates = positions.filter((_, index) => index !== 8)
     .map(([x, z]) => ({ x, z: -z, baseX: x, baseZ: -z }));
   const opponents = positions.map(([x, z]) => ({ x, z, baseX: x, baseZ: z }));
-  return { active: false, remaining: 180, home: 0, away: 0, finished: false,
+  return { active: false, remaining: duration, totalDuration: duration, home: 0, away: 0, finished: false,
     opponents, teammates, teammate: teammates[0], possessionCooldown: 0,
     period: 1, resultRecorded: false, pendingOffside: null,
     pendingRestart: null, cards: { home: {}, away: {} } };
 }
 
-export function advanceMatch(match, ball, player, dt) {
+export function advanceMatch(match, ball, player, dt, opponentSpeed=2.8) {
   if (!match.active) return null;
   match.cards ??= { home: {}, away: {} };
   match.remaining = Math.max(0, match.remaining - dt);
@@ -27,7 +28,7 @@ export function advanceMatch(match, ball, player, dt) {
     match.finished = true;
     return 'final';
   }
-  if (match.period === 1 && match.remaining <= 90) {
+  if (match.period === 1 && match.remaining <= (match.totalDuration||180)/2) {
     match.period = 2;
     return 'descanso';
   }
@@ -39,7 +40,7 @@ export function advanceMatch(match, ball, player, dt) {
   for (const opponent of match.opponents) {
     if (match.cards.away[`away-${match.opponents.indexOf(opponent)}`]?.red) continue;
     const chasing = nearest.indexOf(opponent) < 2;
-    moveOpponent(opponent, ball, dt, chasing);
+    moveOpponent(opponent, ball, dt, chasing, opponentSpeed);
     if (chasing && Math.hypot(ball.x - opponent.x, ball.z - opponent.z) < 1.05 && ball.y < .55 && !match.possessionCooldown) {
       const pending = match.pendingOffside;
       const flagged = pending?.side === 'home' ? match.teammates[pending.receiverIndex] : null;

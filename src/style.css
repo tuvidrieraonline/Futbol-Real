@@ -279,3 +279,27 @@ button:disabled { opacity: .54; cursor: default; }
 @media(prefers-reduced-motion:reduce){ .menu-pitch,.menu-home,.menu-detail{animation:none}.menu-choice,.choice-arrow{transition:none} }
 body.reduced-motion .menu-pitch, body.reduced-motion .menu-home, body.reduced-motion .menu-detail { animation:none; }
 body.reduced-motion .menu-choice, body.reduced-motion .choice-arrow { transition:none; }
+/* Stage 03: settings are grouped by actual engine support. */
+.settings-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; max-height:min(56vh,600px); overflow:auto; padding-right:6px; }
+.settings-card { min-width:0; margin:0; padding:12px 15px 18px; border:1px solid #b9ee9340; background:#10251f; }
+.settings-card legend { padding:0 7px; font-size:10px; color:#b9ee93; font-weight:900; letter-spacing:.14em; }
+.settings-card .menu-field { margin-top:8px; }
+.settings-card input[type=range] { width:100%; accent-color:#b9ee93; }
+.settings-card output { float:right; color:#d5f5b8; }
+.settings-card .setting-check { display:block; margin-top:15px; font-size:12px; color:#d6e7d8; }
+.settings-card .setting-check input { accent-color:#b9ee93; vertical-align:middle; }
+.settings-unavailable { font-size:11px; color:#b9c8bd; line-height:1.5; border-left:2px solid #b9ee9370; padding-left:9px; margin:18px 0 0; }
+.settings-wide,.settings-actions { grid-column:1/-1; }
+.settings-bindings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.settings-bindings select { width:100%; min-height:37px; background:#19382a; color:white; border:1px solid #b9ee9350; }
+.settings-bindings label { display:grid; grid-template-columns:1fr 1fr; align-items:center; font-size:11px; gap:8px; }
+.settings-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.settings-actions button { flex:1; }
+#start:has(#menuPanel:not([hidden])) .menu-content { max-width:900px; }
+#start:has(#settingsForm:not([hidden])) .menu-layout { grid-template-columns:minmax(0,1fr); }
+#start:has(#settingsForm:not([hidden])) .menu-aside { display:none; }
+#start:has(#settingsForm:not([hidden])) .menu-content { max-width:980px; }
+body.high-contrast { --ink:#fff; --muted:#fff; --surface:#07100f; --edge:#fff; --accent:#faff6e; }
+body.high-contrast .menu-screen { filter:contrast(1.22); }
+body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn) { display:none; }
+@media(max-width:700px){ .settings-grid{grid-template-columns:1fr;max-height:56vh} .settings-bindings{grid-template-columns:1fr} }
