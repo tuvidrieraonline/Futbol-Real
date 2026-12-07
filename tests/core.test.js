@@ -72,6 +72,36 @@ test('education, family and discipline affect match progression', () => {
   assert.equal(career.losses, 1);
   assert.equal(career.matches, 2);
 });
+test('life actions account for money, needs and age restrictions', () => {
+  const player = { ...state, money: 30, hunger: 80, energy: 30 };
+  const career = createCareer();
+  assert.match(careerAction(player, career, 'work'), /edad/);
+  assert.equal(player.money, 30);
+  assert.match(careerAction(player, career, 'eat'), /Comiste/);
+  assert.equal(player.money, 5);
+  assert.equal(career.expenses, 25);
+  assert.equal(player.hunger, 45);
+  careerAction(player, career, 'drink');
+  assert.equal(player.money, 0);
+  assert.equal(career.hydration, 100);
+  assert.match(careerAction(player, career, 'eat'), /No tenés dinero/);
+  assert.equal(player.hunger, 45);
+  assert.match(careerAction(player, career, 'gym'), /condición física/);
+  assert.match(careerAction(player, career, 'gym'), /Ya entrenaste/);
+  player.age = 17;
+  assert.match(careerAction(player, career, 'work'), /cobraste/);
+  assert.equal(player.money, 80);
+  assert.equal(career.earnings, 80);
+  assert.match(careerAction(player, career, 'work'), /Ya trabajaste/);
+});
+test('old saves gain new career fields without losing prior progress', () => {
+  const saved = JSON.stringify({ version: 2, state, ball, career: { technique: 78, matches: 8 } });
+  const loaded = decodeSave(saved, state, ball);
+  assert.equal(loaded.career.technique, 78);
+  assert.equal(loaded.career.matches, 8);
+  assert.equal(loaded.career.hydration, 85);
+  assert.equal(loaded.career.earnings, 0);
+});
 test('v0.1 save migrates, v0.2 keeps career, malformed saves are rejected', () => {
   const old=decodeSave(JSON.stringify({state,ball}),state,ball);
   assert.equal(old.state.name,'Emi');
@@ -82,5 +112,5 @@ test('v0.1 save migrates, v0.2 keeps career, malformed saves are rejected', () =
   assert.equal(next.career.technique,30);
   assert.throws(()=>decodeSave('null',state,ball));
   assert.throws(()=>decodeSave('{broken',state,ball));
-  assert.throws(()=>decodeSave(JSON.stringify({version:3,state}),state,ball));
+  assert.throws(()=>decodeSave(JSON.stringify({version:4,state}),state,ball));
 });
