@@ -26,6 +26,17 @@ export function finishTraining(training, career) {
   career.discipline = clamp(career.discipline + 2, 0, 100);
   return true;
 }
+export function finishCareerMatch(match, career, state) {
+  if (!match.finished || match.resultRecorded) return false;
+  match.resultRecorded = true;
+  career.matches = (career.matches || 0) + 1;
+  career.wins = (career.wins || 0) + Number(match.home > match.away);
+  career.discipline = clamp(career.discipline + 1, 0, 100);
+  career.technique = clamp(career.technique + (match.home > match.away ? 2 : 1), 0, 100);
+  state.energy = clamp(state.energy - 15, 0, 100);
+  state.minutes += 90;
+  return true;
+}
 export function careerAction(state, career, action) {
   const day = Math.floor(state.minutes / 1440) + state.day;
   if (action === 'school') {
