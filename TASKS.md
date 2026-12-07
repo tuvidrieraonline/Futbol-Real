@@ -8,6 +8,7 @@
 - [x] Guardado local v0.2 con migración v0.1 de atributos principales.
 - [x] Interacciones básicas colegio y familia; registro de resultados juveniles.
 - [x] Acciones de alimentación, hidratación, fuerza y trabajo según edad; límites y persistencia básicos con pruebas unitarias.
+- [x] Temporada juvenil de 52 semanas, tabla e historial persistente, nueva temporada sin cierre duplicado, probados en simulación y flujo de interfaz sin GPU.
 
 ## En curso
 
@@ -27,4 +28,4 @@
 - [ ] Carrera con amigos, backend, seguridad y multijugador persistente. Aceptación: sesiones simultáneas y reconciliación de estado.
 - [ ] Auditar derechos de marcas/clubes/datos antes de cualquier distribución comercial.
 
-**Siguiente tarea concreta:** versión de guardado del partido activo y de entrenamiento con recuperación íntegra y pruebas de migración; después ampliar reglas de partido.
+**Siguiente tarea concreta:** verificar en navegador real partida a mitad del encuentro y temporada, luego reglas completas y calendario de partidos equilibrado.
