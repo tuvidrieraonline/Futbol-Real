@@ -103,7 +103,7 @@ export function decodeSave(raw, defaultState, defaultBall) {
   const data = JSON.parse(raw);
   if (!data || typeof data !== 'object' || !data.state || (data.version != null && data.version !== 2)) throw new Error('Partida inválida');
   const state = numeric(data.state, defaultState, {
-    x: [-37,51], z: [-48,48], energy:[0,100], hunger:[0,100], age:[12,60],
+    x: [-72,51], z: [-48,48], energy:[0,100], hunger:[0,100], age:[12,60],
     money:[0,1e9], minutes:[0,1e8], day:[1,36600], goals:[0,1e7]
   });
   state.name = typeof data.state.name === 'string' ? data.state.name.slice(0,40) : defaultState.name;
