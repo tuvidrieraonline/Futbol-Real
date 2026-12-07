@@ -10,3 +10,5 @@
 - v0.6 — sesiones activas en guardado local v0.3 con recuperación de partido/entrenamiento, migración previa; integración de acciones de vida, reinicios y fuera de juego parcial. Responsive en móvil/tablet sin comprobación visual en dispositivo.
 
 - Iteración adicional — iluminación y color de cielo dependientes del horario simulado (no verificados visualmente), prueba de integración del saque lateral.
+
+- Automatización de QA — GitHub Actions ejecuta pruebas y revisión de sintaxis en cada push y PR.
