@@ -14,4 +14,4 @@ Fútbol completo con once por lado, equipo y control individual, tácticas, regl
 
 ## Estado verificable
 
-La implementación actual es un WebGL geométrico: predio, calles ficticias, una sesión de entrenamiento, partido juvenil reducido, teléfono con algunas funciones, estadísticas y guardado local. Las referencias a clubes en el selector son texto y no suponen licencias. El escenario, humanos y animaciones son provisionales; no confundir con el acabado exigido. Ver PROGRESS.md para versión exacta.
+La implementación actual es un WebGL geométrico: predio, calles ficticias, una sesión de entrenamiento, partido juvenil reducido, teléfono con consultas de carrera, temporada, calendario y necesidades, acciones de vida, mensajes fijos explícitamente provisionales, estadísticas y guardado local. Las referencias a clubes en el selector son texto y no suponen licencias. El escenario, humanos y animaciones son provisionales; no confundir con el acabado exigido. Ver PROGRESS.md para versión exacta.
