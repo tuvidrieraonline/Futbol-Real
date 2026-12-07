@@ -6,7 +6,7 @@ export function createTraining() {
   return { active: false, remaining: 120, attempts: 0, goals: 0, saves: 0, completed: false, rewarded: false };
 }
 export function createCareer() {
-  return { technique: 10, discipline: 50, school: 50, family: 50, sessions: 0, lastSchoolDay: -1, lastFamilyDay: -1 };
+  return { technique: 10, discipline: 50, school: 50, family: 50, sessions: 0, matches: 0, wins: 0, lastSchoolDay: -1, lastFamilyDay: -1 };
 }
 export function tickTraining(training, dt) {
   if (!training.active) return false;
@@ -111,6 +111,6 @@ export function decodeSave(raw, defaultState, defaultBall) {
   const clubs = state.country === 'Uruguay' ? ['Peñarol','Nacional','Defensor Sporting','Danubio'] : ['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo'];
   state.club = clubs.includes(data.state.club) ? data.state.club : clubs[0];
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
-  const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],sessions:[0,1e7]});
+  const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7]});
   return {state,ball,career,yaw:Number.isFinite(data.yaw)?data.yaw:0,cameraMode:[0,1,2].includes(data.cameraMode)?data.cameraMode:0};
 }
