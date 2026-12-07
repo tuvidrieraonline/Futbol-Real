@@ -47,6 +47,8 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   element('save').click();
   element('load').click();
   assert.equal(window.futbolReal.snapshot().match.active,true);
+  vm.runInContext('ball.x=19;ball.z=0;ball.vx=ball.vz=0;simulate(STEP,{x:0,z:0,run:false})',context);
+  assert.equal(window.futbolReal.snapshot().ball.x,18);
   vm.runInContext('for(let i=0;i<21601;i++)simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().match.finished,true);
   listeners.blur();
