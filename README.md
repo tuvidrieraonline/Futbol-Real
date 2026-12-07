@@ -21,9 +21,9 @@ Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Para ab
 - Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y fuera de juego al tocar o disputar tras el pase, faltas, tarjetas, tiros libres y penales básicos.
 - Acciones de alimentación, agua, gimnasio y trabajo según edad, con saldo y necesidades persistentes.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
-- Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
+- Teléfono con carrera, temporada, calendario del rival, banco y estado físico; mensajes fijos marcados provisionales. Estudio, familia y descanso tienen coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
 - Calendario semanal y envejecimiento desde los 12 años; hidratación, hambre, condición y salud cambian al pasar las semanas.
-- Temporada juvenil de 52 semanas con una participación semanal, tabla final, historial guardado y nueva temporada automática. Los tres clubes rivales son academias ficticias.
+- Temporada juvenil de 52 semanas con una participación semanal, tabla actual y final consultables en el teléfono, historial guardado y nueva temporada automática. Los tres clubes rivales son academias ficticias.
 - Historial juvenil de victorias, empates, derrotas y puntos; el estudio, la familia y la disciplina influyen en la mejora futbolística.
 - Guardado local validado de partida, partido y entrenamiento en curso, con migración de partidas v0.1/v0.2.
 - Simulación con pasos de 1/120 s, independiente del refresco de pantalla.
