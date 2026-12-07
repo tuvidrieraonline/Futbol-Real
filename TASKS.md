@@ -17,11 +17,11 @@
 
 - [ ] Verificar exhaustivamente reanudación de partido/entrenamiento activo en navegador. El guardado v0.3 serializa sesiones y valida sus campos básicos; falta prueba de interacción real.
 - [ ] Prueba visual en navegador, pantalla móvil y mando real; documentar consola y FPS. La prueba de browser local anterior no pudo conectarse al servidor de desarrollo.
-- [ ] Ampliar el partido: fuera de juego por disputa/bloqueo, lesiones, sustituciones, VAR, arqueros y lanzamiento de pelota parada más profundos. Ya funcionan las sanciones básicas de fuera de juego por toque, falta, tarjetas, tiro libre y penal con pruebas Node.
+- [ ] Ampliar el partido: fuera de juego por interferencia sin disputa física, lesiones, sustituciones, VAR, arqueros y lanzamiento de pelota parada más profundos. Ya funcionan las sanciones básicas de fuera de juego por toque, falta, tarjetas, tiro libre y penal con pruebas Node.
 
 ## Pendientes
 
-- [ ] Física/animación realista, colisiones corporales, control de todos los jugadores, situaciones completas de fuera de juego, sustituciones, lesiones y VAR donde proceda. Aceptación: partidos completos con reglas reproducibles y pruebas de casos límite.
+- [ ] Física/animación realista, colisiones corporales, control de todos los jugadores, interferencia sin contacto en fuera de juego y demás casos límite, sustituciones, lesiones y VAR donde proceda. Aceptación: partidos completos con reglas reproducibles y pruebas de casos límite.
 - [ ] Motor/pipeline visual PBR y assets originales/licenciados. Aceptación: medir 60 FPS en hardware definido, opciones escalables y acabado humano/urbano coherente.
 - [ ] Ciudades reales, interiores, navegación, vehículos y transportes. Aceptación: sectores explorables conectados, rutas y restricciones etarias verificadas.
 - [ ] Vida completa, NPC autónomos y conversaciones libres con validación de estado. Aceptación: decisiones y memoria persisten y repercuten causalmente.
