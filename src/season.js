@@ -1,6 +1,7 @@
 const RIVALS = ['Academia Norte', 'Club del Río', 'Barrio Sur'];
 const WEEK_MINUTES = 7 * 1440;
 export const weekOf = minutes => Math.floor(minutes / WEEK_MINUTES);
+export const seasonOpponent = week => RIVALS[week % RIVALS.length];
 
 export function createSeason(number = 1, startWeek = 0) {
   return { number, startWeek, lastPlayedWeek: -1,
@@ -20,7 +21,7 @@ function applyResult(team, scored, conceded) {
 
 export function recordSeasonMatch(season, match, week) {
   if (season.lastPlayedWeek === week) return false;
-  const opponent = RIVALS[week % RIVALS.length];
+  const opponent = seasonOpponent(week);
   applyResult(season.clubs.user, match.home, match.away);
   applyResult(season.clubs[opponent], match.away, match.home);
   season.lastPlayedWeek = week;
