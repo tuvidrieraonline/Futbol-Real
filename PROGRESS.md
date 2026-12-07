@@ -7,3 +7,5 @@ Trabajo paralelo integrado: reglas de reinicio y fuera de juego parcial, compañ
 Workflow de QA agregado; verificar su primera ejecución remota tras publicarlo.
 
 Se incorporó avance de calendario por semanas con edad y necesidades; siguiente tarea: sistema de temporadas, envejecimiento/retirada y test visual real.
+
+Bloqueo visual efectivo: Chromium instalado como lanzador sin binario ejecutable; el navegador remoto previo rechazó localhost con `Missing or invalid bearer token`. No hay verificación gráfica en esta sesión. Continuar con instalación/entorno de navegador funcional en una sesión con acceso apropiado y probar WebGL/controles/FPS.
