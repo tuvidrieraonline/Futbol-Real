@@ -68,6 +68,7 @@ test('education, family and discipline affect match progression', () => {
   assert.equal(career.draws, 1);
   assert.equal(career.points, 1);
   assert.equal(career.technique, 12);
+  advanceWeek(player, career);
   finishCareerMatch({ finished: true, resultRecorded: false, home: 0, away: 1 }, career, player);
   assert.equal(career.losses, 1);
   assert.equal(career.matches, 2);
