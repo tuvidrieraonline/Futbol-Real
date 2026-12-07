@@ -23,3 +23,36 @@ Tras corrección de semanas omitidas: 20 pruebas pasaron, incluida reanudación 
 - `chromium --headless --disable-gpu --no-sandbox --dump-dom file:///.../dist/Futbol-Real.html`: falló con código 127; `/usr/lib/chromium/chromium` no existe detrás del lanzador.
 - Servidor `python3 -m http.server 8000` respondió en localhost de ejecución; navegador cloud al abrir `http://localhost:8000/` mostró `Missing or invalid bearer token`. No hubo acceso al juego ni medición real de FPS, consola de la app o adaptación visual.
 - Próxima verificación manual: abrir `dist/Futbol-Real.html` por doble clic en Chrome/Edge; iniciar carrera/partido, pasar a un compañero adelantado y comprobar silbato al tocar, entrada F y sanción según ubicación, recargar, revisar reloj/marcador/tarjetas y cerrar para verificar un único resultado y una única transición de temporada. Registrar dispositivo y FPS antes de afirmar rendimiento.
+
+## v0.9 — auditoría de opciones visibles (2026-12-07)
+
+Ejecución: `tests/menu-flow.test.js` dispara los mismos handlers de clic, navegación y simulación del juego en un DOM/WebGL simulado; abre una segunda instancia con el mismo almacenamiento para representar cerrar y continuar. `npm test`: 29/29; `npm run check`: correcto. El render WebGL, la apariencia, los dispositivos y los FPS **no fueron observados en Chrome/Edge**. El bloqueo del navegador local/remoto descrito arriba persiste; esta tabla registra resultados de la automatización, no una prueba visual.
+
+| Opción | Qué debería pasar | Qué pasó en la automatización | Qué se corrigió o falta |
+| --- | --- | --- | --- |
+| Continuar sin partida | Conservar el menú y explicar que no hay guardado | Quedó en menú; aviso «No hay una partida guardada» | Correcto en simulación; comprobar aviso visible en Chrome/Edge. |
+| Crear jugador | Aceptar nombre e iniciar carrera propia | «Emi», edad 12 y progreso nuevo; se guardó al iniciar | Se guarda el inicio; faltan atributos y apariencia configurables del GDD. |
+| Elegir país y club | Ofrecer clubes según origen y guardar selección | Argentina produjo cinco opciones; River Plate persistió. Uruguay/Peñarol iniciales comprobados | Los clubes son nombres sin planteles ni licencias; falta selección de academia realista. |
+| Empezar carrera | Quitar menú y habilitar mundo y acciones | Estado `started`, botones y guardado activos | Menú visual no verificado. |
+| Continuar con partida | Recuperar jugador, reloj, temporada y progreso al abrir otro proceso | Segunda instancia permaneció en menú hasta hacer clic; recuperó a Emi, un partido y tablas | Se retiró el autoinicio que impedía elegir nueva carrera; almacenamiento `file://` requiere prueba real. |
+| Explorar barrio | Desplazamiento y colisiones del escenario | Movimiento simulado llevó al personaje de la cancha a x < −40 | No se comprobó cámara, geometría ni obstáculos en navegador; barrio ficticio provisional. |
+| Colegio | Interacción cercana aumenta estudios una vez por día | Estudios +5 tras caminar y usar la interacción | Falta interior, clases y docentes del GDD. |
+| Casa | Interacción cercana modifica relación familiar | Familia +5 tras desplazarse al edificio | Falta interior y NPC familiares; acción de estado provisional. |
+| Cámara | Alternar vista | Modo pasó de 0 a 1 | Cambio visual no verificado. |
+| Reubicar balón | Llevar balón junto al personaje | Balón quedó a menos de 1,4 m | Correcto en estado; falta prueba visual. |
+| Vida diaria: comer y agua | Gastar dinero y modificar necesidades | Saldo 500→470; banco reflejó gasto | Comidas y agua son acciones de menú, sin objetos/animaciones. |
+| Vida diaria: gimnasio, dormir y trabajo | Cambiar condición/energía; restringir empleo a menores | Condición 40→43, energía a 100; trabajo a los 12 no generó ingresos | Falta desplazamiento al gimnasio y empleo jugable. |
+| Entrenar | Abrir sesión cronometrada, concluir y premiar una vez | Sesión activa y luego una sesión registrada tras 120 s simulados | Mecánica de remate/arquero tiene pruebas aparte; control real pendiente. |
+| Iniciar y terminar partido | Activar reloj, jugar y registrar resultado una vez | Partido juvenil activo; acabó 0–0 y registró un partido/empate | Fútbol y arbitraje siguen incompletos respecto al GDD. |
+| Avanzar semana | Mover calendario y simular rivales | 52 avances cerraron una temporada una vez y abrieron la segunda | Fixture rival básico; faltan competiciones y mercado. |
+| Teléfono: Mi carrera | Mostrar estadísticas del jugador | Mostró partidos y progresión | Consulta funcional; faltan contratos y oportunidades. |
+| Teléfono: Temporada | Mostrar tabla actual e historial persistente | Tabla con River Plate y puntos del empate; tabla final y temporada 2 idénticas tras recarga | **Corregido:** `showApp('season')` no existía. Falta navegación histórica interactiva y fixture completo. |
+| Teléfono: Vida diaria | Ofrecer acciones con consecuencias y bloquearlas durante sesión | Botones actuaron y cambiaron estado; botones de mundo se reactivaron al cerrar teléfono | Se corrigió el estado desactualizado al cerrar; acciones físicas aún simplificadas. |
+| Teléfono: Mensajes | Permitir comunicación | Mostró texto fijo, sin respuesta | Etiqueta y título **«provisional»**; faltan mensajes interactivos y conversaciones del GDD. |
+| Teléfono: Calendario | Mostrar semana, rival y disponibilidad | Mostró «Academia Norte» como rival inicial y estado semanal | Se conectó al mismo fixture de resultados; faltan eventos editables/recordatorios. |
+| Teléfono: Banco | Consultar saldo e ingresos/gastos | Saldo y gasto de $30 se actualizaron | Consulta básica; falta banca, transacciones, deudas e impuestos. |
+| Teléfono: Estado físico | Mostrar necesidades y condición actual | Mostró condición 43% tras gimnasio | Consulta básica; faltan lesiones, higiene y evolución fisiológica. |
+| Guardar y cerrar | Serializar progreso sin duplicar cierre | Guardado persistió entre dos instancias; semana extra no duplicó historial | Dependencia de `localStorage` del navegador pendiente de validar en archivo local. |
+| Nueva carrera con guardado existente | Permitir elegir empezar de cero | El menú permaneció visible y la nueva jugadora inició con cero partidos | Falta soporte de múltiples partidas para evitar sustituir el guardado anterior. |
+
+Comparación con `GDD.md`: la ruta de crear, vivir, entrenar, jugar y observar consecuencias ya conecta sistemas básicos. Persisten ausentes el mundo abierto urbano real, interiores, humanos realistas, conversaciones libres, economía profunda, ligas/contratos, vida hasta retiro, multijugador y control/render medidos. Ver `TASKS.md` para criterios de aceptación concretos.
