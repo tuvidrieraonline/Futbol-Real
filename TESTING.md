@@ -7,3 +7,5 @@ Iteración actual: `npm test` pasó 16 pruebas y `npm run check` pasó. Prueba v
 La prueba de integración ahora guarda/reanuda un partido activo; pruebas automatizadas 16/16 y sintaxis aprobada. No se probó ejecución gráfica real ni entradas de mando físico.
 
 Se añadió workflow de GitHub Actions que ejecuta npm test y npm run check en cada push y PR. Estado de ejecución remota aún sin verificar.
+
+Tras avance semanal: 17 pruebas Node pasaron y sintaxis JS pasó. La interfaz aún no tiene prueba visual en navegador real.
