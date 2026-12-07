@@ -1,0 +1,10 @@
+# Historial
+
+- v0.1 — prototipo WebGL, movimiento, cámara, balón, teléfono y guardado básico.
+- v0.2 — módulos de simulación, entrenamiento cronometrado, arquero, vida y guardado validado.
+- v0.3 — partido juvenil simplificado y barrio ampliado.
+- v0.4 — formaciones, dos tiempos, resultados y progresión de carrera.
+- v0.5 — escuela y casa interactuables, influencia de relaciones/educación en técnica, historial juvenil.
+- Iteración actual — compañeros despejan balones sueltos, saques laterales/córners/saques de arco y chequeo parcial de fuera de juego en pase asistido; hidratación, salud, motivación, estrés, condición física, reputación, estudio, comidas, agua, gimnasio, trabajo condicionado a edad y economía básica; mejoras responsive de teléfono y HUD. La integración requiere prueba visual.
+
+- v0.6 — sesiones activas en guardado local v0.3 con recuperación de partido/entrenamiento, migración previa; integración de acciones de vida, reinicios y fuera de juego parcial. Responsive en móvil/tablet sin comprobación visual en dispositivo.
