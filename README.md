@@ -12,16 +12,18 @@ python3 -m http.server 8000
 
 Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir mediante HTTP; no abrir index.html mediante file:// porque utiliza módulos.
 
-## v0.5 — implementado
+## Desarrollo en curso — implementación verificada parcialmente
 
 - Predio 3D explorable y tres cámaras, recuperados de v0.1.
 - Sesión de definición de dos minutos con arquero que sigue la trayectoria del balón.
 - Primer partido juvenil de tres minutos con diez adversarios de campo, nueve compañeros de campo, tu futbolista y dos arqueros y pase dirigido a un compañero, marcador, reloj y dos tiempos.
 - Ampliación del barrio explorable hacia el oeste de la cancha.
+- Compañeros con reacción básica al balón, saques laterales, córners, saques de arco y chequeo parcial de fuera de juego en el pase.
+- Acciones de alimentación, agua, gimnasio y trabajo según edad, con saldo y necesidades persistentes.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
 - Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
 - Historial juvenil de victorias, empates, derrotas y puntos; el estudio, la familia y la disciplina influyen en la mejora futbolística.
-- Guardado local validado y migración automática de partidas v0.1.
+- Guardado local validado de partida, partido y entrenamiento en curso, con migración de partidas v0.1/v0.2.
 - Simulación con pasos de 1/120 s, independiente del refresco de pantalla.
 - Pausa automática al perder foco o esconder la pestaña.
 
