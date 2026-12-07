@@ -22,6 +22,7 @@ Abrir http://localhost:8000. No necesita paquetes ni servicios externos. Servir 
 - Acciones de alimentación, agua, gimnasio y trabajo según edad, con saldo y necesidades persistentes.
 - Registro de tiros, atajadas y goles; progreso de técnica y disciplina al finalizar.
 - Teléfono con carrera, estudio, familia y descanso; acciones con coste de tiempo. También se puede estudiar y ver a la familia desde dos edificios del barrio.
+- Calendario semanal y envejecimiento desde los 12 años; hidratación, hambre, condición y salud cambian al pasar las semanas.
 - Historial juvenil de victorias, empates, derrotas y puntos; el estudio, la familia y la disciplina influyen en la mejora futbolística.
 - Guardado local validado de partida, partido y entrenamiento en curso, con migración de partidas v0.1/v0.2.
 - Simulación con pasos de 1/120 s, independiente del refresco de pantalla.
