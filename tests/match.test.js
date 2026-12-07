@@ -142,6 +142,23 @@ test('automatic teammate touch whistles offside before a clearance; dismissed de
   assert.notEqual(advanceMatch(match, ball, player, .01), 'robo');
 });
 
+test('flagged receiver challenges a defender at the ball before defender control', () => {
+  const match = createMatch();
+  match.active = true;
+  const receiver = match.teammates[0];
+  receiver.x = 0;
+  receiver.z = 18;
+  const ball = { x: 0, z: 3, y: .22, vx: 0, vy: 0, vz: 0 };
+  assert.equal(beginPass(match, ball, receiver), true);
+  ball.z = 18;
+  match.opponents[0].x = 0;
+  match.opponents[0].z = 18;
+  for (const opponent of match.opponents.slice(1)) { opponent.x = 17; opponent.z = -29; }
+  assert.equal(advanceMatch(match, ball, { x: 0, z: 2 }, .01), 'fuera de juego');
+  assert.equal(match.pendingRestart.side, 'away');
+  assert.equal(ball.vz, 0);
+});
+
 test('minor contact is legal; foul awards a free kick once with no card', () => {
   const match = createMatch();
   match.active = true;
