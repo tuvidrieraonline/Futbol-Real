@@ -48,6 +48,28 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   element('save').click();
   element('load').click();
   assert.equal(window.futbolReal.snapshot().match.active,true);
+  // A flagged teammate is restored by index, and the whistle only sounds at touch.
+  vm.runInContext(`match.teammates[0].x=0;match.teammates[0].z=18;
+    state.x=0;state.z=2;ball.x=0;ball.z=3;ball.y=.22;
+    beginPass(match,ball,match.teammates[0]);save(true)`,context);
+  element('load').click();
+  assert.equal(window.futbolReal.snapshot().match.pendingOffside.receiverIndex,0);
+  vm.runInContext(`ball.x=0;ball.z=18;match.possessionCooldown=0;
+    match.opponents.forEach(o=>{o.x=17;o.z=-28});simulate(STEP,{x:0,z:0,run:false})`,context);
+  assert.equal(window.futbolReal.snapshot().match.restartFor,'away');
+  assert.equal(window.futbolReal.snapshot().ball.vz,0);
+  element('load').click();
+  assert.equal(window.futbolReal.snapshot().match.restartFor,'away');
+  assert.equal(window.futbolReal.snapshot().match.pendingOffside,null);
+  // A player tackle in their own box awards a rival penalty and persists the card.
+  vm.runInContext(`match.restartFor=null;state.x=0;state.z=-26;
+    ball.x=0;ball.z=-26;ball.y=.22;match.opponents[0].x=0;
+    match.opponents[0].z=-26;velocity=4;tackle()`,context);
+  assert.equal(window.futbolReal.snapshot().match.restartType,'penal');
+  assert.equal(window.futbolReal.snapshot().match.cards.home.player.yellow,1);
+  element('load').click();
+  assert.equal(window.futbolReal.snapshot().match.cards.home.player.yellow,1);
+  assert.equal(window.futbolReal.snapshot().match.restartFor,'away');
   vm.runInContext('ball.x=19;ball.z=0;ball.vx=ball.vz=0;simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().ball.x,18);
   vm.runInContext('for(let i=0;i<21601;i++)simulate(STEP,{x:0,z:0,run:false})',context);
