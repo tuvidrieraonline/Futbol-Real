@@ -10,6 +10,7 @@ import * as season from '../src/season.js';
 import { createRenderer } from '../src/render.js';
 import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
+import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
 import { createConfig } from '../src/architecture/config.js';
@@ -19,7 +20,8 @@ import { createSaveStore, decodeGameSave } from '../src/persistence.js';
 
 const gameCode=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
 function openGame(storage) {
-  const elements=new Map(), listeners={};
+  const elements=new Map(), listeners={},documentState={activeElement:null};
+  const menuButtons=Object.keys(MENU_ROUTES).map(route=>'route-'+route);
   const apps=['career','season','life','messages','calendar','bank','stats'];
   const actions=['school','family','rest','eat','drink','gym','work'];
   const gl=new Proxy({}, {get:(_,key)=>key==='getShaderParameter'||key==='getProgramParameter'?()=>true:()=>({})});
@@ -28,17 +30,18 @@ function openGame(storage) {
       id,value:({nameInput:'Mateo Fernández',country:'Uruguay',club:'Peñarol',slot:'1'})[id]||'',
       options:[],style:{},classList:{add(){},remove(){}},hidden:id==='phone',
       clientWidth:1280,clientHeight:720,disabled:false,dataset:{},
-      addEventListener(){},setPointerCapture(){},getContext:()=>gl,
+      addEventListener(name,callback){(this.listeners??={})[name]=callback},querySelectorAll:selector=>id==='start'&&selector==='[data-menu]'?menuButtons.map(element):id==='start'?menuButtons.map(element):[],ownerDocument:documentState,setPointerCapture(){},getContext:()=>gl,
       replaceChildren(...options){this.options=options;this.value=options[0]?.textContent||''},
-      matches:()=>false,click(){if(!this.disabled)this.onclick?.()},focus(){}
+      matches:()=>false,closest:()=>null,click(){if(!this.disabled){this.listeners?.click?.();this.onclick?.()}},focus(){documentState.activeElement=this}
     });
     return elements.get(id);
   };
+  for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
-    document:{getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
+    document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
     localStorage:{setItem:(key,value)=>storage.set(key,value),getItem:key=>storage.get(key)||null}
@@ -155,4 +158,94 @@ test('all visible menu and phone options, neighborhood, season and save continua
   const secondCareer=openGame(storage);
   secondCareer.element('slot').value='2';secondCareer.element('load').click();
   assert.equal(secondCareer.snapshot().state.name,'Otra jugadora');
+});
+
+test('stage 02 menu routes connect playable modes and label future dependencies',()=>{
+  const storage=new Map(),g=openGame(storage),el=g.element;
+  g.run("handleMenuRoute('continue')");
+  assert.equal(g.snapshot().started,false);
+  assert.match(el('menuStatus').textContent,/No hay una carrera/);
+  for(const route of ['new','solo']){
+    g.run(`handleMenuRoute('${route}')`);
+    assert.equal(el('creatorForm').hidden,false);
+    assert.equal(el('slotRow').hidden,false);
+  }
+  g.run("handleMenuRoute('load')");
+  assert.equal(el('loadForm').hidden,false);
+  el('nameInput').value='Emi';el('play').click();
+  assert.equal(g.snapshot().state.name,'Emi');
+  g.run('openMenu()');
+  assert.equal(g.snapshot().scene,'menu');
+  assert.equal(g.snapshot().paused,true);
+  g.run("handleMenuRoute('profile')");
+  assert.match(el('menuPanelBody').textContent,/Emi/);
+  for(const route of ['friends','online']){
+    g.run(`handleMenuRoute('${route}')`);
+    assert.match(el('menuStatus').textContent,/TODAVÍA NO DISPONIBLE/);
+    assert.equal(g.snapshot().scene,'menu');
+  }
+  for(const route of ['controls','credits']){
+    g.run(`handleMenuRoute('${route}')`);
+    assert.ok(el('menuPanelBody').textContent.length>20);
+  }
+  g.run("handleMenuRoute('settings')");
+  assert.equal(el('settingsForm').hidden,false);
+  el('graphicsQuality').value='low';el('masterVolume').value='35';el('motionMode').value='reduced';
+  el('settingsApply').click();
+  assert.equal(JSON.parse(storage.get('futbol-real-settings-v1')).volume,35);
+  assert.match(el('menuStatus').textContent,/guardada/);
+  g.run("handleMenuRoute('training')");
+  assert.equal(g.snapshot().training.active,true);
+  assert.equal(g.snapshot().scene,'training');
+  g.run('openMenu()');
+  const remaining=g.snapshot().training.remaining;
+  g.run('render(1000)');
+  assert.equal(g.snapshot().training.remaining,remaining);
+  el('homeResume').click();
+  assert.equal(g.snapshot().scene,'training');
+  g.run('openMenu()');
+  g.run("handleMenuRoute('continue')");
+  assert.equal(g.snapshot().state.name,'Emi');
+  assert.equal(g.snapshot().training.active,false);
+  g.run('openMenu()');
+  g.run("handleMenuRoute('quick')");
+  assert.equal(g.snapshot().match.active,true);
+  assert.equal(g.snapshot().scene,'match');
+  g.run('openMenu()');
+  assert.equal(g.snapshot().scene,'menu');
+  g.run('resumeGame()');
+  assert.equal(g.snapshot().scene,'match');
+  g.run('finishMatch()');
+  assert.equal(g.snapshot().career.matches,0);
+  g.run('openMenu()');
+  g.run("handleMenuRoute('continue')");
+  assert.equal(g.snapshot().state.name,'Emi');
+  assert.equal(g.snapshot().career.matches,0);
+  assert.equal(JSON.parse(storage.get('futbol-real-v03')).state.name,'Emi');
+  g.run('openMenu()');g.run("handleMenuRoute('load')");el('load').click();
+  assert.equal(g.snapshot().state.name,'Emi');
+  assert.equal(g.snapshot().scene,'world');
+  el('phoneBtn').click();el('phoneMenu').click();
+  assert.equal(g.snapshot().scene,'menu');
+  assert.equal(el('phone').hidden,true);
+  g.run('backMenu()');
+  assert.equal(g.snapshot().scene,'world');
+});
+
+test('stage 02 menu accepts pointer, keyboard and gamepad selection',()=>{
+  const g=openGame(new Map()),el=g.element;
+  el('route-settings').click();
+  assert.equal(el('settingsForm').hidden,false);
+  el('menuBack').click();
+  el('route-continue').focus();
+  el('start').listeners.keydown({key:'ArrowDown',preventDefault(){}});
+  assert.equal(el('start').ownerDocument.activeElement.dataset.menu,'new');
+  el('start').ownerDocument.activeElement.click();
+  assert.equal(el('creatorForm').hidden,false);
+  el('start').listeners.keydown({key:'Escape',preventDefault(){}});
+  assert.equal(el('menuHome').hidden,false);
+  g.run("navigator.getGamepads=()=>[{buttons:Array.from({length:16},(_,i)=>({pressed:i===13})),axes:[0,0,0,0]}];gamepad(.016)");
+  assert.equal(el('start').ownerDocument.activeElement.dataset.menu,'new');
+  g.run("navigator.getGamepads=()=>[{buttons:Array.from({length:16},(_,i)=>({pressed:i===0})),axes:[0,0,0,0]}];gamepad(.016)");
+  assert.equal(el('creatorForm').hidden,false);
 });

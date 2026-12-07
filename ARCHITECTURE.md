@@ -44,3 +44,7 @@ El partido y entrenamiento solo pueden iniciarse desde mundo; el teléfono es un
 - `npm start`: servidor local para prueba manual WebGL en navegador real.
 
 La compatibilidad visual, controles físicos y FPS deben verificarse en Chrome/Edge cuando haya un navegador ejecutable. La etapa 01 permanece en **implementación parcial** hasta esa aceptación; las etapas 02–32 conservan sus propias funciones y criterios en `ROADMAP.md`.
+
+## Etapa 02 — capa de menú y modos
+
+`src/menu.js` exporta `MENU_ROUTES` y `createMenuNavigation(root,{onSelect,onBack})`: rutas y traducción de clic, flechas y Escape a selección/retroceso. `game.js` adapta el mando estándar al mismo controlador; el menú no crea estado paralelo de carrera. `mode` distingue carrera, partido rápido y entrenamiento libre; los dos últimos usan la misma raíz `gameState` durante la sesión y conservan una instantánea de carrera suspendida sólo para restauración, sin escritura de guardado. `openMenu` guarda silenciosamente la carrera y pausa la simulación; `resumeGame` recompone escena de mundo/partido/entrenamiento sin reinicializar reloj o marcador. `load` reemplaza la raíz con el guardado v3 y restaura la escena. Las preferencias de interfaz usan una clave independiente (`futbol-real-settings-v1`), separada del estado de carrera. `createRenderer.setPixelRatio` y `createAudioSystem.setVolume` aplican los cambios; WebGL y audio siguen siendo provisionales. Controles configurables por acción, multijugador y perfiles de cuenta pertenecen a etapas posteriores.

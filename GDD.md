@@ -19,3 +19,7 @@ La implementación actual es un WebGL geométrico: predio, calles ficticias, una
 ## Trazabilidad de arquitectura
 
 `ROADMAP.md` distribuye estos requisitos en 32 etapas con módulos dueños y criterios de aceptación. La etapa 01 separa contratos, estado, render y simulación, sin reducir la visión final. La representación geométrica, ciudad ficticia, IA de persecución y audio sintético siguen siendo provisionales; el contrato de multijugador no implica un modo jugable.
+
+## Etapa 02 — experiencia de menú
+
+La portada deportiva original ofrece las doce rutas solicitadas. Carrera individual reutiliza la creación y persistencia local de carrera; partido rápido y entrenamiento libre reutilizan el motor existente en sesiones temporales, sin alterar resultados, técnica ni espacios de carrera. Las modalidades de amigos y universo online declaran sus dependencias sin crear sesiones falsas. Configuración local ajusta resolución de render, volumen de señales provisionales y movimiento de interfaz. Perfil, controles y créditos informan sobre datos y alcance real. Todo sigue siendo una interfaz web 2D sobre render WebGL provisional: la identidad visual del menú no acredita el fotorrealismo final.

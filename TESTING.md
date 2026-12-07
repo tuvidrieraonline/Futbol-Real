@@ -69,3 +69,25 @@ Comparación con `GDD.md`: la ruta de crear, vivir, entrenar, jugar y observar c
 | Chromium local | Código 127: `/usr/lib/chromium/chromium` ausente detrás del lanzador `/usr/bin/chromium` | No pudo abrirse el juego en Chrome/Edge en este entorno. El navegador remoto de la sesión anterior rechazó localhost por token. No afirmar FPS, consola de app o controles reales. |
 
 Próximo control manual de esta misma etapa: abrir `dist/Futbol-Real.html` y la versión servida en Chrome/Edge; ejecutar la ruta `crear → vida → entrenamiento → partido → temporada → guardar → continuar`, revisar consola, canvas, teclado/táctil/mando y comparar el estado antes/después de recargar. Corregir cualquier regresión observada.
+
+## Etapa 02 — menú principal, 2026-12-07
+
+Prueba automatizada de integración con DOM/WebGL simulado y pruebas de contrato de navegación. No se observó render ni interacción física en Chrome/Edge.
+
+| Opción | Resultado automatizado | Estado real y dependencia |
+| --- | --- | --- |
+| Continuar carrera | Sin guardado informa ausencia; desde carrera activa reanuda; desde modo temporal restaura la carrera suspendida; con guardado carga espacio. | Funcional en integración; pendiente Chrome/Edge. |
+| Nueva carrera | Abre editor de nombre, país, club y espacio; crea carrera nueva y protege espacio ocupado. | Funcional en integración; pendiente visual. |
+| Cargar partida | Abre selector de tres espacios y recupera guardado v3; espacio vacío informa ausencia. | Funcional en integración; pendiente `file://`. |
+| Partido rápido | Arranca partido juvenil jugable temporal; retorno pausa y reanuda reloj; final no premia ni modifica carrera. | Funcional en integración; partido completo avanzado pertenece a etapas 08–11. |
+| Entrenamiento libre | Arranca sesión de definición temporal y permite pausarla/reanudarla sin alterar técnica de carrera. | Funcional en integración; otros ejercicios pendientes etapa 12. |
+| Carrera individual | Usa editor y motor de carrera existente. | Funcional en integración; carrera completa pertenece a etapas 13–16 y 21–29. |
+| Carrera con amigos | Panel explica «TODAVÍA NO DISPONIBLE». | Requiere etapa 30; no hay sesión de red. |
+| Universo online | Panel explica «TODAVÍA NO DISPONIBLE». | Requiere etapa 31; no hay servidor. |
+| Configuración | Cambia escala de render, volumen y movimiento; preferencias sobreviven en almacenamiento independiente. | Funcional en integración; calidad/FPS visual pendientes. |
+| Controles | Muestra asignación actual de teclado, mando y táctil. | Consulta funcional; remapeo etapa 03 y mandos físicos sin verificar. |
+| Perfil | Deriva nombre, edad, país, club, goles y técnica del estado actual o informa falta de carrera. | Funcional en integración; cuenta online pendiente. |
+| Créditos | Declara autoría original y recursos geométricos/audio provisionales. | Funcional en integración. |
+| Salir al menú principal | Desde mundo/partido/entrenamiento y teléfono pausa, conserva sesión, autoguarda carrera y permite volver. | Funcional en integración; pendiente navegador real. |
+
+`npm test`: 41/41; `npm run check`: aprobado; `npm run build`: HTML autocontenido; `npm run smoke`: HTTP 200 para entrada, módulo y HTML. Chromium local: `/usr/lib/chromium/chromium: not found` (exit 127). Navegador remoto: localhost devuelve `Missing or invalid bearer token`. No se verificaron consola real, visuales, pantalla táctil/mando físico, `file://` ni FPS; no se marca etapa completada/verificada.

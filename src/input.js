@@ -8,13 +8,14 @@ export function movementIntent(keys,touch,pad){
     run:keys.has('ShiftLeft')||keys.has('ShiftRight')||touch.run||pad.run
   };
 }
-export function bindKeyboard(target,keys,{started,paused,phone,kick,camera,interact,tackle,blur}){
+export function bindKeyboard(target,keys,{started,paused,menuOpen=()=>false,openMenu=()=>{},phone,kick,camera,interact,tackle,blur}){
   target.addEventListener('keydown',event=>{
-    if(!started()||event.target.matches('input,select'))return;
+    if(!started()||menuOpen()||event.target.matches('input,select'))return;
     const code=event.code;
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))event.preventDefault();
     keys.add(code);
     if(event.repeat)return;
+    if(code==='Escape'&&!paused()){openMenu();return}
     if(code==='KeyM'||(code==='Escape'&&paused()))phone();
     if(paused())return;
     if(code==='Space')kick();

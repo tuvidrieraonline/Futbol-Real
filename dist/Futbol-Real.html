@@ -1,4 +1,11 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Fútbol Real | Prueba técnica</title><style>:root {
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07120f">
+  <title>Fútbol Real | Tu vida, tu carrera</title>
+  <style>:root {
   color-scheme: dark;
   --ink: #f6f7f2;
   --muted: #c2d0c8;
@@ -143,12 +150,198 @@ button:disabled { opacity: .54; cursor: default; }
   .stat, #fps { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
-</style></head><body>
-<canvas id="world" aria-label="Mundo 3D de Fútbol Real"></canvas><div id="hud"><div id="top"><div class="panel"><div class="eyebrow">Fútbol Real / desarrollo 0.9</div><div class="brand" id="playerName">Mateo Fernández</div><div class="muted" id="profile">12 años · Montevideo · Juveniles</div><div class="stat">Energía <div class="bar"><i id="energy"></i></div><span id="energyText">100</span></div><div class="stat">Hambre <div class="bar"><i id="hunger"></i></div><span id="hungerText">0</span></div></div><div class="panel" style="text-align:right"><div class="eyebrow"><span id="sessionLabel">Entrenamiento libre</span></div><div class="brand" id="score">0 GOLES</div><div class="muted" id="cards">Tarjetas: 0 - 0</div><div class="muted" id="clock">15 mar 2027 · 08:00</div><div class="muted" id="fps">— FPS</div><div class="muted" id="device">Teclado / mouse</div></div></div><div id="bottom"><div class="panel" id="hint"><b id="objective">Explorá el predio y acercate al balón.</b><div class="muted desktop">WASD mover · Shift correr · arrastrar cámara · E interactuar · Espacio rematar · Q pase · F entrada · C cámara · M teléfono</div></div><div id="actions"><button id="week">Avanzar semana</button><button id="match">Jugar partido</button><button id="training">Entrenar 2 minutos</button><button id="cam">Cámara</button><button id="phoneBtn">Teléfono</button><button id="reset">Reubicar balón</button><button id="save">Guardar</button></div></div></div>
-<div class="touch" id="look"></div><div class="touch" id="pad"><div id="stick"></div></div><div class="touch" id="touchBtns"><button id="touchRun">Correr</button><button id="touchKick">Tiro</button><button id="touchPass">Pase</button><button id="touchTackle">Entrada</button><button id="touchInteract">Usar</button></div><div id="toast"></div>
-<div id="start"><div class="dialog"><div class="eyebrow">Prototipo técnico · v0.9</div><h1>FÚTBOL REAL</h1><p>Tu vida. Tu carrera. Tus decisiones. Primera prueba de movimiento, cámara, entrenamiento y simulación de vida en 3D.</p><label>Espacio de guardado<select id="slot"><option value="1">Partida 1</option><option value="2">Partida 2</option><option value="3">Partida 3</option></select></label><label>Nombre del futbolista<input id="nameInput" maxlength="40" value="Mateo Fernández"></label><label>Origen<select id="country"><option>Uruguay</option><option>Argentina</option></select></label><label>Club de inicio<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label><button class="primary" id="play">Empezar carrera</button><button id="load" style="width:100%;margin-top:8px">Continuar partida guardada</button><p>Elegí otro espacio para crear una carrera sin borrar la anterior. Escenario y modelos provisionales. No representa el acabado visual final ni instalaciones oficiales.</p></div></div>
-<div id="phone" hidden><div class="dialog"><div class="eyebrow">Teléfono · modo carrera</div><h2 id="phoneTitle">Inicio</h2><div id="phoneBody">Seleccioná una aplicación.</div><div id="lifeActions" hidden><button data-life="school">Estudiar · 90 min</button><button data-life="family">Familia · 30 min</button><button data-life="rest">Dormir · 8 h</button><button data-life="eat">Comer</button><button data-life="drink">Tomar agua</button><button data-life="gym">Gimnasio</button><button data-life="work">Trabajar (desde los 16)</button></div><div class="phonegrid"><button data-app="career">Mi carrera</button><button data-app="season">Temporada</button><button data-app="life">Vida diaria</button><button data-app="messages">Mensajes · provisional</button><button data-app="calendar">Calendario</button><button data-app="bank">Banco</button><button data-app="stats">Estado físico</button></div><button class="primary" id="closePhone">Volver al juego</button></div></div>
-<script>
+
+/* Stage 02 — original, asset-free video-game menu. The world models are temporary. */
+#start.menu-screen {
+  display: block; padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  background: #07110f; isolation: isolate; color: #eef8f1;
+}
+#start[hidden], #menuPanel[hidden], #menuHome[hidden], #slotRow[hidden],
+#creatorForm[hidden], #loadForm[hidden], #settingsForm[hidden], #controlList[hidden],
+#menuResume[hidden], #homeResume[hidden] { display: none !important; }
+.menu-screen::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(ellipse 50% 70% at 82% 52%, #65b68422, transparent 75%),
+    linear-gradient(110deg, #06100ef5 0%, #0b1a16e8 52%, #07110ef6 100%);
+}
+.menu-atmosphere { position: fixed; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.menu-atmosphere::before {
+  content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, #ffffff04 0 1px, transparent 1px 85px),
+    linear-gradient(transparent 62%, #9de6a008);
+  mask-image: linear-gradient(to right, transparent 30%, #000 100%);
+}
+.menu-floodlight { position: absolute; width: 55vw; height: 95vh; top: -45vh; filter: blur(50px);
+  background: conic-gradient(from 170deg, transparent, #a5f8b22c, transparent 35%); transform: rotate(-20deg); }
+.light-a { right: -9vw; } .light-b { right: 19vw; opacity: .32; transform: rotate(30deg); }
+.menu-pitch {
+  position: absolute; width: 72vw; max-width: 1100px; aspect-ratio: 1.7; right: -18vw; bottom: -22vh;
+  border: 2px solid #a3f4bd32; transform: perspective(850px) rotateX(60deg) rotateZ(-26deg);
+  box-shadow: 0 0 0 45px #8ceeb707, 0 0 0 90px #82edb306, inset 0 0 80px #72c68a16, 0 0 80px #76dfa41a;
+  background: repeating-linear-gradient(90deg, #a8e8b707 0 13%, transparent 13% 26%);
+  animation: pitch-enter 1.5s cubic-bezier(.16,1,.3,1) both;
+}
+.pitch-midline { position:absolute; left: 50%; top: 0; width: 2px; height: 100%; background:#a3f4bd3d; }
+.pitch-circle { position:absolute; left: 50%; top: 50%; width: 24%; aspect-ratio: 1; border: 2px solid #a3f4bd48; border-radius: 50%; transform: translate(-50%,-50%); }
+.pitch-box { position:absolute; top: 31%; width: 18%; height: 38%; border:2px solid #a3f4bd3d; }
+.pitch-box-top { left: 0; border-left: 0; } .pitch-box-bottom { right: 0; border-right: 0; }
+.pitch-ball { position:absolute; left: 59%; top: 40%; width: 10px; height: 10px; border-radius: 50%; background: #d9ffca;
+  box-shadow: 0 0 20px 6px #b8ffbd85, 0 0 80px 25px #b8ffbd2d; }
+.menu-track { position:absolute; width: 55vw; height:1px; right: -8vw; bottom: 17vh;
+  background: linear-gradient(90deg,transparent,#b5ecb647,transparent); transform: rotate(-27deg); }
+.track-two { bottom: 13vh; opacity: .5; }
+.menu-shell { position: relative; width: min(100%, 1720px); min-height: 100dvh; margin: auto;
+  padding: clamp(19px,2.5vw,42px) clamp(20px,5vw,88px) 22px;
+  display:flex; flex-direction: column; }
+.menu-header { display:flex; align-items:center; gap: 14px; padding-bottom: 24px; border-bottom: 1px solid #c8f4dd27; }
+.menu-mark { width: 48px; height: 48px; display:grid; place-items:center; transform: skew(-10deg);
+  border: 2px solid #c2f5a0; color: #d5ffa9; box-shadow: inset 0 0 15px #b5e58e23; font-weight: 950; letter-spacing: -.12em; font-size: 19px; }
+.menu-wordmark { display:flex; flex-direction:column; gap: 1px; }
+.menu-wordmark strong { font-size: 23px; font-style: italic; letter-spacing: -.075em; line-height: 1; }
+.menu-wordmark em { font-style: inherit; color: #b9ee93; }
+.menu-kicker { font-size: 8px; font-weight: 800; letter-spacing: .23em; color: #9dc0ab; }
+.menu-edition { margin-left: auto; font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #94ab9d; white-space: nowrap; }
+.menu-edition span { color: #b9ee93; margin: 0 7px; }
+.menu-layout { flex:1; display:grid; grid-template-columns: minmax(430px,610px) 1fr; gap: clamp(25px,4vw,70px); align-items:center; }
+.menu-content { position:relative; z-index:2; padding: 36px 0 44px; }
+.section-index { display:block; color: #baf195; font-size: 10px; font-weight: 900; letter-spacing: .2em; margin-bottom: 12px; }
+.menu-intro h1 { font-size: clamp(43px,5.6vw,92px); line-height: .92; letter-spacing: -.075em; font-weight: 950; font-style: italic; margin: 0; text-shadow: 0 12px 42px #0009; }
+.menu-intro h1 em { color:#b9ee93; font-style: inherit; }
+.menu-intro p { max-width: 430px; font-size: 14px; line-height:1.55; color: #b1c7ba; margin: 17px 0 28px; }
+.menu-home, .menu-detail { animation: menu-rise .42s cubic-bezier(.2,.8,.2,1) both; }
+.menu-primary-actions { display:grid; gap: 7px; margin-bottom: 11px; }
+.menu-choice { position:relative; min-height: 68px; display:flex; align-items:center; width:100%; gap:15px;
+  text-align:left; padding: 10px 16px; border: 1px solid #c9f1d525; border-radius: 0;
+  background: linear-gradient(110deg,#173328e8,#13251ed8); color:#f3fbf4;
+  box-shadow: 0 6px 22px #0003; overflow:hidden; transition: transform .2s ease,border-color .2s,background .2s,box-shadow .2s; }
+.menu-choice::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent; transition:background .2s; }
+.menu-choice:hover, .menu-choice:focus-visible { transform:translateX(4px); border-color:#b9ee93b0; background:#254737; box-shadow: 0 10px 30px #0006; }
+.menu-choice:hover::before, .menu-choice:focus-visible::before { background:#b9ee93; }
+.menu-choice-primary { background: linear-gradient(102deg,#beec91,#91d78e); border-color: #d9ffb0; color: #10241d; }
+.menu-choice-primary:hover, .menu-choice-primary:focus-visible { background:#d5f7aa; color:#10241d; }
+.choice-number { min-width: 26px; color:inherit; opacity:.54; font-size: 11px; font-weight:900; }
+.choice-copy { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
+.choice-copy strong { font-size: 14px; font-weight:900; letter-spacing:.055em; line-height:1.1; }
+.choice-copy small { font-size: 11px; color:inherit; opacity:.72; line-height:1.25; }
+.choice-arrow { font-size:22px; font-weight:400; opacity:.75; transition: transform .2s ease; }
+.menu-choice:hover .choice-arrow { transform:translate(3px,-3px); }
+.menu-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.menu-grid .menu-choice { min-height: 66px; padding: 11px 14px; }
+.menu-grid .choice-copy strong { font-size:11px; letter-spacing:.04em; }
+.menu-grid .choice-copy small { font-size:10px; }
+.menu-choice.future { background:#101e1acb; color:#c8d7cc; }
+.choice-tag { flex:0 0 auto; font-size:8px; font-weight:900; letter-spacing:.09em; color:#d6dfaa; border:1px solid #b8c47c5e; padding:5px 6px; }
+.menu-aside { position:relative; min-height:520px; align-self:stretch; display:flex; align-items:center; justify-content:center; }
+.hero-ring { position:absolute; border:1px solid #c7f8d522; border-radius:50%; aspect-ratio:1; width:min(54vw,610px); transform:rotateX(60deg) rotate(-15deg); }
+.ring-two { width:min(42vw,470px); border-color:#b6ef9837; box-shadow: 0 0 100px #7adf9d17; }
+.hero-number { font-size:clamp(100px,13vw,230px); font-weight:950; letter-spacing:-.12em; color:#e6f5e9; opacity:.85;
+  font-style:italic; text-shadow:0 20px 100px #000,0 0 65px #8ad9a13b; transform:skew(-8deg); }
+.hero-number span { display:block; margin-top:-30px; color:#b9ee93; font-size:.16em; letter-spacing:.22em; text-align:center; }
+.hero-caption { position:absolute; right:0; bottom:60px; max-width:320px; border-left:2px solid #b9ee93; padding-left:17px; text-align:left; }
+.hero-caption span { display:block; font-size:9px; color:#b9ee93; font-weight:900; letter-spacing:.18em; margin-bottom:7px; }
+.hero-caption strong { font-size:19px; line-height:1.07; letter-spacing:-.035em; }
+.menu-footer { border-top:1px solid #c8f4dd27; padding-top:17px; display:flex; justify-content:space-between; gap:16px;
+  color:#88a497; font-size:9px; font-weight:800; letter-spacing:.12em; }
+#menuCurrent { color:#d8ebdc; }
+.menu-footer-note span { color:#b9ee93; margin:0 5px; }
+.menu-detail { padding:24px 0 32px; max-width:570px; }
+.menu-back { margin:0 0 30px; background:transparent; border:0; border-radius:0; padding:0; min-height:28px; color:#b9ee93;
+  font-size:10px; font-weight:900; letter-spacing:.18em; }
+.menu-back:hover { background:transparent; color:#e0ffbe; }
+.menu-detail h2 { font-size:clamp(34px,4vw,60px); letter-spacing:-.065em; line-height:.98; font-style:italic; margin:0 0 13px; }
+#menuPanelBody { max-width:490px; color:#b7cabc; line-height:1.55; font-size:14px; margin:0 0 19px; }
+.menu-status { min-height:0; color:#dff8bf; font-size:12px; line-height:1.4; }
+.menu-status:not(:empty) { border-left:3px solid #b9ee93; background:#b3eb8b13; padding:11px 13px; margin:10px 0 19px; }
+.menu-form { display:grid; gap:14px; margin-top:15px; }
+.menu-form-pair { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.menu-field { display:block; color:#a3bcad; font-size:10px; font-weight:900; letter-spacing:.15em; margin-top:15px; }
+.menu-field select, .menu-field input:not([type=range]) { display:block; width:100%; min-height:50px; margin-top:8px; padding:12px 14px; border:1px solid #c9f1d540;
+  border-radius:0; background:#152b22e6; color:#eff8ed; font-size:14px; font-weight:700; letter-spacing:0; }
+.menu-field input[type=range] { width:100%; accent-color:#b9ee93; margin:12px 0; }
+.menu-field output { float:right; color:#d1f2b0; }
+.menu-commit { width:100%; display:flex; justify-content:space-between; align-items:center; border-radius:0; min-height:57px; margin-top:10px;
+  background:#b9ee93; border:1px solid #ddffbd; color:#10251b; font-size:12px; font-weight:950; letter-spacing:.09em; padding:13px 17px; }
+.menu-commit:hover { background:#d8ffc0; }
+.menu-commit span { font-size:22px; }
+.menu-panel-actions { display:grid; gap:9px; margin-top:15px; }
+.menu-panel-actions button, .menu-resume { border-radius:0; min-height:51px; background:#254434; border-color:#9ec4a953; font-size:12px; font-weight:850; letter-spacing:.07em; }
+.menu-panel-actions button:hover, .menu-resume:hover { background:#37664c; }
+.menu-resume { width:100%; margin-top:12px; }
+.control-list { display:grid; gap:8px; margin-top:18px; }
+.control-list > div { display:flex; justify-content:space-between; gap:10px; padding:11px 12px; border-bottom:1px solid #b5d4bf26; font-size:12px; }
+.control-list span { color:#b9ee93; text-align:right; }
+@keyframes menu-rise { from{opacity:0; transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes pitch-enter { from{opacity:0; transform:perspective(850px) rotateX(60deg) rotateZ(-26deg) translateY(70px)} to{opacity:1;transform:perspective(850px) rotateX(60deg) rotateZ(-26deg)} }
+@media(max-width:1050px){ .menu-layout{grid-template-columns:minmax(0,1fr)} .menu-content{max-width:650px} .menu-aside{position:absolute;right:0;top:100px;min-height:500px;width:55%;opacity:.25;z-index:0} .hero-caption{display:none} .menu-content{z-index:2} }
+@media(max-width:700px){
+  .menu-shell{padding:18px 15px 20px;min-height:100dvh} .menu-header{padding-bottom:14px}.menu-mark{width:38px;height:38px;font-size:16px}
+  .menu-wordmark strong{font-size:19px}.menu-kicker{font-size:7px}.menu-edition{display:none}
+  .menu-content{padding:24px 0}.menu-intro h1{font-size:clamp(42px,12vw,70px)}.menu-intro p{font-size:12px;margin:14px 0 20px}
+  .menu-aside{display:none}.menu-grid .menu-choice{min-height:62px}.choice-copy strong{font-size:12px}
+  .menu-footer{font-size:8px;flex-wrap:wrap}.menu-footer-note{display:none}
+  .menu-pitch{width:120vw;right:-65vw;bottom:-10vh;opacity:.3}
+}
+@media(max-width:400px){ .menu-grid{grid-template-columns:1fr 1fr;gap:5px}.menu-grid .menu-choice{padding:10px;min-height:59px}.menu-grid .choice-arrow{display:none}.menu-grid .choice-copy strong{font-size:10px}.menu-grid .choice-copy small{font-size:9px}.choice-tag{font-size:7px;padding:3px}.menu-form-pair{grid-template-columns:1fr} }
+@media(max-height:690px) and (min-width:850px){ .menu-content{padding:20px 0}.menu-intro h1{font-size:54px}.menu-intro p{margin:10px 0 16px}.menu-grid .menu-choice{min-height:56px}.menu-primary-actions .menu-choice{min-height:58px}.menu-aside{min-height:400px} }
+@media(prefers-reduced-motion:reduce){ .menu-pitch,.menu-home,.menu-detail{animation:none}.menu-choice,.choice-arrow{transition:none} }
+body.reduced-motion .menu-pitch, body.reduced-motion .menu-home, body.reduced-motion .menu-detail { animation:none; }
+body.reduced-motion .menu-choice, body.reduced-motion .choice-arrow { transition:none; }
+</style>
+</head>
+<body>
+  <canvas id="world" aria-label="Mundo 3D de Fútbol Real"></canvas>
+  <div id="hud">
+    <div id="top">
+      <div class="panel"><div class="eyebrow">Fútbol Real / desarrollo 0.9</div><div class="brand" id="playerName">Mateo Fernández</div><div class="muted" id="profile">12 años · Montevideo · Juveniles</div><div class="stat">Energía <div class="bar"><i id="energy"></i></div><span id="energyText">100</span></div><div class="stat">Hambre <div class="bar"><i id="hunger"></i></div><span id="hungerText">0</span></div></div>
+      <div class="panel" style="text-align:right"><div class="eyebrow"><span id="sessionLabel">Entrenamiento libre</span></div><div class="brand" id="score">0 GOLES</div><div class="muted" id="cards">Tarjetas: 0 - 0</div><div class="muted" id="clock">15 mar 2027 · 08:00</div><div class="muted" id="fps">— FPS</div><div class="muted" id="device">Teclado / mouse</div></div>
+    </div>
+    <div id="bottom"><div class="panel" id="hint"><b id="objective">Explorá el predio y acercate al balón.</b><div class="muted desktop">WASD mover · Shift correr · arrastrar cámara · E interactuar · Espacio rematar · Q pase · F entrada · C cámara · M teléfono</div></div><div id="actions"><button id="week">Avanzar semana</button><button id="match">Jugar partido</button><button id="training">Entrenar 2 minutos</button><button id="cam">Cámara</button><button id="phoneBtn">Teléfono</button><button id="reset">Reubicar balón</button><button id="save">Guardar</button><button id="menuBtn">Menú principal</button></div></div>
+  </div>
+  <div class="touch" id="look"></div><div class="touch" id="pad"><div id="stick"></div></div><div class="touch" id="touchBtns"><button id="touchRun">Correr</button><button id="touchKick">Tiro</button><button id="touchPass">Pase</button><button id="touchTackle">Entrada</button><button id="touchInteract">Usar</button></div><div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="start" class="menu-screen" role="dialog" aria-modal="true" aria-labelledby="menuBrand">
+    <div class="menu-atmosphere" aria-hidden="true"><div class="menu-floodlight light-a"></div><div class="menu-floodlight light-b"></div><div class="menu-pitch"><div class="pitch-midline"></div><div class="pitch-circle"></div><div class="pitch-box pitch-box-top"></div><div class="pitch-box pitch-box-bottom"></div><span class="pitch-ball"></span></div><div class="menu-track track-one"></div><div class="menu-track track-two"></div></div>
+    <div class="menu-shell">
+      <header class="menu-header"><div class="menu-mark" aria-hidden="true"><span>FR</span></div><div class="menu-wordmark"><span class="menu-kicker">SIMULADOR DE VIDA FUTBOLÍSTICA</span><strong id="menuBrand">FÚTBOL <em>REAL</em></strong></div><span class="menu-edition">DESARROLLO EN CURSO <span>•</span> WEB 3D</span></header>
+      <main class="menu-layout">
+        <section class="menu-content" aria-label="Opciones del juego">
+          <div class="menu-intro"><span class="section-index">01 / TU HISTORIA</span><h1>VIVÍ CADA<br><em>DECISIÓN.</em></h1><p>Empezás a los 12. Lo que hagas dentro y fuera de la cancha cambia tu camino.</p></div>
+          <div id="menuHome" class="menu-home">
+            <button id="homeResume" class="menu-resume" hidden>VOLVER A LA SESIÓN EN CURSO</button>
+            <div class="menu-primary-actions"><button class="menu-choice menu-choice-primary" data-menu="continue"><span class="choice-number">01</span><span class="choice-copy"><strong>CONTINUAR CARRERA</strong><small>Volvé a tu último progreso</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button><button class="menu-choice" data-menu="new"><span class="choice-number">02</span><span class="choice-copy"><strong>NUEVA CARRERA</strong><small>Creá una nueva historia</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button></div>
+            <div class="menu-grid" aria-label="Modos y opciones">
+              <button class="menu-choice" data-menu="load"><span class="choice-copy"><strong>CARGAR PARTIDA</strong><small>Elegí un espacio</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="quick"><span class="choice-copy"><strong>PARTIDO RÁPIDO</strong><small>Partido juvenil disponible</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="training"><span class="choice-copy"><strong>ENTRENAMIENTO LIBRE</strong><small>Predio y sesión de definición</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="solo"><span class="choice-copy"><strong>CARRERA INDIVIDUAL</strong><small>Vida, entrenamientos y temporada</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice future" data-menu="friends"><span class="choice-copy"><strong>CARRERA CON AMIGOS</strong><small>Depende de multijugador</small></span><span class="choice-tag">FUTURO</span></button>
+              <button class="menu-choice future" data-menu="online"><span class="choice-copy"><strong>UNIVERSO ONLINE</strong><small>Depende del servidor persistente</small></span><span class="choice-tag">FUTURO</span></button>
+              <button class="menu-choice" data-menu="settings"><span class="choice-copy"><strong>CONFIGURACIÓN</strong><small>Pantalla, audio y movimiento</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="controls"><span class="choice-copy"><strong>CONTROLES</strong><small>Teclado, mando y táctil</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="profile"><span class="choice-copy"><strong>PERFIL</strong><small>Tu futbolista y sus estadísticas</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+              <button class="menu-choice" data-menu="credits"><span class="choice-copy"><strong>CRÉDITOS</strong><small>Equipo y recursos provisionales</small></span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <section id="menuPanel" class="menu-detail" hidden aria-labelledby="menuPanelTitle">
+            <button id="menuBack" class="menu-back" type="button">← VOLVER A OPCIONES</button>
+            <span class="section-index">FÚTBOL REAL / MODO</span><h2 id="menuPanelTitle"></h2><p id="menuPanelBody"></p><div id="menuStatus" class="menu-status" role="status" aria-live="polite"></div>
+            <label id="slotRow" class="menu-field" hidden>ESPACIO DE GUARDADO<select id="slot"><option value="1">PARTIDA 01</option><option value="2">PARTIDA 02</option><option value="3">PARTIDA 03</option></select></label>
+            <div id="creatorForm" class="menu-form" hidden><label class="menu-field">NOMBRE DEL FUTBOLISTA<input id="nameInput" maxlength="40" value="Mateo Fernández" autocomplete="off"></label><div class="menu-form-pair"><label class="menu-field">ORIGEN<select id="country"><option>Uruguay</option><option>Argentina</option></select></label><label class="menu-field">CLUB DE INICIO<select id="club"><option>Peñarol</option><option>Nacional</option><option>Defensor Sporting</option><option>Danubio</option></select></label></div><button class="menu-commit" id="play">EMPEZAR CARRERA <span aria-hidden="true">↗</span></button></div>
+            <div id="loadForm" class="menu-form" hidden><button class="menu-commit" id="load">CARGAR ESPACIO ELEGIDO <span aria-hidden="true">↗</span></button></div>
+            <div id="settingsForm" class="menu-form" hidden><label class="menu-field">CALIDAD DE RENDER<select id="graphicsQuality"><option value="low">Baja</option><option value="medium">Media</option><option value="high">Alta</option></select></label><label class="menu-field">VOLUMEN <output id="volumeValue">50%</output><input id="masterVolume" type="range" min="0" max="100" value="50"></label><label class="menu-field">MOVIMIENTO DE INTERFAZ<select id="motionMode"><option value="auto">Según el sistema</option><option value="reduced">Reducido</option></select></label><button class="menu-commit" id="settingsApply">GUARDAR CONFIGURACIÓN <span aria-hidden="true">↗</span></button></div>
+            <div id="controlList" class="control-list" hidden></div>
+            <div id="menuPanelActions" class="menu-panel-actions"></div>
+            <button id="menuResume" class="menu-resume" hidden>VOLVER A LA PARTIDA</button>
+          </section>
+        </section>
+        <aside class="menu-aside" aria-hidden="true"><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-number">12<span>→ ∞</span></div><div class="hero-caption"><span>EL CAMINO NO ESTÁ ESCRITO</span><strong>CADA PARTIDO<br>TIENE CONSECUENCIAS.</strong></div></aside>
+      </main>
+      <footer class="menu-footer"><span id="menuCurrent">SIN CARRERA ACTIVA</span><span class="menu-footer-note">ESC / CÍRCULO: VOLVER <span>·</span> ENTER / CRUZ: SELECCIONAR</span><span>FÚTBOL REAL © DESARROLLO ORIGINAL</span></footer>
+    </div>
+  </div>
+
+  <div id="phone" hidden><div class="dialog"><div class="eyebrow">Teléfono · modo carrera</div><h2 id="phoneTitle">Inicio</h2><div id="phoneBody">Seleccioná una aplicación.</div><div id="lifeActions" hidden><button data-life="school">Estudiar · 90 min</button><button data-life="family">Familia · 30 min</button><button data-life="rest">Dormir · 8 h</button><button data-life="eat">Comer</button><button data-life="drink">Tomar agua</button><button data-life="gym">Gimnasio</button><button data-life="work">Trabajar (desde los 16)</button></div><div class="phonegrid"><button data-app="career">Mi carrera</button><button data-app="season">Temporada</button><button data-app="life">Vida diaria</button><button data-app="messages">Mensajes · provisional</button><button data-app="calendar">Calendario</button><button data-app="bank">Banco</button><button data-app="stats">Estado físico</button></div><button class="primary" id="closePhone">Volver al juego</button><button id="phoneMenu">Salir al menú principal</button></div></div>
+  <script>
 const physicsModule = (() => {
 // Deterministic pitch and ball dynamics. Pure simulation, independent of DOM/WebGL.
 const STEP = 1 / 120;
@@ -747,6 +940,7 @@ const { buildWorld } = worldModule;
 // WebGL representation. Receives a read-only view of the live simulation each frame.
 // This module never advances the clock or changes career/match state.
 function createRenderer(canvas, { onFps, maxPixelRatio=1.6 } = {}) {
+let pixelRatioLimit=maxPixelRatio;
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false});
 if(!gl)throw Error('WebGL no disponible');
 const vshader=`attribute vec3 aPosition;attribute vec3 aNormal;uniform mat4 uMVP;uniform mat4 uModel;varying vec3 n;varying vec3 w;void main(){vec4 p=uModel*vec4(aPosition,1.);w=p.xyz;n=normalize(mat3(uModel)*aNormal);gl_Position=uMVP*vec4(aPosition,1.);}`;
@@ -768,9 +962,9 @@ let frames=0,fpsStart=performance.now();
 function drawFrame(now, snapshot){
 const {state,ball,yaw,pitch,cameraMode,training,match,keeper,homeKeeper,steps,velocity,kickAnim}=snapshot;
 const human=(x,z,y,phase,moving,player=true)=>drawHuman(x,z,y,phase,moving,player,state,kickAnim,{draw,model,sphere,cube,white,black});
-let dpr=Math.min(globalThis.devicePixelRatio||1,maxPixelRatio),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);let hour=(state.minutes%1440)/60,daylight=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);gl.uniform1f(loc.daylight,daylight);gl.clearColor(.025+.615*daylight,.05+.68*daylight,.11+.66*daylight,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);let target;let s=Math.sin(yaw),c=Math.cos(yaw);if(cameraMode===1){eye=[state.x,1.48,state.z];target=[state.x-s*8,1.48-Math.sin(pitch)*5,state.z-c*8]}else if(cameraMode===2){eye=[state.x+9,12,state.z+12];target=[state.x,0,state.z]}else{eye=[state.x+s*5.7,1.6+Math.sin(pitch)*6,state.z+c*5.7];target=[state.x,.95,state.z]}VP=mul(proj(Math.PI/3.2,w/Math.max(1,h)),view(eye,target));gl.uniform3fv(loc.eye,eye);curMesh=null;for(let [m,mat,col]of statics)draw(m,mat,col);ell(state.x,.035,state.z,.75,.025,.55,[.15,.22,.11]);if(cameraMode!==1)human(state.x,state.z,state.yaw,steps,velocity>0);ell(ball.x,.033,ball.z,.47,.019,.4,[.13,.20,.11]);ell(ball.x,ball.y,ball.z,.44,.44,.44,white);for(let i=0;i<7;i++){let a=i*2*Math.PI/7+ball.z*2.8;ell(ball.x+Math.cos(a)*.19,ball.y+.05,ball.z+Math.sin(a)*.19,.09,.09,.09,black)}if(training.active||match.active)human(keeper.x,keeper.z,Math.PI,now*.006,true,false);if(match.active)human(homeKeeper.x,homeKeeper.z,0,now*.006,true,true);if(match.active){for(const opponent of match.opponents)human(opponent.x,opponent.z,Math.PI,now*.006,true,false);for(const teammate of match.teammates)human(teammate.x,teammate.z,0,now*.006,true,true)}human(-12,-10,.5,0,false,false);human(13,7,-.5,0,false,false);frames++;if(now-fpsStart>1000){onFps?.(Math.round(frames*1000/(now-fpsStart)));frames=0;fpsStart=now}
+let dpr=Math.min(globalThis.devicePixelRatio||1,pixelRatioLimit),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}gl.viewport(0,0,w,h);let hour=(state.minutes%1440)/60,daylight=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);gl.uniform1f(loc.daylight,daylight);gl.clearColor(.025+.615*daylight,.05+.68*daylight,.11+.66*daylight,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);let target;let s=Math.sin(yaw),c=Math.cos(yaw);if(cameraMode===1){eye=[state.x,1.48,state.z];target=[state.x-s*8,1.48-Math.sin(pitch)*5,state.z-c*8]}else if(cameraMode===2){eye=[state.x+9,12,state.z+12];target=[state.x,0,state.z]}else{eye=[state.x+s*5.7,1.6+Math.sin(pitch)*6,state.z+c*5.7];target=[state.x,.95,state.z]}VP=mul(proj(Math.PI/3.2,w/Math.max(1,h)),view(eye,target));gl.uniform3fv(loc.eye,eye);curMesh=null;for(let [m,mat,col]of statics)draw(m,mat,col);ell(state.x,.035,state.z,.75,.025,.55,[.15,.22,.11]);if(cameraMode!==1)human(state.x,state.z,state.yaw,steps,velocity>0);ell(ball.x,.033,ball.z,.47,.019,.4,[.13,.20,.11]);ell(ball.x,ball.y,ball.z,.44,.44,.44,white);for(let i=0;i<7;i++){let a=i*2*Math.PI/7+ball.z*2.8;ell(ball.x+Math.cos(a)*.19,ball.y+.05,ball.z+Math.sin(a)*.19,.09,.09,.09,black)}if(training.active||match.active)human(keeper.x,keeper.z,Math.PI,now*.006,true,false);if(match.active)human(homeKeeper.x,homeKeeper.z,0,now*.006,true,true);if(match.active){for(const opponent of match.opponents)human(opponent.x,opponent.z,Math.PI,now*.006,true,false);for(const teammate of match.teammates)human(teammate.x,teammate.z,0,now*.006,true,true)}human(-12,-10,.5,0,false,false);human(13,7,-.5,0,false,false);frames++;if(now-fpsStart>1000){onFps?.(Math.round(frames*1000/(now-fpsStart)));frames=0;fpsStart=now}
 }
-return {drawFrame,buildings};
+return {drawFrame,buildings,setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');pixelRatioLimit=value}};
 }
 
 return {createRenderer};
@@ -1029,13 +1223,14 @@ function movementIntent(keys,touch,pad){
     run:keys.has('ShiftLeft')||keys.has('ShiftRight')||touch.run||pad.run
   };
 }
-function bindKeyboard(target,keys,{started,paused,phone,kick,camera,interact,tackle,blur}){
+function bindKeyboard(target,keys,{started,paused,menuOpen=()=>false,openMenu=()=>{},phone,kick,camera,interact,tackle,blur}){
   target.addEventListener('keydown',event=>{
-    if(!started()||event.target.matches('input,select'))return;
+    if(!started()||menuOpen()||event.target.matches('input,select'))return;
     const code=event.code;
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))event.preventDefault();
     keys.add(code);
     if(event.repeat)return;
+    if(code==='Escape'&&!paused()){openMenu();return}
     if(code==='KeyM'||(code==='Escape'&&paused()))phone();
     if(paused())return;
     if(code==='Space')kick();
@@ -1081,14 +1276,14 @@ const audioModule = (() => {
 // No AudioContext is created until a game event occurs after user interaction.
 function createAudioSystem(events,{contextFactory}={}){
   if(!events||typeof events.on!=='function')throw new TypeError('Event bus required');
-  let context;
+  let context,volume=1;
   function playCue(frequency,duration){
     try{
       context??=contextFactory?.();
       if(!context)return false;
       const oscillator=context.createOscillator(),gain=context.createGain();
       oscillator.frequency.value=frequency;
-      gain.gain.setValueAtTime(.08,context.currentTime);
+      gain.gain.setValueAtTime(Math.max(.001,.08*volume),context.currentTime);
       gain.gain.exponentialRampToValueAtTime(.001,context.currentTime+duration);
       oscillator.connect(gain);gain.connect(context.destination);
       oscillator.start();oscillator.stop(context.currentTime+duration);
@@ -1099,13 +1294,64 @@ function createAudioSystem(events,{contextFactory}={}){
     events.on('football:kick',({power})=>playCue(power>10?330:270,.08)),
     events.on('football:goal',()=>playCue(660,.35))
   ];
-  return Object.freeze({dispose(){subscriptions.forEach(unsubscribe=>unsubscribe());context?.close?.()}});
+  return Object.freeze({setVolume(value){if(!Number.isFinite(value)||value<0||value>1)throw new RangeError('Invalid volume');volume=value},getVolume(){return volume},dispose(){subscriptions.forEach(unsubscribe=>unsubscribe());context?.close?.()}});
 }
 
 return {createAudioSystem};
 })();
+const menuModule = (() => {
+// Main-menu navigation and route metadata. Selection callbacks own game state.
+const MENU_ROUTES=Object.freeze({
+  continue:{title:'Continuar carrera',kind:'save'},
+  new:{title:'Nueva carrera',kind:'career'},
+  load:{title:'Cargar partida',kind:'save'},
+  quick:{title:'Partido rápido',kind:'play'},
+  training:{title:'Entrenamiento libre',kind:'play'},
+  solo:{title:'Carrera individual',kind:'career'},
+  friends:{title:'Carrera con amigos',kind:'future',dependency:'Etapa 30 · carrera cooperativa con amigos'},
+  online:{title:'Universo online',kind:'future',dependency:'Etapa 31 · universo persistente y servidor autoritativo'},
+  settings:{title:'Configuración',kind:'settings'},
+  controls:{title:'Controles',kind:'info'},
+  profile:{title:'Perfil',kind:'info'},
+  credits:{title:'Créditos',kind:'info'}
+});
+
+function createMenuNavigation(root,{onSelect,onBack}={}){
+  if(!root||typeof root.querySelectorAll!=='function')throw new TypeError('Menu root required');
+  const buttons=[...root.querySelectorAll('[data-menu]')];
+  for(const button of buttons){
+    if(!MENU_ROUTES[button.dataset.menu])throw new RangeError(`Unknown menu route ${button.dataset.menu}`);
+    button.addEventListener('click',()=>onSelect?.(button.dataset.menu));
+  }
+  function available(){
+    return [...root.querySelectorAll('button,input,select')].filter(el=>
+      !el.disabled && !el.hidden && !el.closest('[hidden]'));
+  }
+  function move(delta){
+    const items=available();if(!items.length)return false;
+    const current=items.indexOf(root.ownerDocument.activeElement);
+    items[(current+delta+items.length)%items.length].focus();
+    return true;
+  }
+  function activate(){
+    const current=root.ownerDocument.activeElement;
+    if(available().includes(current)){current.click();return true}
+    const first=available()[0];if(first){first.click();return true}return false;
+  }
+  root.addEventListener('keydown',event=>{
+    if(['ArrowDown','ArrowRight'].includes(event.key)){event.preventDefault();move(1)}
+    else if(['ArrowUp','ArrowLeft'].includes(event.key)){event.preventDefault();move(-1)}
+    else if(event.key==='Escape'){event.preventDefault();onBack?.()}
+  });
+  return Object.freeze({move,activate,back:()=>onBack?.(),focusFirst:()=>available()[0]?.focus()});
+}
+
+return {MENU_ROUTES, createMenuNavigation};
+})();
 const gameModule = (() => {
 const { createAudioSystem } = audioModule;
+
+const { MENU_ROUTES, createMenuNavigation } = menuModule;
 
 const { phoneView } = uiModule;
 
@@ -1136,7 +1382,7 @@ const { createRenderer } = renderModule;
 
 const len=Math.hypot;
 const events=createEventBus(),config=createConfig(),scenes=createSceneManager({events});
-createAudioSystem(events,{contextFactory:()=>{const Audio=window.AudioContext||window.webkitAudioContext;return Audio?new Audio():null}});
+const audioSystem=createAudioSystem(events,{contextFactory:()=>{const Audio=window.AudioContext||window.webkitAudioContext;return Audio?new Audio():null}});
 const $=id=>document.getElementById(id),canvas=$('world');
 let renderer;
 try{renderer=createRenderer(canvas,{onFps:fps=>$('fps').textContent=`${fps} FPS`,maxPixelRatio:config.graphics.maxPixelRatio})}
@@ -1148,7 +1394,20 @@ function notify(s){events.emit('ui:notification',{message:s});$('toast').textCon
 function resetBall(){shotPending=false;ball={x:state.x+Math.sin(state.yaw)*1.3,z:state.z+Math.cos(state.yaw)*1.3,y:.22,vx:0,vz:0,vy:0};gameState.current.ball=ball;goalCooldown=.3}let activeSlot='1',autosaveAccum=0;let match=createMatch(),career=createCareer(),training=createTraining(),keeper={x:0,z:30.9,speed:3.1},homeKeeper={x:0,z:-30.9,speed:3.1},accumulator=0,shotPending=false,lastTouch='home';
 const gameState=createGameState({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch},events);
 let saveStore;try{saveStore=createSaveStore(localStorage,config.save)}catch(e){}
+let mode='career',suspendedCareer=null,menuRoute=null;
+const settingsKey='futbol-real-settings-v1';
+const defaultSettings={quality:'medium',volume:50,motion:'auto'};
+let settings={...defaultSettings};
+try{settings={...settings,...JSON.parse(localStorage.getItem(settingsKey)||'{}')}}catch{}
+function applySettings(){
+  const quality={low:1,medium:1.6,high:2}[settings.quality]||1.6;
+  renderer.setPixelRatio(quality);
+  audioSystem.setVolume(Math.max(0,Math.min(100,Number(settings.volume)||0))/100);
+  document.body?.classList?.toggle('reduced-motion',settings.motion==='reduced'||settings.motion==='auto'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+applySettings();
 function save(silent=false){
+  if(mode!=='career')return;
   try{
     if(!saveStore)throw new Error('Storage unavailable');
     Object.assign(gameState.current,{yaw,cameraMode,lastTouch});
@@ -1162,7 +1421,7 @@ function load(){
     const slot=$('slot').value||'1',raw=saveStore?.read(slot);
     if(!raw)return notify('No hay una partida guardada.');
     const data=decodeGameSave(raw,gameState.current);
-    gameState.replace(data);
+    gameState.replace(data);mode='career';suspendedCareer=null;
     ({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);
     activeSlot=slot;
     if(scenes.current!=='menu')scenes.transition('menu');
@@ -1174,10 +1433,84 @@ function load(){
   }catch(e){notify('No se pudo recuperar la partida: datos inválidos.')}
 }
 function startTraining(){if(!started||paused||training.active||match.active)return;training=createTraining();gameState.current.training=training;training.active=true;scenes.transition('training');events.emit('training:started',{});state.x=0;state.z=20;state.yaw=0;yaw=Math.PI;keeper.x=0;resetBall();shotPending=false;notify('Definición: 2 minutos frente al arquero. Atacá el arco norte.');}
-function startMatch(){if(!started||paused||training.active||match.active)return;if(career.season.lastPlayedWeek===weekOf(state.minutes))return notify('Ya jugaste esta semana. Avanzá el calendario.');match=createMatch();gameState.current.match=match;match.active=true;scenes.transition('match');events.emit('match:started',{});lastTouch='home';state.x=0;state.z=19;state.yaw=0;yaw=Math.PI;keeper.x=0;homeKeeper.x=0;resetBall();save(true);notify('Partido juvenil de tres minutos. Atacá el arco norte.');}
-function finishMatch(){if(!finishCareerMatch(match,career,state))return;scenes.transition('world');events.emit('match:finished',{home:match.home,away:match.away});notify('Final del partido: '+match.home+' - '+match.away);save();}
-function completeTraining(){finishTraining(training,career);scenes.transition('world');events.emit('training:finished',{goals:training.goals});notify('Sesión completa: '+training.goals+' goles · Técnica '+career.technique);save();}
+function startMatch(){if(!started||paused||training.active||match.active)return;if(mode==='career'&&career.season.lastPlayedWeek===weekOf(state.minutes))return notify('Ya jugaste esta semana. Avanzá el calendario.');match=createMatch();gameState.current.match=match;match.active=true;scenes.transition('match');events.emit('match:started',{});lastTouch='home';state.x=0;state.z=19;state.yaw=0;yaw=Math.PI;keeper.x=0;homeKeeper.x=0;resetBall();save(true);notify('Partido juvenil de tres minutos. Atacá el arco norte.');}
+function finishMatch(){if(mode==='career'){if(!finishCareerMatch(match,career,state))return;}else{match.active=false;match.finished=true;}scenes.transition('world');events.emit('match:finished',{home:match.home,away:match.away});notify('Final del partido: '+match.home+' - '+match.away);save();}
+function completeTraining(){if(mode==='career')finishTraining(training,career);else{training.active=false;training.completed=true;}scenes.transition('world');events.emit('training:finished',{goals:training.goals});notify('Sesión completa: '+training.goals+' goles'+(mode==='career'?' · Técnica '+career.technique:''));save();}
 function begin(){started=true;paused=false;if(scenes.current==='menu')scenes.transition('world');$('start').hidden=true;updateHud();notify('Bienvenido al predio de entrenamiento.')}function camera(){cameraMode=(cameraMode+1)%3;notify(['Tercera persona','Primera persona','Cámara de entrenamiento'][cameraMode])}
+function resumeGame(){if(!started)return;scenes.transition('world');if(match.active)scenes.transition('match');else if(training.active)scenes.transition('training');$('start').hidden=true;paused=false;accumulator=0;keys.clear();updateHud()}
+function freshSession(){
+  const root={state:{name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15},ball:{x:0,z:6,y:.22,vx:0,vz:0,vy:0},career:createCareer(),match:createMatch(),training:createTraining(),keeper:{x:0,z:30.9,speed:3.1},homeKeeper:{x:0,z:-30.9,speed:3.1},yaw:0,cameraMode:0,lastTouch:'home'};
+  gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);started=false;autosaveAccum=0;
+}
+function openMenu(){
+  if(scenes.current==='menu')return;
+  if(mode==='career')save(true);
+  if(scenes.overlay)scenes.setOverlay(null);
+  $('phone').hidden=true;scenes.transition('menu');paused=true;keys.clear();touch.x=touch.z=0;touch.run=false;accumulator=0;
+  $('start').hidden=false;showMenuHome();menuNav.focusFirst();updateHud();
+}
+function showMenuHome(){
+  menuRoute=null;$('menuHome').hidden=false;$('menuPanel').hidden=true;$('homeResume').hidden=!started;
+  $('menuCurrent').textContent=started?(mode==='career'?state.name+' · '+state.club:mode==='quick'?'PARTIDO RÁPIDO ACTIVO':'ENTRENAMIENTO LIBRE ACTIVO'):'SIN CARRERA ACTIVA';
+}
+function menuPanel(route,body,status=''){
+  menuRoute=route;$('menuHome').hidden=true;$('menuPanel').hidden=false;
+  $('menuPanelTitle').textContent=MENU_ROUTES[route].title.toUpperCase();
+  $('menuPanelBody').textContent=body;$('menuStatus').textContent=status;
+  for(const id of ['creatorForm','loadForm','settingsForm','controlList','slotRow','menuResume'])$(id).hidden=true;
+  $('menuPanelActions').replaceChildren();$('menuResume').hidden=!started;
+  menuNav.focusFirst();
+}
+function backMenu(){if(menuRoute){showMenuHome();menuNav.focusFirst()}else if(started)resumeGame()}
+function suspendCareer(){
+  if(mode==='career'&&started){save(true);suspendedCareer=gameState.snapshot();}
+}
+function temporary(which){
+  suspendCareer();freshSession();mode=which;begin();
+  if(which==='quick')startMatch();else startTraining();
+}
+function restoreCareer(){
+  if(!suspendedCareer)return false;
+  gameState.replace(suspendedCareer);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);
+  suspendedCareer=null;mode='career';started=true;resumeGame();return true;
+}
+function latestSlot(){
+  for(const slot of ['3','2','1'])if(saveStore?.has(slot))return slot;
+  return null;
+}
+function handleMenuRoute(route){
+  if(route==='continue'){
+    if(mode==='career'&&started){resumeGame();return}
+    if(restoreCareer())return;
+    const slot=latestSlot();if(slot){$('slot').value=slot;load();return}
+    menuPanel(route,'Creá una carrera o cargá una partida para comenzar.','No hay una carrera guardada todavía.');return;
+  }
+  if(route==='new'||route==='solo'){
+    menuPanel(route,'Empezá a los 12 años. Tu historia continuará en el espacio de guardado que elijas.');
+    $('slotRow').hidden=false;$('creatorForm').hidden=false;return;
+  }
+  if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;return}
+  if(route==='quick'||route==='training'){temporary(route==='quick'?'quick':'free-training');return}
+  if(MENU_ROUTES[route].kind==='future'){menuPanel(route,'Esta modalidad requiere infraestructura que se desarrollará en una etapa posterior.',MENU_ROUTES[route].dependency+' · TODAVÍA NO DISPONIBLE');return}
+  if(route==='settings'){
+    menuPanel(route,'Ajustá el rendimiento, el audio y las animaciones de la interfaz.');
+    $('settingsForm').hidden=false;$('graphicsQuality').value=settings.quality;$('masterVolume').value=settings.volume;$('volumeValue').textContent=settings.volume+'%';$('motionMode').value=settings.motion;return;
+  }
+  if(route==='controls'){
+    menuPanel(route,'Controles disponibles en el juego actual.');
+    $('controlList').hidden=false;$('controlList').textContent='Teclado: WASD mover · Shift correr · mouse arrastrar cámara · E interactuar · Espacio rematar · Q pasar · F entrada · C cámara · M teléfono · Esc menú. Mando PlayStation / Xbox: stick izquierdo mover · stick derecho cámara · Cruz / A pase · Círculo / B remate · Triángulo / Y interactuar · Cuadrado / X entrada · Options / Menu menú. Táctil: palanca y acciones en pantalla.';return;
+  }
+  if(route==='profile'){menuPanel(route,started&&mode==='career'?state.name+' · '+state.age+' años · '+state.country+' · '+state.club+' · '+state.goals+' goles · Técnica '+career.technique:'No hay una carrera activa. Creá o cargá una para ver tu futbolista.');return}
+  if(route==='credits')menuPanel(route,'Fútbol Real · desarrollo original. Gráficos WebGL, geometría y sonido sintetizado provisionales. Sin marcas, futbolistas ni recursos comerciales licenciados.');
+}
+const menuNav=createMenuNavigation($('start'),{onSelect:handleMenuRoute,onBack:backMenu});
+$('menuBack').onclick=()=>{showMenuHome();menuNav.focusFirst()};$('menuResume').onclick=resumeGame;$('homeResume').onclick=resumeGame;$('menuBtn').onclick=openMenu;$('phoneMenu').onclick=openMenu;
+$('masterVolume').oninput=()=>{$('volumeValue').textContent=$('masterVolume').value+'%'};
+$('settingsApply').onclick=()=>{
+  settings={quality:$('graphicsQuality').value,volume:Number($('masterVolume').value),motion:$('motionMode').value};
+  applySettings();try{localStorage.setItem(settingsKey,JSON.stringify(settings))}catch{}
+  $('menuStatus').textContent='Configuración aplicada y guardada en este dispositivo.';
+};
 function phone(open=!paused){scenes.setOverlay(open?'phone':null);paused=scenes.paused;$('phone').hidden=!open;keys.clear();touch.x=touch.z=0;touch.run=false;accumulator=0;if(open)showApp('messages');updateHud()}
 function showApp(app){
   $('lifeActions').hidden=app!=='life';
@@ -1231,11 +1564,11 @@ function tackle(){
 
 function updateHud(){state.age=Math.max(state.age,Math.min(60,12+Math.floor(state.minutes/(365*1440))));let mins=Math.floor(state.minutes)%1440,hh=String(Math.floor(mins/60)).padStart(2,'0'),mm=String(mins%60).padStart(2,'0');$('playerName').textContent=state.name;$('profile').textContent=`${state.age} años · ${state.country==='Uruguay'?'Montevideo':'Buenos Aires'} · ${state.club}`;$('sessionLabel').textContent=match.active?'Partido juvenil · '+Math.ceil(match.remaining)+' s'+(match.restartFor?' · '+match.restartType:''):match.finished?'Partido terminado':training.active?'Definición · '+Math.ceil(training.remaining)+' s':training.completed?'Sesión terminada · '+training.goals+' goles':'Entrenamiento libre';$('training').disabled=!started||paused||training.active||match.active;$('match').disabled=!started||paused||match.active||training.active||career.season.lastPlayedWeek===weekOf(state.minutes);$('week').disabled=!started||paused||match.active||training.active;$('score').textContent=match.active||match.finished?match.home+' - '+match.away:`${state.goals} ${state.goals===1?'GOL':'GOLES'}`;$('cards').textContent=match.active||match.finished?'Tarjetas: '+Object.values(match.cards?.home||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.home||{}).filter(c=>c.red).length+' rojas · Rival '+Object.values(match.cards?.away||{}).filter(c=>c.yellow).length+' amarillas / '+Object.values(match.cards?.away||{}).filter(c=>c.red).length+' rojas':'';$('clock').textContent=`${new Date(Date.UTC(2027,2,state.day+Math.floor(state.minutes/1440))).toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})} · ${hh}:${mm}`;for(let a of ['energy','hunger']){$(a).style.width=state[a]+'%';$(a+'Text').textContent=Math.round(state[a])}$('device').textContent=gamepadActive?'Mando conectado':('ontouchstart'in window?'Teclado / táctil':'Teclado / mouse');$('objective').textContent=len(state.x-ball.x,state.z-ball.z)<1.8?'Balón al alcance · apuntá y rematá.':'Explorá el barrio: colegio al oeste y casa al sudoeste.'}
 $('week').onclick=()=>{if(!started||paused||training.active||match.active)return;notify(advanceWeek(state,career));save();updateHud()};$('match').onclick=startMatch;$('training').onclick=startTraining;document.querySelectorAll('[data-life]').forEach(b=>b.onclick=()=>{if(training.active||match.active)return;notify(careerAction(state,career,b.dataset.life));save();showApp('career');updateHud()});
-$('country').onchange=()=>{$('club').replaceChildren(...($('country').value==='Uruguay'?['Peñarol','Nacional','Defensor Sporting','Danubio']:['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']).map(c=>{let o=document.createElement('option');o.textContent=c;return o}))};$('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}activeSlot=slot;state.name=$('nameInput').value.trim()||'Mateo Fernández';state.country=$('country').value;state.club=$('club').value;begin();save(true)};$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
-bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)phone(true)});
+$('country').onchange=()=>{$('club').replaceChildren(...($('country').value==='Uruguay'?['Peñarol','Nacional','Defensor Sporting','Danubio']:['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']).map(c=>{let o=document.createElement('option');o.textContent=c;return o}))};$('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}if(started&&mode==='career')save(true);freshSession();mode='career';suspendedCareer=null;activeSlot=slot;state.name=$('nameInput').value.trim()||'Mateo Fernández';state.country=$('country').value;state.club=$('club').value;begin();save(true)};$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
+bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)phone(true)});
 let drag=null;function lookStart(e){if(!started||paused)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}function lookMove(e){if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006;pitch=clamp(pitch+(e.clientY-drag.y)*.004,.04,.9);drag.x=e.clientX;drag.y=e.clientY}for(let el of [canvas,$('look')]){el.addEventListener('pointerdown',lookStart);el.addEventListener('pointermove',lookMove);el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null)}
 let padId=null;function padMove(e){if(padId!==e.pointerId)return;let r=$('pad').getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,z=(e.clientY-r.top-r.height/2)/45,l=Math.max(1,len(x,z));touch.x=x/l;touch.z=z/l;$('stick').style.transform=`translate(${touch.x*40}px,${touch.z*40}px)`}$('pad').onpointerdown=e=>{padId=e.pointerId;$('pad').setPointerCapture(padId);padMove(e)};$('pad').onpointermove=padMove;$('pad').onpointerup=$('pad').onpointercancel=()=>{padId=null;touch.x=touch.z=0;$('stick').style.transform=''};$('touchKick').onclick=()=>kick();$('touchPass').onclick=()=>kick(7);$('touchTackle').onclick=tackle;$('touchInteract').onclick=interact;$('touchRun').onpointerdown=e=>{touch.run=true;e.currentTarget.setPointerCapture(e.pointerId)};$('touchRun').onpointerup=$('touchRun').onpointercancel=()=>touch.run=false;
-function gamepad(dt){let gp=Array.from(navigator.getGamepads?.()||[]).find(Boolean);gamepadActive=!!gp;if(!gp){prevButtons=[];return {x:0,z:0,run:false}}const wasPaused=paused;let b=gp.buttons.map(v=>v.pressed),pressed=i=>b[i]&&!prevButtons[i],a=i=>Math.abs(gp.axes[i]||0)>.17?gp.axes[i]:0;if(started){if(pressed(9)){phone();}else if(paused){const buttons=[...document.querySelectorAll('#phone button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));let focus=buttons.indexOf(document.activeElement);if(pressed(13))buttons[(focus+1)%buttons.length]?.focus();if(pressed(12))buttons[(focus-1+buttons.length)%buttons.length]?.focus();if(pressed(0))document.activeElement?.click();if(pressed(1))phone(false);}if(pressed(8)&&!paused)startTraining();if(pressed(11)&&!paused)startMatch();if(!paused&&!wasPaused&&!pressed(9)){if(pressed(1))kick();if(pressed(0))kick(7);if(pressed(3))interact();if(pressed(2))tackle();if(pressed(10))camera();yaw-=a(2)*dt*2.5;pitch=clamp(pitch+a(3)*dt*1.5,.04,.9)}}if(!started&&pressed(0))$('play').click();prevButtons=b;return{x:a(0),z:a(1),run:b[7]}}
+function gamepad(dt){let gp=Array.from(navigator.getGamepads?.()||[]).find(Boolean);gamepadActive=!!gp;if(!gp){prevButtons=[];return {x:0,z:0,run:false}}const wasPaused=paused;let b=gp.buttons.map(v=>v.pressed),pressed=i=>b[i]&&!prevButtons[i],a=i=>Math.abs(gp.axes[i]||0)>.17?gp.axes[i]:0;if(scenes.current==='menu'){if(pressed(12)||pressed(14))menuNav.move(-1);if(pressed(13)||pressed(15))menuNav.move(1);if(pressed(0))menuNav.activate();if(pressed(1))menuNav.back();if(pressed(9)&&started)resumeGame();prevButtons=b;return{x:0,z:0,run:false}}if(started){if(pressed(9)){openMenu();}else if(paused){const buttons=[...document.querySelectorAll('#phone button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));let focus=buttons.indexOf(document.activeElement);if(pressed(13))buttons[(focus+1)%buttons.length]?.focus();if(pressed(12))buttons[(focus-1+buttons.length)%buttons.length]?.focus();if(pressed(0))document.activeElement?.click();if(pressed(1))phone(false);}if(pressed(8)&&!paused)startTraining();if(pressed(11)&&!paused)startMatch();if(!paused&&!wasPaused&&!pressed(9)){if(pressed(1))kick();if(pressed(0))kick(7);if(pressed(3))interact();if(pressed(2))tackle();if(pressed(10))camera();yaw-=a(2)*dt*2.5;pitch=clamp(pitch+a(3)*dt*1.5,.04,.9)}}prevButtons=b;return{x:a(0),z:a(1),run:b[7]}}
 function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let speed=(run?5.4:2.85)*(.55+state.energy*.0045);if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025),0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028,0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(match.active){autosaveAccum+=dt;if(autosaveAccum>=5){autosaveAccum=0;save(true);}}}
 
 function render(now){
@@ -1253,4 +1586,6 @@ window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,pau
 
 return {};
 })();
-</script></body></html>
+</script>
+</body>
+</html>

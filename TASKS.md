@@ -46,3 +46,15 @@
 - [ ] Verificación real en navegador WebGL, consola, controles y pantalla; Chromium de este entorno carece del binario, navegador remoto previo rechaza localhost. No marcar etapa 01 como completada/verificada aún.
 
 **Siguiente subtarea de la etapa 01:** abrir el HTML y el servidor en Chrome/Edge real, recorrer menú/partido/guardado y corregir regresiones antes de actualizar el estado de la etapa. No iniciar etapa 02 sin solicitud.
+
+## Etapa 02 solicitada — menú principal
+
+- [x] Portada original adaptable, identidad deportiva, transiciones, foco visible y doce rutas conectadas a un módulo de navegación.
+- [x] Carrera individual/nueva/cargar/continuar por espacios sin sobrescritura accidental; perfil derivado del estado vivo.
+- [x] Partido rápido y entrenamiento libre reutilizan simulación y escenas, aislados del progreso de carrera; salida/retorno desde partido, entrenamiento, mundo y teléfono.
+- [x] Carrera con amigos y universo online muestran su dependencia futura y no arrancan un modo ficticio.
+- [x] Configuración persistente de escala de render, volumen y movimiento; créditos y controles documentan alcance real.
+- [x] Pruebas Node de rutas, navegación de teclado y adaptador de mando, regresiones, build único y servidor HTTP.
+- [ ] Verificación visual en Chrome/Edge, consola, navegación por mouse/táctil y mando físico PlayStation/Xbox, `file://` y FPS. Chromium local carece del ejecutable; navegador remoto rechaza localhost por bearer token. Mantener etapa en **implementación parcial**.
+
+**Siguiente subtarea de etapa 02:** ejecutar `npm start` o abrir `dist/Futbol-Real.html` en Chrome/Edge de una máquina con navegador funcional, recorrer las doce opciones y las rutas de retorno, medir comportamiento real y corregir cualquier falla observada. No comenzar etapa 03 sin solicitud.

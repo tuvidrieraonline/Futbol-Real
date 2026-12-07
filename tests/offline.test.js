@@ -26,7 +26,7 @@ test('bundled HTML actually initializes the existing menu and persists a career'
     if(!elements.has(id))elements.set(id,{
       value:({nameInput:'Emi',country:'Uruguay',club:'Peñarol',slot:'1'})[id]||'',
       style:{},classList:{add(){},remove(){}},hidden:false,clientWidth:800,clientHeight:600,
-      addEventListener(){},setPointerCapture(){},getContext:()=>gl,
+      addEventListener(){},querySelectorAll:()=>[],ownerDocument:{activeElement:null},setPointerCapture(){},getContext:()=>gl,
       replaceChildren(){},matches:()=>false,click(){this.onclick?.()}
     });
     return elements.get(id);

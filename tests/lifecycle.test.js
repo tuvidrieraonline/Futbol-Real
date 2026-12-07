@@ -9,6 +9,7 @@ import * as seasonLogic from '../src/season.js';
 import { createRenderer } from '../src/render.js';
 import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
+import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
 import { createConfig } from '../src/architecture/config.js';
@@ -23,13 +24,13 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
     if(!elements.has(id)) elements.set(id,{
       value:({nameInput:'Emi',country:'Uruguay',club:'Peñarol'})[id]||'',
       style:{},classList:{add(){},remove(){}},hidden:false,clientWidth:1280,clientHeight:720,
-      addEventListener(){},setPointerCapture(){},getContext:()=>gl,replaceChildren(){},
+      addEventListener(){},querySelectorAll:()=>[],ownerDocument:{activeElement:null},setPointerCapture(){},getContext:()=>gl,replaceChildren(){},
       matches:()=>false,click(){this.onclick?.()},focus(){},
     });
     return elements.get(id);
   }
   const window={addEventListener:(name,fn)=>listeners[name]=fn};
-  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,window,
+  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,window,
     document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,

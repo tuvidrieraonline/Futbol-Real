@@ -55,3 +55,7 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 | 60–120 FPS, pantallas, controles, derechos y calidad de entrega | 05, 28 y 32 `render/testing` |
 
 El progreso real, las pruebas y el siguiente paso de **la etapa solicitada** se registran en `PROGRESS.md`, `TASKS.md` y `TESTING.md`; no avanzar automáticamente a una etapa distinta.
+
+### Ejecución de etapa 02 — 2026-12-07
+
+Se implementaron las doce rutas del menú original en `src/menu.js`, conectadas al coordinador y a los sistemas ya disponibles. La creación/carga/continuación por espacios, las sesiones temporales de partido/entrenamiento, las configuraciones guardadas y el retorno desde mundo, partido, entrenamiento y teléfono pasan pruebas automatizadas. La etapa sigue en **implementación parcial**: falta verificar visuales, dispositivos físicos y rendimiento en un navegador real. La etapa 03 conserva el remapeo configurable de controles y la validación de hardware como trabajo independiente; las etapas 30 y 31 siguen pendientes.
