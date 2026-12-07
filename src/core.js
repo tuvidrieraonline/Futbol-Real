@@ -1,4 +1,5 @@
 // Pure simulation rules: metres, seconds and m/s. No browser dependencies.
+import { createSeason, recordSeasonMatch, advanceSeason, restoreSeason, weekOf } from './season.js';
 export const STEP = 1 / 120;
 export const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 export const PITCH = { halfWidth: 18, halfLength: 32.4, goalHalfWidth: 3.5, goalHeight: 2.4, radius: .22 };
@@ -10,7 +11,7 @@ export function createCareer() {
     motivation: 60, stress: 20, reputation: 10, hydration: 85, health: 100,
     sessions: 0, matches: 0, wins: 0, draws: 0, losses: 0, points: 0,
     lastSchoolDay: -1, lastFamilyDay: -1, lastGymDay: -1, lastWorkDay: -1,
-    earnings: 0, expenses: 0 };
+    earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [] };
 }
 export function tickTraining(training, dt) {
   if (!training.active) return false;
@@ -35,6 +36,7 @@ export function finishTraining(training, career) {
 }
 export function finishCareerMatch(match, career, state) {
   if (!match.finished || match.resultRecorded) return false;
+  if (!recordSeasonMatch(career.season, match, weekOf(state.minutes))) return false;
   match.resultRecorded = true;
   career.matches = (career.matches || 0) + 1;
   career.wins = (career.wins || 0) + Number(match.home > match.away);
@@ -125,6 +127,8 @@ export function careerAction(state, career, action) {
 }
 export function advanceWeek(state, career) {
   state.minutes += 7 * 1440;
+  const result = advanceSeason(career.season, career.seasonHistory, weekOf(state.minutes), state.club);
+  career.season = result.season;
   state.age = clamp(12 + Math.floor(state.minutes / (365 * 1440)), 12, 60);
   state.energy = clamp(state.energy + 30, 0, 100);
   state.hunger = clamp(state.hunger + 15, 0, 100);
@@ -134,7 +138,9 @@ export function advanceWeek(state, career) {
   if (career.hydration < 15 || state.hunger > 85) {
     career.health = clamp(career.health - 4, 0, 100);
   }
-  return `Pasó una semana. Tenés ${state.age} años, ${Math.round(career.health)}% de salud.`;
+  return result.closed
+    ? `Terminó la temporada ${result.closed.number}. Puesto ${result.closed.table.findIndex(row => row.club === state.club) + 1}. Comenzó la temporada ${career.season.number}.`
+    : `Pasó una semana. Tenés ${state.age} años, ${Math.round(career.health)}% de salud.`;
 }
 // Swept line test prevents high-speed shots from skipping the goal line.
 export function crossedGoal(before, after) {
@@ -196,5 +202,9 @@ export function decodeSave(raw, defaultState, defaultBall) {
   state.club = clubs.includes(data.state.club) ? data.state.club : clubs[0];
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
   const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
+  career.season = data.career?.season ? restoreSeason(data.career.season) : createSeason(1, weekOf(state.minutes));
+  career.seasonHistory = Array.isArray(data.career?.seasonHistory)
+    ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))
+    : [];
   return {state,ball,career,yaw:Number.isFinite(data.yaw)?data.yaw:0,cameraMode:[0,1,2].includes(data.cameraMode)?data.cameraMode:0};
 }
