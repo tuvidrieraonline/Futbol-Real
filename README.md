@@ -57,3 +57,7 @@ Node.js 22 o superior: `npm test` y `npm run check`. `npm run build` regenera el
 Es un prototipo técnico con modelos geométricos provisionales. Todavía no es fotorrealista, no representa ciudades reales y tiene un primer partido simplificado de tres minutos, con arbitraje básico de faltas y fuera de juego por toque, pero sin arbitraje completo, VAR ni multijugador. El objetivo final continúa siendo realismo visual y de jugabilidad; no se promete 60–120 FPS sin medir dispositivos reales.
 
 Ver [requisitos recuperados](docs/VISION.md) y [próximas etapas](docs/ROADMAP.md). La sesión de definición usa un terreno de entrenamiento reducido de 36 × 64,8 m. El balón tiene rebote, gravedad y fricción simplificados; faltan colisiones de postes y redes, contactos corporales y animación esquelética.
+
+## Etapa 06: render PBR experimental
+
+Ejecutá `npm ci` antes de `npm start`: `index.html` usa import map local para Three.js. `npm run build` crea `dist/Futbol-Real.html` con todas las dependencias embebidas y se abre sin instalar nada. En WebGL 2 se usa `src/graphics/pbr-scene.js`; en otros navegadores sigue disponible el render WebGL 1. El barrio, los humanos y las texturas son provisionales. Comparación y límites medidos: [docs/graphics-stage06.md](docs/graphics-stage06.md).

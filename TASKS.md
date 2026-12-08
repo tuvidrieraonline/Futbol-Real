@@ -91,3 +91,10 @@
 - [x] Restauración de partido activo, marcador y tiempo, un resultado por partido; ajustes y colecciones de relaciones/contratos/inventario/agenda preservados. Puerto de sincronización preparado, servicio remoto pendiente de etapa online.
 - [ ] Probar Chrome/Edge real: ciclo completo con cierre de pestaña, diálogos de archivo, almacenamiento persistente y recuperación después de corrupción. Chromium local carece del ejecutable final.
 - [ ] Manejar cuota local insuficiente con una vía de exportación de emergencia y comprobar comportamiento en modo privado/dispositivos reales.
+
+## Etapa 06 — motor gráfico
+
+- [x] Ruta WebGL 2 PBR integrada con juego, perfiles reales de coste, material de referencia, sol/sombras, ambiente/reflejos, mapas procedurales, instancias y LOD; ruta WebGL 1 existente preservada.
+- [x] Cargador GLTF/GLB con decodificación meshopt, manifiesto local validado, carga asíncrona y build HTML autónomo.
+- [ ] Verificar en navegador real render PBR, consola, perfil bajo/medio/alto/ultra, capturas comparativas y FPS por dispositivo; Chromium local incompleto.
+- [ ] Incorporar modelos humanos y urbanos originales/licenciados, materiales de alta resolución, animación, texturas comprimidas KTX2 con transcoder offline, AO de pantalla y reflejos locales; sustituir geometría provisional.

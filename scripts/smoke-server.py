@@ -14,7 +14,9 @@ try:
     for path, marker in (
         ('/index.html', b'id="play"'),
         ('/src/game.js', b'createGameState'),
-        ('/dist/Futbol-Real.html', b'createRenderer'),
+        ('/src/graphics/pbr-scene.js', b'createPbrRenderer'),
+        ('/node_modules/three/build/three.module.js', b'WebGLRenderer'),
+        ('/dist/Futbol-Real.html', b'futbolReal'),
     ):
         with urlopen(f'http://127.0.0.1:{server.server_address[1]}{path}', timeout=5) as response:
             body = response.read()

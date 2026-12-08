@@ -46,3 +46,7 @@ El perfil editable y validado reside únicamente en `state.identity` mediante `s
 ## Estado de etapa 05 (2026-12-08)
 
 `src/save-management.js` implementa sobre de carrera v4 y conserva intactas las claves v1–v3; `src/persistence.js` sigue validando el contenido de simulación v3. Una partida dañada no se sobrescribe al importar; el respaldo anterior se puede cargar o restaurar. El checksum detecta corrupción accidental, no prueba autenticidad. El guardado actual incluye futuro estado básico de relaciones, contratos, inventario y agenda sin declarar esos sistemas jugables. La interfaz de nube es solo un puerto abstracto. La prueba DOM simulada cubre recarga en partido y resultado único, pero la etapa sigue parcial por falta de Chrome/Edge real y prueba de cuota/archivos.
+
+## Estado de etapa 06 (2026-12-08)
+
+`src/graphics/pbr-scene.js` es la ruta PBR WebGL 2 con Three.js; `src/render.js` sigue siendo compatibilidad WebGL 1 y editor provisional. No inferir fotorrealismo, FPS, reflejos de pantalla ni SSAO de la existencia de shaders o pruebas Node. Los humanos geométricos y la ciudad ficticia requieren assets originales/licenciados y revisión visual. El HTML offline incorpora Three.js mediante build local; la ejecución fuente requiere `npm ci` e import map. `TESTING.md` separa pruebas reales y simuladas.

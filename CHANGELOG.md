@@ -29,3 +29,5 @@
 - Etapa 04 (parcial) — creador integral a los 12 años, perfil validado y aleatorio, familia/economía/talento/personalidad/potencial privado, clubes y regiones, edad por cumpleaños, vista WebGL 360° con cuerpo geométrico compartido, persistencia v3 y compatibilidad de partidas viejas. Aspecto humano final, ciudades reales, NPC y roles posicionales pendientes.
 
 - 2026-12-08 — etapa 05: nuevo sobre versionado v4 con tres carreras, nombre/fecha/tiempo, respaldo, migración no destructiva, validación, recuperación, importación/exportación; menú de gestión y guardado de vida/partido/cierre. Pruebas unitarias y de interfaz simulada, HTML autónomo actualizado. Verificación real de navegador pendiente.
+
+- 2026-12-08 — etapa 06 parcial: Three.js PBR WebGL 2 conectado a la simulación con sombras PCF, luz de entorno PMREM, textura/normal/AO procedural, ACES, MSAA, instancias espaciales, LOD de esferas y cargador GLTF/GLB meshopt. Escena de materiales junto a la cancha; WebGL 1 conservado, HTML offline empaquetado con esbuild. Humanos y recursos siguen provisionales.

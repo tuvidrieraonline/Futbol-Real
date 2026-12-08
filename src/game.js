@@ -18,12 +18,13 @@ import { createTraining, createCareer, tickTraining, finishTraining, finishCaree
 
 'use strict';
 import { createRenderer } from './render.js';
+import { createPbrRenderer } from './graphics/pbr-scene.js';
 const len=Math.hypot;
 const events=createEventBus(),config=createConfig(),scenes=createSceneManager({events});
 const audioSystem=createAudioSystem(events,{contextFactory:()=>{const Audio=window.AudioContext||window.webkitAudioContext;return Audio?new Audio():null}});
 const $=id=>document.getElementById(id),canvas=$('world');
 let renderer;
-try{renderer=createRenderer(canvas,{onFps:fps=>{ $('fps').textContent=`${fps} FPS`;if(settings?.preset==='auto'&&started&&scenes.current!=='menu'&&fps>0){autoScale=clamp(autoScale+(fps<settings.fps*.82?-.08:fps>settings.fps*.97?.04:0),.5,1.5);renderer.setPixelRatio(autoScale)}},maxPixelRatio:config.graphics.maxPixelRatio})}
+try{renderer=(typeof WebGL2RenderingContext!=='undefined'?createPbrRenderer:createRenderer)(canvas,{onFps:fps=>{ $('fps').textContent=`${fps} FPS`;if(settings?.preset==='auto'&&started&&scenes.current!=='menu'&&fps>0){autoScale=clamp(autoScale+(fps<settings.fps*.82?-.08:fps>settings.fps*.97?.04:0),.5,1.5);renderer.setPixelRatio(autoScale)}},maxPixelRatio:config.graphics.maxPixelRatio})}
 catch(e){document.body.innerHTML='<div style="padding:30px">Tu navegador no ofrece WebGL. Probá con un navegador actualizado y aceleración gráfica activada.</div>';throw e}
 const buildings=renderer.buildings;
 // State and persistence; simulation runs only during active play.
@@ -37,7 +38,7 @@ const lastSlotKey='futbol-real-last-slot';
 const settingsStore=createSettingsStore(typeof localStorage==='undefined'?null:localStorage);
 let settings=settingsStore.current,autoScale=settings.scale;
 function applySettings(){
-  autoScale=settings.scale;renderer.setPixelRatio(autoScale);renderer.setRenderDistance(settings.distance);
+  autoScale=settings.scale;renderer.setPixelRatio(autoScale);renderer.setRenderDistance(settings.distance);renderer.setQuality?.(settings.preset==='custom'||settings.preset==='auto'?'medium':settings.preset);
   audioSystem.setVolume(settings.master/100);audioSystem.setEffects(settings.effects/100);
   document.body?.classList?.toggle('reduced-motion',settings.motion==='reduced'||settings.motion==='auto'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   document.body?.classList?.toggle('high-contrast',settings.contrast);

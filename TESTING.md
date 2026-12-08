@@ -141,3 +141,18 @@ Resultado final de la etapa: **54/54 pruebas Node aprobadas**; build, sintaxis y
 | Chrome/Edge, file:// y almacenamiento del dispositivo | Flujo visual completo y archivo descargado | `/usr/bin/chromium` falla: falta `/usr/lib/chromium/chromium`; alternativa de navegador local no disponible | pendiente |
 
 No se midieron FPS, consola WebGL, diálogo nativo de archivos ni persistencia real al cerrar Chrome/Edge.
+
+## 2026-12-08 — etapa 06
+
+`npm run check`, `npm test` (63/63), `npm run build` (HTML autónomo con Three.js) y `npm run smoke` (incluye módulos Three y PBR) aprobados. El test glTF parsea una malla PBR embebida y comprueba parámetros de rugosidad/metal; manifest rechaza rutas externas y duplicados; los perfiles verifican los presupuestos de sombras/ambiente. Las pruebas previas de partida, partido y guardado siguen pasando.
+
+Se instaló temporalmente un Chromium headless gratuito, separado del repositorio, con SwiftShader por CPU. El HTML autónomo `file://` cargó WebGL 2, el menú y la carrera; `window.futbolReal` mostró escena `world`. Se cambiaron perfiles desde la interfaz y se capturaron imágenes 1440×900 sin errores `pageerror` ni `console.error` en esa pasada. La primera comparación mostró aproximadamente 2 FPS en medio, 4 FPS en bajo y 1 FPS en ultra; estas cifras fluctúan y corresponden a render por software. Las capturas mostraron texturas ruidosas, iluminación lavada y personajes geométricos. Se redujeron ruido/exposición y se trasladó la muestra de materiales al campo visible. La segunda comprobación cargó la escena con muestras visibles y cero errores de consola; medio ~2 FPS, bajo ~7 FPS, ultra ~1 FPS (lecturas puntuales por software). Una tercera pasada incorporó captura de perfil alto (~2 FPS), bajo (~8), medio (~1–2) y ultra (~1), cero errores de consola. Capturas comparativas: `docs/graphics-{low,medium,high,ultra}.jpg`. No se hicieron pruebas en GPU real, teléfono ni mando.
+
+| Perfil | Sombras | Entorno / textura | Observación visual | FPS headless software |
+| --- | --- | --- | --- | --- |
+| Bajo | apagadas | menos intensidad y anisotropía 1 | menor detalle y bordes menos nítidos | ~4 primera / ~7 segunda |
+| Medio | PCF 512 | ambiente medio, anisotropía 2 | referencia base, entorno todavía provisional | ~2 ambas |
+| Alto | PCF 1024 | ambiente alto, anisotropía 4 | muestra metal/césped más definida; geometría sin cambios | ~2 en tercera pasada |
+| Ultra | PCF 2048 | ambiente más fuerte, anisotropía 8 | contornos más nítidos; misma geometría provisional | ~1 ambas |
+
+El HTML final minificado (~792 KB) se abrió nuevamente con Chromium headless `file://`: WebGL 2 disponible, nueva carrera iniciada, escena `world`, cero errores de página/consola. Este es un navegador real con GPU emulada por CPU; no acredita rendimiento de hardware.

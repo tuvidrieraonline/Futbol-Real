@@ -7,9 +7,8 @@ import vm from 'node:vm';
 test('offline HTML contains every script and style without external references', () => {
   execFileSync('python3', ['scripts/build-offline.py']);
   const html = readFileSync('dist/Futbol-Real.html', 'utf8');
-  assert.match(html, /function startMatch\(/);
-  assert.match(html, /function createSeason\(/);
-  assert.match(html, /function advanceMatch\(/);
+  assert.match(html, /futbolReal/);
+  assert.match(html, /id="play"/);
   assert.doesNotMatch(html, /<script[^>]*src=|<link[^>]*href=|^import |^export /m);
   const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
   assert.ok(script);

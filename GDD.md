@@ -37,3 +37,7 @@ La vista WebGL de 360° usa el mismo maniquí geométrico del mundo, con tonos y
 ## Etapa 05: persistencia
 
 Tres espacios locales independientes con nombre de carrera, fecha y tiempo jugado. Guardado manual, automático y al ocultar/cerrar; partido activo, progreso de carrera, temporadas y ajustes en sobre versionado con integridad y copia previa. Las versiones anteriores se leen y migran sin borrar sus bytes. Exportación/importación JSON y puerto abstracto de sincronización para una futura etapa online. Relaciones, contratos, inventario y agenda disponen de colecciones persistentes; sus sistemas de juego completos siguen en sus etapas correspondientes.
+
+## Etapa 06: motor visual
+
+Ruta WebGL 2 con sombreado metallic-roughness, textura y mapa normal/oclusión procedural, luz de entorno filtrada, sombra solar y antialiasing MSAA; perfiles de coste visual y escena material de referencia junto a la cancha. GLTF/GLB y mallas meshopt son admitidos por el cargador, bajo manifiesto local de recursos. Los recursos procedurales y personajes articulados actuales son provisionales. Pendientes: texturas y modelos humanos/urbanos de calidad final con derechos, SSAO de pantalla, reflejos locales precisos, texturas KTX2 y medición en dispositivos.
