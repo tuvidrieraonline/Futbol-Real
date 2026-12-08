@@ -325,3 +325,15 @@ body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn
 #start:has(#creatorForm:not([hidden])) .menu-detail,
 #start:has(#settingsForm:not([hidden])) .menu-detail { max-width:none; }
 @media(max-width:700px){ .creator-layout{grid-template-columns:1fr;max-height:65vh;overflow-y:auto}.creator-preview{min-height:260px}.creator-preview canvas{height:250px}.creator-fields{overflow:visible}.creator-grid{grid-template-columns:1fr 1fr} }
+/* Stage 05: visible slot metadata and explicit destructive confirmation. */
+.save-slots { display:grid;gap:8px; }
+.save-slot { padding:11px 12px;border:1px solid #b9ee9340;background:#10251f;display:flex;gap:10px;justify-content:space-between;align-items:center; }
+.save-slot strong { font-size:12px;color:#eff9e9; }
+.save-slot span { font-size:10px;color:#b9cbbb;text-align:right; }
+.save-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.delete-confirm { padding:12px;border:1px solid #ef9f8f;background:#58261e;display:flex;flex-wrap:wrap;gap:8px; }
+.delete-confirm[hidden] { display:none !important; }
+.delete-confirm p { width:100%;margin:0;font-size:12px; }
+.delete-confirm button { flex:1;min-width:125px; }
+#confirmDelete { background:#973c2d; }
+@media(max-width:500px){.save-slot{display:block}.save-slot span{display:block;text-align:left;margin-top:5px}.save-actions{grid-template-columns:1fr}}

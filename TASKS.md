@@ -84,3 +84,10 @@
 - [ ] Comprobar menú, movimiento del visor, guardado y presentación táctil en Chrome/Edge reales. Chromium local sin ejecutable; navegador remoto rechazó localhost por token en la etapa anterior.
 
 **Siguiente subtarea de la etapa 04:** ejecutar y corregir visor/campos/guardado en navegador real; integrar las elecciones pendientes con ciudad, NPC y rol deportivo cuando existan los módulos dueños, manteniendo la etapa en implementación parcial.
+
+## Etapa 05 — 2026-12-08
+
+- [x] Espacios independientes con nombre, fecha, tiempo, guardado manual/automático, carga, eliminación confirmada, importación/exportación y copia de recuperación; validación y migración v1–v3 sin borrar datos previos.
+- [x] Restauración de partido activo, marcador y tiempo, un resultado por partido; ajustes y colecciones de relaciones/contratos/inventario/agenda preservados. Puerto de sincronización preparado, servicio remoto pendiente de etapa online.
+- [ ] Probar Chrome/Edge real: ciclo completo con cierre de pestaña, diálogos de archivo, almacenamiento persistente y recuperación después de corrupción. Chromium local carece del ejecutable final.
+- [ ] Manejar cuota local insuficiente con una vía de exportación de emergencia y comprobar comportamiento en modo privado/dispositivos reales.

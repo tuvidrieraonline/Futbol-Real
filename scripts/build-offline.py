@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 html = (ROOT / 'index.html').read_text(encoding='utf-8')
 css = (ROOT / 'src/style.css').read_text(encoding='utf-8')
 modules = []
-for name in ('physics', 'season', 'competitions', 'economy', 'life', 'player-creator', 'core', 'ai', 'match', 'football', 'world', 'characters', 'render', 'architecture/event-bus', 'architecture/config', 'architecture/game-state', 'architecture/scene-manager', 'persistence', 'input', 'ui', 'audio', 'menu', 'settings', 'game'):
+for name in ('physics', 'season', 'competitions', 'economy', 'life', 'player-creator', 'core', 'ai', 'match', 'football', 'world', 'characters', 'render', 'architecture/event-bus', 'architecture/config', 'architecture/game-state', 'architecture/scene-manager', 'persistence', 'save-management', 'input', 'ui', 'audio', 'menu', 'settings', 'game'):
     source = (ROOT / 'src' / f'{name}.js').read_text(encoding='utf-8')
     exports = re.findall(r'^export (?:function|const)\s+(\w+)', source, re.MULTILINE)
     for names in re.findall(r'^export \{([^}]+)\};$', source, re.MULTILINE):

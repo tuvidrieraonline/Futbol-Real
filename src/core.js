@@ -14,7 +14,8 @@ export function createCareer(profile=null,random=Math.random) {
     motivation: origin?.motivation??60, stress: origin?.stress??20, reputation: 10, hydration: 85, health: 100, potential: origin?.potential??100,
     sessions: 0, matches: 0, wins: 0, draws: 0, losses: 0, points: 0,
     lastSchoolDay: -1, lastFamilyDay: -1, lastGymDay: -1, lastWorkDay: -1,
-    earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [] };
+    earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [],
+    relationships: {}, contracts: [], inventory: [], calendarEvents: [] };
 }
 export function tickTraining(training, dt) {
   if (!training.active) return false;
@@ -80,6 +81,14 @@ const numeric = (source, defaults, bounds = {}) => Object.fromEntries(Object.ent
   const value = typeof fallback === 'number' ? (Number.isFinite(v) ? v : fallback) : fallback;
   return [key, bounds[key] ? clamp(value, ...bounds[key]) : value];
 }));
+function safeCollection(value,kind){
+  if(kind==='array'&&!Array.isArray(value)||kind==='object'&&(!value||typeof value!=='object'||Array.isArray(value)))return kind==='array'?[]:{};
+  try{const encoded=JSON.stringify(value);if(encoded.length>50000)return kind==='array'?[]:{};
+    const parsed=JSON.parse(encoded);
+    if(kind==='array')return parsed.slice(0,100).filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+    return Object.fromEntries(Object.entries(parsed).slice(0,100).filter(([,item])=>item&&typeof item==='object'&&!Array.isArray(item)));
+  }catch{return kind==='array'?[]:{}}
+}
 export function decodeSave(raw, defaultState, defaultBall) {
   const data = JSON.parse(raw);
   if (!data || typeof data !== 'object' || !data.state || (data.version != null && ![2,3].includes(data.version))) throw new Error('Partida inválida');
@@ -95,6 +104,8 @@ export function decodeSave(raw, defaultState, defaultBall) {
   else delete state.identity;
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
   const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],potential:[35,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
+  career.relationships=safeCollection(data.career?.relationships,'object');
+  for(const field of ['contracts','inventory','calendarEvents'])career[field]=safeCollection(data.career?.[field],'array');
   career.season = data.career?.season ? restoreSeason(data.career.season, weekOf(state.minutes)) : createSeason(1, weekOf(state.minutes));
   career.seasonHistory = Array.isArray(data.career?.seasonHistory)
     ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))

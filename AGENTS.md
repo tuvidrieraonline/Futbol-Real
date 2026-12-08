@@ -42,3 +42,7 @@ Identificar tareas y dependencias de la etapa solicitada, implementar, ejecutar,
 ## Estado de etapa 04 (2026-12-07)
 
 El perfil editable y validado reside únicamente en `state.identity` mediante `src/player-creator.js`; el potencial privado reside en `career.potential` y no se muestra en la interfaz. `core.decodeSave` conserva el perfil en guardados v3 y no asigna una edad falsa a guardados antiguos sin perfil. El mismo `drawHuman` provisional representa futbolista en editor WebGL y mundo. Visor 360° y rasgos geométricos no son un humano fotorrealista ni acabado definitivo. Región/ciudad, género y posición tienen límites de integración explícitos en `TASKS.md`. No declarar etapa completada hasta verificar aspecto real, interacción y consecuencias de todas las elecciones.
+
+## Estado de etapa 05 (2026-12-08)
+
+`src/save-management.js` implementa sobre de carrera v4 y conserva intactas las claves v1–v3; `src/persistence.js` sigue validando el contenido de simulación v3. Una partida dañada no se sobrescribe al importar; el respaldo anterior se puede cargar o restaurar. El checksum detecta corrupción accidental, no prueba autenticidad. El guardado actual incluye futuro estado básico de relaciones, contratos, inventario y agenda sin declarar esos sistemas jugables. La interfaz de nube es solo un puerto abstracto. La prueba DOM simulada cubre recarga en partido y resultado único, pero la etapa sigue parcial por falta de Chrome/Edge real y prueba de cuota/archivos.

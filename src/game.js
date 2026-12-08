@@ -6,6 +6,7 @@ import { phoneView } from './ui.js';
 import { careerAction } from './life.js';
 import { createInputState, movementIntent, bindKeyboard } from './input.js';
 import { createSaveStore, decodeGameSave } from './persistence.js';
+import { createCareerStore } from './save-management.js';
 import { createEventBus } from './architecture/event-bus.js';
 import { createConfig } from './architecture/config.js';
 import { createGameState } from './architecture/game-state.js';
@@ -30,8 +31,8 @@ let state={name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:cr
 function notify(s){events.emit('ui:notification',{message:s});$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function resetBall(){shotPending=false;ball={x:state.x+Math.sin(state.yaw)*1.3,z:state.z+Math.cos(state.yaw)*1.3,y:.22,vx:0,vz:0,vy:0};gameState.current.ball=ball;goalCooldown=.3}let activeSlot='1',autosaveAccum=0;let match=createMatch(),career=createCareer(),training=createTraining(),keeper={x:0,z:30.9,speed:3.1},homeKeeper={x:0,z:-30.9,speed:3.1},accumulator=0,shotPending=false,lastTouch='home';
 const gameState=createGameState({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch},events);
-let saveStore;try{saveStore=createSaveStore(localStorage,config.save)}catch(e){}
-let mode='career',suspendedCareer=null,menuRoute=null;
+let saveStore;try{const legacyStore=createSaveStore(localStorage,config.save);saveStore=createCareerStore(localStorage,{slots:config.save.slots,legacyStore,validateGame:raw=>decodeGameSave(raw,gameState.current)})}catch(e){}
+let mode='career',suspendedCareer=null,suspendedCareerMeta=null,menuRoute=null,playSeconds=0,careerName='',deleteTarget=null;
 const lastSlotKey='futbol-real-last-slot';
 const settingsStore=createSettingsStore(typeof localStorage==='undefined'?null:localStorage);
 let settings=settingsStore.current,autoScale=settings.scale;
@@ -79,20 +80,22 @@ function save(silent=false){
   try{
     if(!saveStore)throw new Error('Storage unavailable');
     Object.assign(gameState.current,{yaw,cameraMode,lastTouch});
-    saveStore.write(activeSlot,gameState.snapshot());
+    saveStore.write(activeSlot,gameState.snapshot(),{name:careerName||state.name,playSeconds,settings});
     try{localStorage.setItem(lastSlotKey,activeSlot)}catch{}
     events.emit('save:written',{slot:activeSlot});
+    if(menuRoute==='load')refreshSaveSlots();
     if(!silent)notify('Partida guardada en este dispositivo.');
   }catch(e){if(!silent)notify('El navegador no permite guardar.')}
 }
 function load(){
   try{
-    const slot=$('slot').value||'1',raw=saveStore?.read(slot);
-    if(!raw)return notify('No hay una partida guardada.');
+    const slot=$('slot').value||'1',item=saveStore?.inspect(slot),raw=saveStore?.read(slot);
+    if(!raw)return notify(item?.status==='corrupt'?'Partida dañada. Importá una copia externa o eliminá este espacio.':'No hay una partida guardada.');
     const data=decodeGameSave(raw,gameState.current);
     gameState.replace(data);mode='career';suspendedCareer=null;
+    if(item.settings){settings=settingsStore.set(item.settings);applySettings()}
     ({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;
-    activeSlot=slot;
+    activeSlot=slot;playSeconds=item.meta.playSeconds;careerName=item.meta.name;
     try{localStorage.setItem(lastSlotKey,slot)}catch{}
     if(scenes.current!=='menu')scenes.transition('menu');
     $('phone').hidden=true;
@@ -110,7 +113,7 @@ function begin(){started=true;paused=false;if(scenes.current==='menu')scenes.tra
 function resumeGame(){if(!started)return;scenes.transition('world');if(match.active)scenes.transition('match');else if(training.active)scenes.transition('training');$('start').hidden=true;paused=false;accumulator=0;keys.clear();updateHud()}
 function freshSession(){
   const root={state:{name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:createPlayerProfile(),age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15},ball:{x:0,z:6,y:.22,vx:0,vz:0,vy:0},career:createCareer(),match:createMatch(),training:createTraining(),keeper:{x:0,z:30.9,speed:3.1},homeKeeper:{x:0,z:-30.9,speed:3.1},yaw:0,cameraMode:0,lastTouch:'home'};
-  gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;started=false;autosaveAccum=0;
+  gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;started=false;autosaveAccum=0;playSeconds=0;careerName='';
 }
 function openMenu(){
   if(scenes.current==='menu')return;
@@ -133,7 +136,7 @@ function menuPanel(route,body,status=''){
 }
 function backMenu(){if(menuRoute){showMenuHome();menuNav.focusFirst()}else if(started)resumeGame()}
 function suspendCareer(){
-  if(mode==='career'&&started){save(true);suspendedCareer=gameState.snapshot();}
+  if(mode==='career'&&started){save(true);suspendedCareer=gameState.snapshot();suspendedCareerMeta={playSeconds,careerName,activeSlot};}
 }
 function temporary(which){
   suspendCareer();freshSession();mode=which;begin();
@@ -142,11 +145,11 @@ function temporary(which){
 function restoreCareer(){
   if(!suspendedCareer)return false;
   gameState.replace(suspendedCareer);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);
-  suspendedCareer=null;mode='career';started=true;resumeGame();return true;
+  ({playSeconds,careerName,activeSlot}=suspendedCareerMeta);suspendedCareer=null;suspendedCareerMeta=null;mode='career';started=true;resumeGame();return true;
 }
 function latestSlot(){
-  try{const preferred=localStorage.getItem(lastSlotKey);if(preferred&&saveStore?.has(preferred))return preferred}catch{}
-  for(const slot of ['3','2','1'])if(saveStore?.has(slot))return slot;
+  try{const preferred=localStorage.getItem(lastSlotKey);if(preferred&&saveStore?.read(preferred))return preferred}catch{}
+  for(const slot of ['3','2','1'])if(saveStore?.read(slot))return slot;
   return null;
 }
 function handleMenuRoute(route){
@@ -160,7 +163,7 @@ function handleMenuRoute(route){
     menuPanel(route,'Empezá a los 12 años. Tu historia continuará en el espacio de guardado que elijas.');
     $('slotRow').hidden=false;$('creatorForm').hidden=false;openCreatorPreview();return;
   }
-  if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;return}
+  if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;refreshSaveSlots();return}
   if(route==='quick'||route==='training'){temporary(route==='quick'?'quick':'free-training');return}
   if(MENU_ROUTES[route].kind==='future'){menuPanel(route,'Esta modalidad requiere infraestructura que se desarrollará en una etapa posterior.',MENU_ROUTES[route].dependency+' · TODAVÍA NO DISPONIBLE');return}
   if(route==='settings'){
@@ -257,20 +260,29 @@ for(const type of ['pointerup','pointercancel'])$('playerPreview').addEventListe
 $('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}
   if($('birthDate').value&&ageOn($('birthDate').value)!==12)return $('menuStatus').textContent='La carrera debe comenzar a los 12 años. Revisá la fecha de nacimiento.';
   const profile=readCreator();if(started&&mode==='career')save(true);freshSession();mode='career';suspendedCareer=null;activeSlot=slot;
-  state.identity=profile;state.name=(( $('nameInput').value.trim()||profile.firstName)+($('lastName').value.trim()?' '+profile.lastName:'')).slice(0,40);
-  state.country=profile.country;state.club=profile.formativeClub;career=createCareer(profile);gameState.current.career=career;
+  careerName=$('careerName').value.trim().slice(0,60);state.identity=profile;state.name=(( $('nameInput').value.trim()||profile.firstName)+($('lastName').value.trim()?' '+profile.lastName:'')).slice(0,40);
+  careerName=careerName||state.name;state.country=profile.country;state.club=profile.formativeClub;career=createCareer(profile);gameState.current.career=career;
   state.money={humilde:95,media:500,adinerada:2500}[profile.family.income];begin();save(true)};
-$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
-bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,bindings:()=>settings.bindings,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)phone(true)});
+$('load').onclick=load;$('slot').onchange=refreshSaveSlots;
+function refreshSaveSlots(){if(!saveStore)return;const items=saveStore.list();$('saveSlots').replaceChildren(...items.map(item=>{const row=document.createElement('div');row.className='save-slot';const date=item.meta?.savedAt?new Date(item.meta.savedAt).toLocaleString('es-AR'):'Guardado anterior';row.textContent=`ESPACIO ${item.slot} · ${item.meta?.name||'Vacío'} · ${item.status==='corrupt'?'DAÑADO':item.status==='recoverable'?'RECUPERABLE':item.status==='empty'?'LIBRE':date} · ${Math.floor((item.meta?.playSeconds||0)/60)} min jugados`;return row}));const chosen=items.find(item=>item.slot===($('slot').value||'1'));$('saveStatus').textContent=chosen?.status==='corrupt'?'Datos dañados: se necesita una copia exportada.':chosen?.status==='recoverable'?'Hay una copia recuperable. Podés cargarla o restaurarla.':chosen?.status==='empty'?'Espacio libre para importar o crear una carrera.':`Último guardado: ${chosen?.meta?.savedAt||'anterior al formato v4'}`;$('saveName').value=chosen?.meta?.name||'';$('recoverSave').disabled=chosen?.status!=='recoverable';$('load').disabled=!['valid','recoverable'].includes(chosen?.status);$('deleteConfirm').hidden=true;deleteTarget=null}
+$('renameSave').onclick=()=>{try{const slot=$('slot').value;const meta=saveStore.rename(slot,$('saveName').value);if(mode==='career'&&started&&activeSlot===slot)careerName=meta.name;refreshSaveSlots();$('menuStatus').textContent='Carrera renombrada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('recoverSave').onclick=()=>{try{saveStore.recover($('slot').value);refreshSaveSlots();$('menuStatus').textContent='Copia restaurada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('deleteSave').onclick=()=>{const slot=$('slot').value;if(!saveStore?.has(slot))return $('menuStatus').textContent='El espacio está vacío.';if(mode==='career'&&started&&activeSlot===slot)return $('menuStatus').textContent='Salí de esta carrera antes de eliminar su partida activa.';deleteTarget=slot;$('deleteQuestion').textContent=`¿Eliminar definitivamente el espacio ${slot}? Esta acción quita también sus copias locales.`;$('deleteConfirm').hidden=false};
+$('cancelDelete').onclick=()=>{$('deleteConfirm').hidden=true;deleteTarget=null};
+$('confirmDelete').onclick=()=>{if(!deleteTarget||deleteTarget!==$('slot').value)return;$('deleteConfirm').hidden=true;try{saveStore.remove(deleteTarget);deleteTarget=null;refreshSaveSlots();$('menuStatus').textContent='Partida eliminada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('exportSave').onclick=()=>{try{const content=saveStore.exportSlot($('slot').value),blob=new Blob([content],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`Futbol-Real-partida-${$('slot').value}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('menuStatus').textContent='Archivo de partida exportado.'}catch(e){$('menuStatus').textContent=e.message}};
+$('importSave').onclick=async()=>{try{const file=$('importFile').files?.[0];if(!file)throw new Error('Elegí un archivo .json');const item=saveStore.importSlot($('slot').value,await file.text());refreshSaveSlots();$('menuStatus').textContent=`Partida importada: ${item.meta.name}.`}catch(e){$('menuStatus').textContent=e.message}};
+$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
+bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,bindings:()=>settings.bindings,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){save(true);if(!paused)phone(true)}});window.addEventListener('pagehide',()=>{if(started)save(true)});
 let lastDraw=-Infinity,drag=null;function lookStart(e){if(!started||paused)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}function lookMove(e){if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006*settings.sensitivity;pitch=clamp(pitch+(e.clientY-drag.y)*.004*settings.sensitivity,.04,.9);drag.x=e.clientX;drag.y=e.clientY}for(let el of [canvas,$('look')]){el.addEventListener('pointerdown',lookStart);el.addEventListener('pointermove',lookMove);el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null)}
 let padId=null;function padMove(e){if(padId!==e.pointerId)return;let r=$('pad').getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,z=(e.clientY-r.top-r.height/2)/45,l=Math.max(1,len(x,z));touch.x=x/l;touch.z=z/l;$('stick').style.transform=`translate(${touch.x*40}px,${touch.z*40}px)`}$('pad').onpointerdown=e=>{padId=e.pointerId;$('pad').setPointerCapture(padId);padMove(e)};$('pad').onpointermove=padMove;$('pad').onpointerup=$('pad').onpointercancel=()=>{padId=null;touch.x=touch.z=0;$('stick').style.transform=''};$('touchKick').onclick=()=>kick();$('touchPass').onclick=()=>kick(7);$('touchTackle').onclick=tackle;$('touchInteract').onclick=interact;$('touchRun').onpointerdown=e=>{touch.run=true;e.currentTarget.setPointerCapture(e.pointerId)};$('touchRun').onpointerup=$('touchRun').onpointercancel=()=>touch.run=false;
 function gamepad(dt){let gp=Array.from(navigator.getGamepads?.()||[]).find(Boolean);gamepadActive=!!gp;if(!gp){prevButtons=[];return {x:0,z:0,run:false}}const wasPaused=paused;let b=gp.buttons.map(v=>v.pressed),pressed=i=>b[i]&&!prevButtons[i],a=i=>Math.abs(gp.axes[i]||0)>settings.deadzone?gp.axes[i]:0;if(scenes.current==='menu'){if(pressed(12)||pressed(14))menuNav.move(-1);if(pressed(13)||pressed(15))menuNav.move(1);if(pressed(0))menuNav.activate();if(pressed(1))menuNav.back();if(pressed(9)&&started)resumeGame();prevButtons=b;return{x:0,z:0,run:false}}if(started){if(pressed(9)){openMenu();}else if(paused){const buttons=[...document.querySelectorAll('#phone button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));let focus=buttons.indexOf(document.activeElement);if(pressed(13))buttons[(focus+1)%buttons.length]?.focus();if(pressed(12))buttons[(focus-1+buttons.length)%buttons.length]?.focus();if(pressed(0))document.activeElement?.click();if(pressed(1))phone(false);}if(pressed(8)&&!paused)startTraining();if(pressed(11)&&!paused)startMatch();if(!paused&&!wasPaused&&!pressed(9)){if(pressed(settings.pad.shoot))kick();if(pressed(settings.pad.pass))kick(7);if(pressed(settings.pad.interact))interact();if(pressed(settings.pad.tackle))tackle();if(pressed(10))camera();yaw-=a(2)*dt*2.5*settings.sensitivity;pitch=clamp(pitch+a(3)*dt*1.5*settings.sensitivity,.04,.9)}}prevButtons=b;return{x:a(0),z:a(1),run:b[7]}}
-function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let physical=state.identity?Math.max(.88,Math.min(1.08,1+(state.identity.height-153)*.003-(state.identity.weight-46)*.002)):1;let speed=(run?5.4:2.85)*(.55+state.energy*.0045)*physical;if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(match.active){autosaveAccum+=dt;if(autosaveAccum>=5){autosaveAccum=0;save(true);}}}
+function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let physical=state.identity?Math.max(.88,Math.min(1.08,1+(state.identity.height-153)*.003-(state.identity.weight-46)*.002)):1;let speed=(run?5.4:2.85)*(.55+state.energy*.0045)*physical;if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(mode==='career'){autosaveAccum+=dt;if(autosaveAccum>=(match.active?5:30)){autosaveAccum=0;save(true);}}}
 
 function render(now){
   const dt=Math.min(config.simulation.maxFrameDelta,(now-last)/1000);last=now;
   const g=gamepad(dt);
-  if(started&&!paused){accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
+  if(started&&!paused){if(mode==='career')playSeconds+=dt;accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
   else accumulator=0;
   if(now-lastDraw>=1000/settings.fps){renderer.drawFrame(now,{...gameState.current,yaw,pitch,cameraMode,steps,velocity,kickAnim});lastDraw=now;}
   if(previewRenderer&&!$('creatorForm').hidden&&['new','solo'].includes(menuRoute))previewRenderer.drawFrame(now,{state:{...state,identity:previewProfile,club:previewProfile.formativeClub,minutes:480},ball,yaw:previewYaw,pitch:0,cameraMode:0,training,match,keeper,homeKeeper,steps:0,velocity:0,kickAnim:0});
@@ -279,4 +291,4 @@ function render(now){
 }
 requestAnimationFrame(render);
 // Small diagnostics interface for automated smoke tests, not an online service.
-window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current})};
+window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current,playSeconds,careerName,activeSlot})};

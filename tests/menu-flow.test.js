@@ -19,6 +19,7 @@ import { createConfig } from '../src/architecture/config.js';
 import { createGameState } from '../src/architecture/game-state.js';
 import { createSceneManager } from '../src/architecture/scene-manager.js';
 import { createSaveStore, decodeGameSave } from '../src/persistence.js';
+import { createCareerStore } from '../src/save-management.js';
 
 const gameCode=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
 function openGame(storage) {
@@ -41,12 +42,12 @@ function openGame(storage) {
   for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
-    localStorage:{setItem:(key,value)=>storage.set(key,value),getItem:key=>storage.get(key)||null}
+    localStorage:{setItem:(key,value)=>storage.set(key,value),getItem:key=>storage.get(key)||null,removeItem:key=>storage.delete(key)}
   });
   vm.runInContext(gameCode,context);
   return {element,context,listeners,snapshot:()=>context.window.futbolReal.snapshot(),run:code=>vm.runInContext(code,context)};
@@ -68,7 +69,7 @@ test('all visible menu and phone options, neighborhood, season and save continua
   assert.equal(g.snapshot().state.name,'Emi');
   assert.equal(g.snapshot().state.country,'Argentina');
   assert.equal(g.snapshot().state.club,'River Plate');
-  assert.ok(storage.has('futbol-real-v03'));
+  assert.ok(storage.has('futbol-real-v04'));
   el('cam').click();
   assert.equal(g.snapshot().cameraMode,1);
   el('reset').click();
@@ -153,7 +154,7 @@ test('all visible menu and phone options, neighborhood, season and save continua
   newCareer.element('play').click();
   assert.equal(newCareer.snapshot().state.name,'Otra jugadora');
   assert.equal(newCareer.snapshot().career.matches,0);
-  assert.ok(storage.has('futbol-real-v03-2'));
+  assert.ok(storage.has('futbol-real-v04-2'));
   const oldCareer=openGame(storage);
   oldCareer.element('load').click();
   assert.equal(oldCareer.snapshot().state.name,'Emi');
@@ -225,7 +226,7 @@ test('stage 02 menu routes connect playable modes and label future dependencies'
   g.run("handleMenuRoute('continue')");
   assert.equal(g.snapshot().state.name,'Emi');
   assert.equal(g.snapshot().career.matches,0);
-  assert.equal(JSON.parse(storage.get('futbol-real-v03')).state.name,'Emi');
+  assert.equal(JSON.parse(storage.get('futbol-real-v04')).game.state.name,'Emi');
   g.run('openMenu()');g.run("handleMenuRoute('load')");el('load').click();
   assert.equal(g.snapshot().state.name,'Emi');
   assert.equal(g.snapshot().scene,'world');
@@ -322,7 +323,7 @@ test('stage 04 creator previews, validates, saves and reloads a custom footballe
   assert.equal(snapshot.state.identity.foot,'izquierda');assert.equal(snapshot.state.identity.lifeDifficulty,'extrema');
   assert.equal(snapshot.state.money,95);assert.equal(snapshot.career.discipline,62);
   assert.ok(snapshot.career.potential>=35&&snapshot.career.potential<=94);
-  assert.equal(storage.has('futbol-real-v03'),true);
+  assert.equal(storage.has('futbol-real-v04'),true);
   g=openGame(storage);g.element('slot').value='1';g.element('load').click();
   assert.equal(g.snapshot().state.identity.nickname,'La Zurda');
   assert.equal(g.snapshot().state.identity.skin,'oscura');
@@ -343,5 +344,34 @@ test('stage 04 random origin creates a valid saved player and extreme life chang
   const energy=g.snapshot().state.energy;
   g.run('keys.add("KeyW");simulate(STEP,{x:0,z:0,run:false})');
   assert.ok(g.snapshot().state.energy<energy);
-  assert.equal(JSON.parse(storage.get('futbol-real-v03')).state.identity.lifeDifficulty,'extrema');
+  assert.equal(JSON.parse(storage.get('futbol-real-v04')).game.state.identity.lifeDifficulty,'extrema');
+});
+
+test('stage 05 UI: create, autosave, mid-match reload, finish once, rename, export/import and confirmed deletion',async()=>{
+  const storage=new Map();let g=openGame(storage),el=g.element;
+  el('nameInput').value='Emi';el('careerName').value='Mi cantera';el('play').click();
+  assert.equal(g.snapshot().careerName,'Mi cantera');
+  g.run('playSeconds=125;state.money=333;state.x=-15;state.hunger=31;career.relationships={ana:{bond:7}};save(true)');
+  el('match').click();g.run('state.x=-15;match.remaining=36;match.home=2;match.away=1;save(true)');
+  g=openGame(storage);el=g.element;el('load').click();
+  assert.equal(g.snapshot().match.remaining,36);assert.equal(g.snapshot().match.home,2);
+  assert.equal(g.snapshot().state.money,333);assert.equal(g.snapshot().state.x,-15);
+  assert.equal(g.snapshot().state.hunger,31);assert.equal(g.snapshot().playSeconds,125);
+  assert.equal(g.snapshot().career.relationships.ana.bond,7);
+  g.run('match.period=2;match.remaining=.001;simulate(STEP,{x:0,z:0,run:false})');
+  assert.equal(g.snapshot().career.matches,1);
+  g=openGame(storage);el=g.element;el('load').click();
+  assert.equal(g.snapshot().career.matches,1);assert.equal(g.snapshot().match.finished,true);
+  el('menuBtn').click();el('route-load').click();
+  assert.match(el('saveSlots').options[0].textContent,/Mi cantera/);
+  el('saveName').value='Renombrada';el('renameSave').click();
+  assert.equal(JSON.parse(storage.get('futbol-real-v04')).meta.name,'Renombrada');
+  el('slot').value='2';el('slot').onchange();
+  el('importFile').files=[{text:async()=>storage.get('futbol-real-v04')}];
+  await el('importSave').onclick();
+  assert.equal(JSON.parse(storage.get('futbol-real-v04-2')).game.career.matches,1);
+  el('deleteSave').click();assert.equal(el('deleteConfirm').hidden,false);
+  el('cancelDelete').click();assert.equal(storage.has('futbol-real-v04-2'),true);
+  el('deleteSave').click();el('confirmDelete').click();
+  assert.equal(storage.has('futbol-real-v04-2'),false);
 });

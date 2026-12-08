@@ -128,3 +128,16 @@ Prueba adicional del perfil automático y límite FPS: la llamada a WebGL se omi
 `npm test`: pruebas unitarias e integración con DOM/WebGL simulados; `npm run check`, `npm run build`, `npm run smoke` ejecutados. Chromium local sigue fallando con `/usr/lib/chromium/chromium: not found` (código 127). El navegador remoto rechazó localhost con `Missing or invalid bearer token` en etapa anterior. No afirmar captura, consola limpia ni FPS reales.
 
 Resultado final de la etapa: **54/54 pruebas Node aprobadas**; build, sintaxis y smoke HTTP aprobados. No equivale a verificación visual de navegador.
+
+## 2026-12-08 — etapa 05
+
+`npm run check`, `npm test` (60/60), `npm run build` y `npm run smoke` aprobados. `tests/save-management.test.js` verifica tres espacios, metadatos, settings, colecciones futuras, migración v1/v3 sin borrado, checksum, copia corrupta, importación ocupada, eliminación y resultado único. `tests/menu-flow.test.js` ejecuta handlers reales del juego sobre DOM/WebGL simulados: crear, modificar economía/posición/necesidades/relación, partido 2–1 con 36 segundos, nueva instancia, terminar, nueva instancia, renombrar, importar y confirmar/cancelar borrado. Esta prueba no es un navegador real.
+
+| Ruta | Esperado | Observado | Estado |
+| --- | --- | --- | --- |
+| Nueva carrera → guardar → cargar | Datos y nombre/tiempo exactos | Restaurados en VM | automatizado |
+| Partido activo → recargar → terminar → recargar | Reloj, marcador y resultado una sola vez | 36 s, 2–1, una recompensa | automatizado |
+| Exportar/importar, recuperar backup y eliminar | Integridad, sin sobrescritura, confirmación | Contratos del store y handlers comprobados; descarga nativa sin comprobar | parcial |
+| Chrome/Edge, file:// y almacenamiento del dispositivo | Flujo visual completo y archivo descargado | `/usr/bin/chromium` falla: falta `/usr/lib/chromium/chromium`; alternativa de navegador local no disponible | pendiente |
+
+No se midieron FPS, consola WebGL, diálogo nativo de archivos ni persistencia real al cerrar Chrome/Edge.

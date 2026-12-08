@@ -332,6 +332,18 @@ body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn
 #start:has(#creatorForm:not([hidden])) .menu-detail,
 #start:has(#settingsForm:not([hidden])) .menu-detail { max-width:none; }
 @media(max-width:700px){ .creator-layout{grid-template-columns:1fr;max-height:65vh;overflow-y:auto}.creator-preview{min-height:260px}.creator-preview canvas{height:250px}.creator-fields{overflow:visible}.creator-grid{grid-template-columns:1fr 1fr} }
+/* Stage 05: visible slot metadata and explicit destructive confirmation. */
+.save-slots { display:grid;gap:8px; }
+.save-slot { padding:11px 12px;border:1px solid #b9ee9340;background:#10251f;display:flex;gap:10px;justify-content:space-between;align-items:center; }
+.save-slot strong { font-size:12px;color:#eff9e9; }
+.save-slot span { font-size:10px;color:#b9cbbb;text-align:right; }
+.save-actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.delete-confirm { padding:12px;border:1px solid #ef9f8f;background:#58261e;display:flex;flex-wrap:wrap;gap:8px; }
+.delete-confirm[hidden] { display:none !important; }
+.delete-confirm p { width:100%;margin:0;font-size:12px; }
+.delete-confirm button { flex:1;min-width:125px; }
+#confirmDelete { background:#973c2d; }
+@media(max-width:500px){.save-slot{display:block}.save-slot span{display:block;text-align:left;margin-top:5px}.save-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -408,17 +420,26 @@ body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn
                   <label class="menu-field">PERSONALIDAD<select id="personality"><option value="disciplinada">Disciplinada</option><option value="creativa">Creativa</option><option value="resiliente" selected>Resiliente</option><option value="sociable">Sociable</option></select></label>
                   <label class="menu-field">DIFICULTAD DE VIDA<select id="creatorDifficulty"><option value="accesible">Accesible</option><option value="realista" selected>Realista</option><option value="extrema">Extrema</option></select></label>
                 </div><p>El potencial individual se determina al crear la partida y permanece oculto. La carrera y el éxito no están garantizados.</p></fieldset>
-                <button class="menu-commit" id="play">CONFIRMAR Y EMPEZAR CARRERA <span aria-hidden="true">↗</span></button>
+                <label class="menu-field">NOMBRE DE LA CARRERA<input id="careerName" maxlength="60" placeholder="Tu historia futbolística"></label><button class="menu-commit" id="play">CONFIRMAR Y EMPEZAR CARRERA <span aria-hidden="true">↗</span></button>
               </div>
             </div>
-            <div id="loadForm" class="menu-form" hidden><button class="menu-commit" id="load">CARGAR ESPACIO ELEGIDO <span aria-hidden="true">↗</span></button></div>
+            <div id="loadForm" class="menu-form" hidden>
+              <div id="saveSlots" class="save-slots" aria-live="polite"></div>
+              <div id="saveStatus" class="settings-unavailable"></div>
+              <button class="menu-commit" id="load">CARGAR ESPACIO ELEGIDO <span aria-hidden="true">↗</span></button>
+              <label class="menu-field">RENOMBRAR CARRERA<input id="saveName" maxlength="60" placeholder="Nombre de carrera"></label>
+              <div class="save-actions"><button id="renameSave" type="button">RENOMBRAR</button><button id="exportSave" type="button">EXPORTAR ARCHIVO</button><button id="recoverSave" type="button">RECUPERAR COPIA</button><button id="deleteSave" type="button">ELIMINAR PARTIDA</button></div>
+              <div id="deleteConfirm" class="delete-confirm" hidden><p id="deleteQuestion"></p><button id="confirmDelete" type="button">SÍ, ELIMINAR ESTE ESPACIO</button><button id="cancelDelete" type="button">CANCELAR</button></div>
+              <label class="menu-field">IMPORTAR ARCHIVO .JSON EN UN ESPACIO VACÍO<input id="importFile" type="file" accept=".json,application/json"></label><button id="importSave" type="button">IMPORTAR PARTIDA</button>
+              <p class="settings-unavailable">Las partidas permanecen en este dispositivo. Exportá una copia para trasladarla; la sincronización en la nube todavía no está disponible.</p>
+            </div>
             <div id="settingsForm" class="settings-grid" hidden>
               <fieldset class="settings-card"><legend>GRÁFICOS · MOTOR ACTUAL</legend>
                 <label class="menu-field">PERFIL<select id="graphicsQuality"><option value="auto">Automático</option><option value="low">Bajo</option><option value="medium">Medio</option><option value="high">Alto</option><option value="ultra">Ultra</option><option value="custom">Personalizado</option></select></label>
                 <label class="menu-field">ESCALA DE RESOLUCIÓN <output id="scaleValue"></output><input id="resolutionScale" type="range" min="50" max="200" step="5"></label>
                 <label class="menu-field">DISTANCIA DE DIBUJO <output id="distanceValue"></output><input id="renderDistance" type="range" min="40" max="220" step="10"></label>
                 <label class="menu-field">LÍMITE DE FPS<select id="fpsLimit"><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option></select></label>
-                <p class="settings-unavailable">Texturas, sombras, reflejos, iluminación avanzada y antialiasing configurable: todavía no existen en este renderizador. Dependencia: pipeline gráfico 3D (etapas 04, 05 y 28). La luz básica de día/noche permanece activa.</p>
+                <p class="settings-unavailable">Texturas, sombras, reflejos, iluminación avanzada y antialiasing configurable: todavía no existen en este renderizador. Dependencia: pipeline gráfico 3D (etapas 04 y 28). La luz básica de día/noche permanece activa.</p>
               </fieldset>
               <fieldset class="settings-card"><legend>AUDIO</legend>
                 <label class="menu-field">VOLUMEN GENERAL <output id="volumeValue"></output><input id="masterVolume" type="range" min="0" max="100"></label>
@@ -777,7 +798,8 @@ function createCareer(profile=null,random=Math.random) {
     motivation: origin?.motivation??60, stress: origin?.stress??20, reputation: 10, hydration: 85, health: 100, potential: origin?.potential??100,
     sessions: 0, matches: 0, wins: 0, draws: 0, losses: 0, points: 0,
     lastSchoolDay: -1, lastFamilyDay: -1, lastGymDay: -1, lastWorkDay: -1,
-    earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [] };
+    earnings: 0, expenses: 0, season: createSeason(), seasonHistory: [],
+    relationships: {}, contracts: [], inventory: [], calendarEvents: [] };
 }
 function tickTraining(training, dt) {
   if (!training.active) return false;
@@ -843,6 +865,14 @@ const numeric = (source, defaults, bounds = {}) => Object.fromEntries(Object.ent
   const value = typeof fallback === 'number' ? (Number.isFinite(v) ? v : fallback) : fallback;
   return [key, bounds[key] ? clamp(value, ...bounds[key]) : value];
 }));
+function safeCollection(value,kind){
+  if(kind==='array'&&!Array.isArray(value)||kind==='object'&&(!value||typeof value!=='object'||Array.isArray(value)))return kind==='array'?[]:{};
+  try{const encoded=JSON.stringify(value);if(encoded.length>50000)return kind==='array'?[]:{};
+    const parsed=JSON.parse(encoded);
+    if(kind==='array')return parsed.slice(0,100).filter(item=>item&&typeof item==='object'&&!Array.isArray(item));
+    return Object.fromEntries(Object.entries(parsed).slice(0,100).filter(([,item])=>item&&typeof item==='object'&&!Array.isArray(item)));
+  }catch{return kind==='array'?[]:{}}
+}
 function decodeSave(raw, defaultState, defaultBall) {
   const data = JSON.parse(raw);
   if (!data || typeof data !== 'object' || !data.state || (data.version != null && ![2,3].includes(data.version))) throw new Error('Partida inválida');
@@ -858,6 +888,8 @@ function decodeSave(raw, defaultState, defaultBall) {
   else delete state.identity;
   const ball = numeric(data.ball, defaultBall, {x:[-36,36],z:[-47,47],y:[.22,100],vx:[-60,60],vz:[-60,60],vy:[-60,60]});
   const career = numeric(data.career, createCareer(), {technique:[0,100],discipline:[0,100],school:[0,100],family:[0,100],fitness:[0,100],motivation:[0,100],stress:[0,100],reputation:[0,100],hydration:[0,100],health:[0,100],potential:[35,100],sessions:[0,1e7],matches:[0,1e7],wins:[0,1e7],draws:[0,1e7],losses:[0,1e7],points:[0,3e7],earnings:[0,1e9],expenses:[0,1e9]});
+  career.relationships=safeCollection(data.career?.relationships,'object');
+  for(const field of ['contracts','inventory','calendarEvents'])career[field]=safeCollection(data.career?.[field],'array');
   career.season = data.career?.season ? restoreSeason(data.career.season, weekOf(state.minutes)) : createSeason(1, weekOf(state.minutes));
   career.seasonHistory = Array.isArray(data.career?.seasonHistory)
     ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))
@@ -1439,6 +1471,103 @@ function decodeGameSave(raw,defaults){
 
 return {SAVE_VERSION, createSaveStore, decodeGameSave};
 })();
+const save_managementModule = (() => {
+// Local career slots. v4 envelopes supplement, never overwrite, the v1-v3 save keys.
+const CAREER_SAVE_VERSION=4;
+const CAREER_SAVE_FORMAT='futbol-real-career';
+const PREFIX='futbol-real-v04';
+const BACKUP_SUFFIX='-backup';
+const MAX_IMPORT_BYTES=2_000_000;
+const cleanName=(value,fallback='Carrera')=>typeof value==='string'&&value.trim()?value.trim().slice(0,60):fallback;
+function hash(text){let n=2166136261;for(let i=0;i<text.length;i++){n^=text.charCodeAt(i);n=Math.imul(n,16777619)}return (n>>>0).toString(16).padStart(8,'0')}
+const plain=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+function validDate(value){return typeof value==='string'&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString()===value}
+function encode(game,meta,settings){
+  const body={meta,game,settings};
+  return JSON.stringify({format:CAREER_SAVE_FORMAT,version:CAREER_SAVE_VERSION,...body,checksum:hash(JSON.stringify(body))});
+}
+function decodeEnvelope(raw,validateGame){
+  if(typeof raw!=='string'||raw.length>MAX_IMPORT_BYTES)throw new Error('Archivo demasiado grande o inválido');
+  let data;try{data=JSON.parse(raw)}catch{throw new Error('JSON corrupto')}
+  if(!plain(data)||data.format!==CAREER_SAVE_FORMAT||data.version!==CAREER_SAVE_VERSION||!plain(data.meta)||!plain(data.game))throw new Error('Formato de partida no compatible');
+  const {meta,game,settings}=data;
+  if(!validDate(meta.savedAt)||!Number.isFinite(meta.playSeconds)||meta.playSeconds<0||meta.playSeconds>1e9||
+      !Number.isInteger(meta.revision)||meta.revision<1||meta.revision>1e9||
+      typeof meta.name!=='string'||!meta.name.trim()||meta.name.length>60)throw new Error('Metadatos inválidos');
+  if(hash(JSON.stringify({meta,game,settings}))!==data.checksum)throw new Error('Integridad de partida fallida');
+  if(![2,3].includes(game.version))throw new Error('Versión de simulación no compatible');
+  validateGame?.(JSON.stringify(game));
+  return {meta,game,settings};
+}
+/** Optional cloud boundary: transport must provide upload(slot, portableJson) and download(slot). */
+function createSaveSyncPort(store,transport){
+  if(!store||typeof store.exportSlot!=='function'||typeof store.importSlot!=='function'||
+      typeof transport?.upload!=='function'||typeof transport?.download!=='function')throw new TypeError('Invalid synchronization port');
+  return Object.freeze({push:slot=>transport.upload(slot,store.exportSlot(slot)),async pull(slot){const portable=await transport.download(slot);return store.importSlot(slot,portable)}});
+}
+function createCareerStore(storage,{slots=3,legacyStore,validateGame,now=()=>new Date()}={}){
+  if(typeof storage?.getItem!=='function'||typeof storage?.setItem!=='function'||
+      !Number.isInteger(slots)||slots<1||slots>12)throw new TypeError('Invalid career storage');
+  const key=slot=>{const id=Number(slot);if(!Number.isInteger(id)||id<1||id>slots)throw new RangeError('Invalid save slot');return PREFIX+(id===1?'':'-'+id)};
+  const backupKey=slot=>key(slot)+BACKUP_SUFFIX;
+  function inspect(slot){
+    const raw=storage.getItem(key(slot)),backup=storage.getItem(backupKey(slot)),legacy=legacyStore?.read(slot);
+    if(raw){try{return {status:'valid',source:'v4',...decodeEnvelope(raw,validateGame)}}catch(error){
+      if(backup)try{return {status:'recoverable',source:'backup',error:error.message,...decodeEnvelope(backup,validateGame)}}catch{}
+      if(legacy)try{validateGame?.(legacy);return {status:'recoverable',source:'legacy',error:error.message,game:JSON.parse(legacy),meta:legacyMeta(legacy),settings:null}}catch{}
+      return {status:'corrupt',source:'v4',error:error.message};
+    }}
+    if(backup)try{return {status:'recoverable',source:'backup',...decodeEnvelope(backup,validateGame)}}catch{}
+    if(legacy)try{validateGame?.(legacy);return {status:'valid',source:'legacy',game:JSON.parse(legacy),meta:legacyMeta(legacy),settings:null}}catch(error){return {status:'corrupt',source:'legacy',error:error.message}}
+    return backup?{status:'corrupt',source:'backup',error:'Copia dañada'}:{status:'empty'};
+  }
+  function legacyMeta(raw){const game=JSON.parse(raw);return {name:cleanName(game.state?.name),savedAt:null,playSeconds:0,revision:0}}
+  function has(slot){return inspect(slot).status!=='empty'}
+  function read(slot){const result=inspect(slot);return ['valid','recoverable'].includes(result.status)?JSON.stringify(result.game):null}
+  function metadata(slot){const {status,source,meta,error}=inspect(slot);return {status,source,meta,error}}
+  function list(){return Array.from({length:slots},(_,i)=>({slot:String(i+1),...metadata(i+1)}))}
+  function write(slot,game,{name,playSeconds=0,settings=null}={}){
+    if(!plain(game))throw new TypeError('Invalid career state');
+    const normalized={...game,version:3},content=JSON.stringify(normalized);
+    validateGame?.(content);
+    const prior=inspect(slot),savedAt=now().toISOString(),meta={
+      name:cleanName(name,prior.meta?.name||normalized.state?.name||'Carrera'),savedAt,
+      playSeconds:Math.max(0,Math.min(1e9,Number(playSeconds)||0)),revision:(prior.meta?.revision||0)+1};
+    const previous=storage.getItem(key(slot));
+    if(previous&&prior.source==='v4'&&prior.status==='valid')storage.setItem(backupKey(slot),previous);
+    storage.setItem(key(slot),encode(normalized,meta,settings));
+    return meta;
+  }
+  function rename(slot,name){const result=inspect(slot);if(!['valid','recoverable'].includes(result.status))throw new Error('No hay una partida válida');
+    const renamed=cleanName(name,'');if(!renamed)throw new Error('Ingresá un nombre de carrera');
+    const meta={...result.meta,name:renamed,revision:result.meta.revision+1};
+    const previous=storage.getItem(key(slot));if(previous&&result.source==='v4'&&result.status==='valid')storage.setItem(backupKey(slot),previous);
+    storage.setItem(key(slot),encode({...result.game,version:3},meta,result.settings));return meta;
+  }
+  function remove(slot){if(typeof storage.removeItem!=='function')throw new Error('La eliminación no está disponible');
+    // Delete all representations; an old v3 must not reappear after deletion.
+    for(const item of [key(slot),backupKey(slot)])storage.removeItem(item);
+    for(const item of [legacyStore?.key(slot),...(Number(slot)===1?['futbol-real-v02','futbol-real-v01']:[])])if(item)storage.removeItem(item);
+  }
+  function recover(slot){const result=inspect(slot);if(result.status!=='recoverable')throw new Error('No hay copia recuperable');
+    storage.setItem(key(slot),encode({...result.game,version:3},{...result.meta,savedAt:now().toISOString(),revision:Math.max(0,result.meta.revision)+1},result.settings));return metadata(slot);
+  }
+  function exportSlot(slot){const result=inspect(slot);if(!['valid','recoverable'].includes(result.status))throw new Error('No hay partida válida para exportar');
+    const meta={...result.meta,savedAt:result.meta.savedAt||now().toISOString(),revision:Math.max(1,result.meta.revision)};
+    return encode({...result.game,version:3},meta,result.settings);
+  }
+  function importSlot(slot,portable){
+    // Never replace an occupied slot, even if its existing bytes are damaged.
+    if(has(slot))throw new Error('El espacio está ocupado; elegí uno vacío');
+    const parsed=decodeEnvelope(portable,validateGame);
+    storage.setItem(key(slot),encode(parsed.game,{...parsed.meta,revision:1,savedAt:now().toISOString()},parsed.settings));
+    return metadata(slot);
+  }
+  return Object.freeze({key,backupKey,has,read,write,rename,remove,recover,exportSlot,importSlot,metadata,list,inspect});
+}
+
+return {CAREER_SAVE_VERSION, CAREER_SAVE_FORMAT, decodeEnvelope, createSaveSyncPort, createCareerStore};
+})();
 const inputModule = (() => {
 // Device-independent movement intent and keyboard adapter.
 // Domain rules receive input intent; they do not read DOM events.
@@ -1655,6 +1784,8 @@ const { createInputState, movementIntent, bindKeyboard } = inputModule;
 
 const { createSaveStore, decodeGameSave } = persistenceModule;
 
+const { createCareerStore } = save_managementModule;
+
 const { createEventBus } = event_busModule;
 
 const { createConfig } = configModule;
@@ -1687,8 +1818,8 @@ let state={name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:cr
 function notify(s){events.emit('ui:notification',{message:s});$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function resetBall(){shotPending=false;ball={x:state.x+Math.sin(state.yaw)*1.3,z:state.z+Math.cos(state.yaw)*1.3,y:.22,vx:0,vz:0,vy:0};gameState.current.ball=ball;goalCooldown=.3}let activeSlot='1',autosaveAccum=0;let match=createMatch(),career=createCareer(),training=createTraining(),keeper={x:0,z:30.9,speed:3.1},homeKeeper={x:0,z:-30.9,speed:3.1},accumulator=0,shotPending=false,lastTouch='home';
 const gameState=createGameState({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch},events);
-let saveStore;try{saveStore=createSaveStore(localStorage,config.save)}catch(e){}
-let mode='career',suspendedCareer=null,menuRoute=null;
+let saveStore;try{const legacyStore=createSaveStore(localStorage,config.save);saveStore=createCareerStore(localStorage,{slots:config.save.slots,legacyStore,validateGame:raw=>decodeGameSave(raw,gameState.current)})}catch(e){}
+let mode='career',suspendedCareer=null,suspendedCareerMeta=null,menuRoute=null,playSeconds=0,careerName='',deleteTarget=null;
 const lastSlotKey='futbol-real-last-slot';
 const settingsStore=createSettingsStore(typeof localStorage==='undefined'?null:localStorage);
 let settings=settingsStore.current,autoScale=settings.scale;
@@ -1736,20 +1867,22 @@ function save(silent=false){
   try{
     if(!saveStore)throw new Error('Storage unavailable');
     Object.assign(gameState.current,{yaw,cameraMode,lastTouch});
-    saveStore.write(activeSlot,gameState.snapshot());
+    saveStore.write(activeSlot,gameState.snapshot(),{name:careerName||state.name,playSeconds,settings});
     try{localStorage.setItem(lastSlotKey,activeSlot)}catch{}
     events.emit('save:written',{slot:activeSlot});
+    if(menuRoute==='load')refreshSaveSlots();
     if(!silent)notify('Partida guardada en este dispositivo.');
   }catch(e){if(!silent)notify('El navegador no permite guardar.')}
 }
 function load(){
   try{
-    const slot=$('slot').value||'1',raw=saveStore?.read(slot);
-    if(!raw)return notify('No hay una partida guardada.');
+    const slot=$('slot').value||'1',item=saveStore?.inspect(slot),raw=saveStore?.read(slot);
+    if(!raw)return notify(item?.status==='corrupt'?'Partida dañada. Importá una copia externa o eliminá este espacio.':'No hay una partida guardada.');
     const data=decodeGameSave(raw,gameState.current);
     gameState.replace(data);mode='career';suspendedCareer=null;
+    if(item.settings){settings=settingsStore.set(item.settings);applySettings()}
     ({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;
-    activeSlot=slot;
+    activeSlot=slot;playSeconds=item.meta.playSeconds;careerName=item.meta.name;
     try{localStorage.setItem(lastSlotKey,slot)}catch{}
     if(scenes.current!=='menu')scenes.transition('menu');
     $('phone').hidden=true;
@@ -1767,7 +1900,7 @@ function begin(){started=true;paused=false;if(scenes.current==='menu')scenes.tra
 function resumeGame(){if(!started)return;scenes.transition('world');if(match.active)scenes.transition('match');else if(training.active)scenes.transition('training');$('start').hidden=true;paused=false;accumulator=0;keys.clear();updateHud()}
 function freshSession(){
   const root={state:{name:'Mateo Fernández',country:'Uruguay',club:'Peñarol',identity:createPlayerProfile(),age:12,x:0,z:10,yaw:Math.PI,energy:100,hunger:0,minutes:480,goals:0,money:500,day:15},ball:{x:0,z:6,y:.22,vx:0,vz:0,vy:0},career:createCareer(),match:createMatch(),training:createTraining(),keeper:{x:0,z:30.9,speed:3.1},homeKeeper:{x:0,z:-30.9,speed:3.1},yaw:0,cameraMode:0,lastTouch:'home'};
-  gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;started=false;autosaveAccum=0;
+  gameState.replace(root);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);cameraMode=settings.camera;started=false;autosaveAccum=0;playSeconds=0;careerName='';
 }
 function openMenu(){
   if(scenes.current==='menu')return;
@@ -1790,7 +1923,7 @@ function menuPanel(route,body,status=''){
 }
 function backMenu(){if(menuRoute){showMenuHome();menuNav.focusFirst()}else if(started)resumeGame()}
 function suspendCareer(){
-  if(mode==='career'&&started){save(true);suspendedCareer=gameState.snapshot();}
+  if(mode==='career'&&started){save(true);suspendedCareer=gameState.snapshot();suspendedCareerMeta={playSeconds,careerName,activeSlot};}
 }
 function temporary(which){
   suspendCareer();freshSession();mode=which;begin();
@@ -1799,11 +1932,11 @@ function temporary(which){
 function restoreCareer(){
   if(!suspendedCareer)return false;
   gameState.replace(suspendedCareer);({state,ball,career,match,training,keeper,homeKeeper,yaw,cameraMode,lastTouch}=gameState.current);
-  suspendedCareer=null;mode='career';started=true;resumeGame();return true;
+  ({playSeconds,careerName,activeSlot}=suspendedCareerMeta);suspendedCareer=null;suspendedCareerMeta=null;mode='career';started=true;resumeGame();return true;
 }
 function latestSlot(){
-  try{const preferred=localStorage.getItem(lastSlotKey);if(preferred&&saveStore?.has(preferred))return preferred}catch{}
-  for(const slot of ['3','2','1'])if(saveStore?.has(slot))return slot;
+  try{const preferred=localStorage.getItem(lastSlotKey);if(preferred&&saveStore?.read(preferred))return preferred}catch{}
+  for(const slot of ['3','2','1'])if(saveStore?.read(slot))return slot;
   return null;
 }
 function handleMenuRoute(route){
@@ -1817,7 +1950,7 @@ function handleMenuRoute(route){
     menuPanel(route,'Empezá a los 12 años. Tu historia continuará en el espacio de guardado que elijas.');
     $('slotRow').hidden=false;$('creatorForm').hidden=false;openCreatorPreview();return;
   }
-  if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;return}
+  if(route==='load'){menuPanel(route,'Seleccioná uno de los tres espacios locales para continuar exactamente donde lo dejaste.');$('slotRow').hidden=false;$('loadForm').hidden=false;refreshSaveSlots();return}
   if(route==='quick'||route==='training'){temporary(route==='quick'?'quick':'free-training');return}
   if(MENU_ROUTES[route].kind==='future'){menuPanel(route,'Esta modalidad requiere infraestructura que se desarrollará en una etapa posterior.',MENU_ROUTES[route].dependency+' · TODAVÍA NO DISPONIBLE');return}
   if(route==='settings'){
@@ -1914,20 +2047,29 @@ for(const type of ['pointerup','pointercancel'])$('playerPreview').addEventListe
 $('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}
   if($('birthDate').value&&ageOn($('birthDate').value)!==12)return $('menuStatus').textContent='La carrera debe comenzar a los 12 años. Revisá la fecha de nacimiento.';
   const profile=readCreator();if(started&&mode==='career')save(true);freshSession();mode='career';suspendedCareer=null;activeSlot=slot;
-  state.identity=profile;state.name=(( $('nameInput').value.trim()||profile.firstName)+($('lastName').value.trim()?' '+profile.lastName:'')).slice(0,40);
-  state.country=profile.country;state.club=profile.formativeClub;career=createCareer(profile);gameState.current.career=career;
+  careerName=$('careerName').value.trim().slice(0,60);state.identity=profile;state.name=(( $('nameInput').value.trim()||profile.firstName)+($('lastName').value.trim()?' '+profile.lastName:'')).slice(0,40);
+  careerName=careerName||state.name;state.country=profile.country;state.club=profile.formativeClub;career=createCareer(profile);gameState.current.career=career;
   state.money={humilde:95,media:500,adinerada:2500}[profile.family.income];begin();save(true)};
-$('load').onclick=load;$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
-bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,bindings:()=>settings.bindings,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)phone(true)});
+$('load').onclick=load;$('slot').onchange=refreshSaveSlots;
+function refreshSaveSlots(){if(!saveStore)return;const items=saveStore.list();$('saveSlots').replaceChildren(...items.map(item=>{const row=document.createElement('div');row.className='save-slot';const date=item.meta?.savedAt?new Date(item.meta.savedAt).toLocaleString('es-AR'):'Guardado anterior';row.textContent=`ESPACIO ${item.slot} · ${item.meta?.name||'Vacío'} · ${item.status==='corrupt'?'DAÑADO':item.status==='recoverable'?'RECUPERABLE':item.status==='empty'?'LIBRE':date} · ${Math.floor((item.meta?.playSeconds||0)/60)} min jugados`;return row}));const chosen=items.find(item=>item.slot===($('slot').value||'1'));$('saveStatus').textContent=chosen?.status==='corrupt'?'Datos dañados: se necesita una copia exportada.':chosen?.status==='recoverable'?'Hay una copia recuperable. Podés cargarla o restaurarla.':chosen?.status==='empty'?'Espacio libre para importar o crear una carrera.':`Último guardado: ${chosen?.meta?.savedAt||'anterior al formato v4'}`;$('saveName').value=chosen?.meta?.name||'';$('recoverSave').disabled=chosen?.status!=='recoverable';$('load').disabled=!['valid','recoverable'].includes(chosen?.status);$('deleteConfirm').hidden=true;deleteTarget=null}
+$('renameSave').onclick=()=>{try{const slot=$('slot').value;const meta=saveStore.rename(slot,$('saveName').value);if(mode==='career'&&started&&activeSlot===slot)careerName=meta.name;refreshSaveSlots();$('menuStatus').textContent='Carrera renombrada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('recoverSave').onclick=()=>{try{saveStore.recover($('slot').value);refreshSaveSlots();$('menuStatus').textContent='Copia restaurada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('deleteSave').onclick=()=>{const slot=$('slot').value;if(!saveStore?.has(slot))return $('menuStatus').textContent='El espacio está vacío.';if(mode==='career'&&started&&activeSlot===slot)return $('menuStatus').textContent='Salí de esta carrera antes de eliminar su partida activa.';deleteTarget=slot;$('deleteQuestion').textContent=`¿Eliminar definitivamente el espacio ${slot}? Esta acción quita también sus copias locales.`;$('deleteConfirm').hidden=false};
+$('cancelDelete').onclick=()=>{$('deleteConfirm').hidden=true;deleteTarget=null};
+$('confirmDelete').onclick=()=>{if(!deleteTarget||deleteTarget!==$('slot').value)return;$('deleteConfirm').hidden=true;try{saveStore.remove(deleteTarget);deleteTarget=null;refreshSaveSlots();$('menuStatus').textContent='Partida eliminada.'}catch(e){$('menuStatus').textContent=e.message}};
+$('exportSave').onclick=()=>{try{const content=saveStore.exportSlot($('slot').value),blob=new Blob([content],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`Futbol-Real-partida-${$('slot').value}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('menuStatus').textContent='Archivo de partida exportado.'}catch(e){$('menuStatus').textContent=e.message}};
+$('importSave').onclick=async()=>{try{const file=$('importFile').files?.[0];if(!file)throw new Error('Elegí un archivo .json');const item=saveStore.importSlot($('slot').value,await file.text());refreshSaveSlots();$('menuStatus').textContent=`Partida importada: ${item.meta.name}.`}catch(e){$('menuStatus').textContent=e.message}};
+$('cam').onclick=camera;$('phoneBtn').onclick=()=>phone(true);$('closePhone').onclick=()=>phone(false);$('reset').onclick=()=>{resetBall();notify('Balón reubicado.')};$('save').onclick=()=>save();document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>showApp(b.dataset.app));
+bindKeyboard(window,keys,{started:()=>started,paused:()=>paused,menuOpen:()=>scenes.current==='menu',openMenu,bindings:()=>settings.bindings,phone,kick,camera,interact,tackle,blur:()=>{touch.x=touch.z=0;touch.run=false;if(started&&!paused)phone(true)}});document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){save(true);if(!paused)phone(true)}});window.addEventListener('pagehide',()=>{if(started)save(true)});
 let lastDraw=-Infinity,drag=null;function lookStart(e){if(!started||paused)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId)}function lookMove(e){if(!drag||drag.id!==e.pointerId)return;yaw-=(e.clientX-drag.x)*.006*settings.sensitivity;pitch=clamp(pitch+(e.clientY-drag.y)*.004*settings.sensitivity,.04,.9);drag.x=e.clientX;drag.y=e.clientY}for(let el of [canvas,$('look')]){el.addEventListener('pointerdown',lookStart);el.addEventListener('pointermove',lookMove);el.addEventListener('pointerup',()=>drag=null);el.addEventListener('pointercancel',()=>drag=null)}
 let padId=null;function padMove(e){if(padId!==e.pointerId)return;let r=$('pad').getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/45,z=(e.clientY-r.top-r.height/2)/45,l=Math.max(1,len(x,z));touch.x=x/l;touch.z=z/l;$('stick').style.transform=`translate(${touch.x*40}px,${touch.z*40}px)`}$('pad').onpointerdown=e=>{padId=e.pointerId;$('pad').setPointerCapture(padId);padMove(e)};$('pad').onpointermove=padMove;$('pad').onpointerup=$('pad').onpointercancel=()=>{padId=null;touch.x=touch.z=0;$('stick').style.transform=''};$('touchKick').onclick=()=>kick();$('touchPass').onclick=()=>kick(7);$('touchTackle').onclick=tackle;$('touchInteract').onclick=interact;$('touchRun').onpointerdown=e=>{touch.run=true;e.currentTarget.setPointerCapture(e.pointerId)};$('touchRun').onpointerup=$('touchRun').onpointercancel=()=>touch.run=false;
 function gamepad(dt){let gp=Array.from(navigator.getGamepads?.()||[]).find(Boolean);gamepadActive=!!gp;if(!gp){prevButtons=[];return {x:0,z:0,run:false}}const wasPaused=paused;let b=gp.buttons.map(v=>v.pressed),pressed=i=>b[i]&&!prevButtons[i],a=i=>Math.abs(gp.axes[i]||0)>settings.deadzone?gp.axes[i]:0;if(scenes.current==='menu'){if(pressed(12)||pressed(14))menuNav.move(-1);if(pressed(13)||pressed(15))menuNav.move(1);if(pressed(0))menuNav.activate();if(pressed(1))menuNav.back();if(pressed(9)&&started)resumeGame();prevButtons=b;return{x:0,z:0,run:false}}if(started){if(pressed(9)){openMenu();}else if(paused){const buttons=[...document.querySelectorAll('#phone button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));let focus=buttons.indexOf(document.activeElement);if(pressed(13))buttons[(focus+1)%buttons.length]?.focus();if(pressed(12))buttons[(focus-1+buttons.length)%buttons.length]?.focus();if(pressed(0))document.activeElement?.click();if(pressed(1))phone(false);}if(pressed(8)&&!paused)startTraining();if(pressed(11)&&!paused)startMatch();if(!paused&&!wasPaused&&!pressed(9)){if(pressed(settings.pad.shoot))kick();if(pressed(settings.pad.pass))kick(7);if(pressed(settings.pad.interact))interact();if(pressed(settings.pad.tackle))tackle();if(pressed(10))camera();yaw-=a(2)*dt*2.5*settings.sensitivity;pitch=clamp(pitch+a(3)*dt*1.5*settings.sensitivity,.04,.9)}}prevButtons=b;return{x:a(0),z:a(1),run:b[7]}}
-function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let physical=state.identity?Math.max(.88,Math.min(1.08,1+(state.identity.height-153)*.003-(state.identity.weight-46)*.002)):1;let speed=(run?5.4:2.85)*(.55+state.energy*.0045)*physical;if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(match.active){autosaveAccum+=dt;if(autosaveAccum>=5){autosaveAccum=0;save(true);}}}
+function simulate(dt,g){let {x,z,run}=movementIntent(keys,touch,g);let l=len(x,z);let physical=state.identity?Math.max(.88,Math.min(1.08,1+(state.identity.height-153)*.003-(state.identity.weight-46)*.002)):1;let speed=(run?5.4:2.85)*(.55+state.energy*.0045)*physical;if(l>.04){x/=Math.max(1,l);z/=Math.max(1,l);let dx=x*Math.cos(yaw)+z*Math.sin(yaw),dz=-x*Math.sin(yaw)+z*Math.cos(yaw);let nx=clamp(state.x+dx*speed*dt,-72,51),nz=clamp(state.z+dz*speed*dt,-48,48);if(!buildings.some(b=>Math.abs(nx-b.x)<b.w/2+.3&&Math.abs(nz-b.z)<b.d/2+.3)){state.x=nx;state.z=nz}state.yaw=Math.atan2(dx,dz);velocity=speed;steps+=dt*speed*3;state.energy=clamp(state.energy-dt*(run?.09:.025)*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);if(len(state.x-ball.x,state.z-ball.z)<.88&&ball.y<.45&&len(ball.vx,ball.vz)<speed+2){ball.x=state.x+dx*.72;ball.z=state.z+dz*.72;ball.vx=dx*speed*.8;ball.vz=dz*speed*.8}}else{velocity=0;state.energy=clamp(state.energy+dt*.02,0,100)}state.hunger=clamp(state.hunger+dt*.028*{easy:.65,normal:1,hard:1.45}[settings.life]*{accesible:.7,realista:1,extrema:1.55}[state.identity?.lifeDifficulty||'realista'],0,100);state.minutes+=dt*.8;kickAnim=Math.max(0,kickAnim-dt);goalCooldown=Math.max(0,goalCooldown-dt);const before={...ball};stepBall(ball,dt);if(training.active||match.active){stepKeeper(keeper,ball,dt);if(keeperSave(before,ball,keeper)){if(training.active&&shotPending){training.saves++;shotPending=false;}lastTouch='away';notify('¡Atajada! Buscá un rincón.');}}const event=advanceMatch(match,ball,state,dt,{easy:2.1,normal:2.8,hard:3.7}[settings.sport]);if(event==='robo'){lastTouch='away';notify('¡Robo de pelota!')}if(event==='fuera de juego'){restartPlay(match.pendingRestart);save(true)}if(event==='compañero')lastTouch='home';if(event==='descanso')notify('Segundo tiempo.');if(event==='final')finishMatch();if(match.active){match.contactCooldown=Math.max(0,(match.contactCooldown||0)-dt);if(match.restartFor==='away'){match.restartTimer=Math.max(0,(match.restartTimer||0)-dt);if(!match.restartTimer){ball.vx=(state.x-ball.x)*.18;ball.vz=-10;ball.vy=.7;match.restartFor=null;match.restartType=null;match.possessionCooldown=1;}}else if(!match.restartFor&&!match.contactCooldown&&!match.pendingRestart){const hit=match.opponents.map((actor,index)=>({actor,index,distance:len(actor.x-state.x,actor.z-state.z)})).sort((a,b)=>a.distance-b.distance)[0];if(hit?.distance<.75&&len(ball.x-state.x,ball.z-state.z)<2.2&&velocity>1.8){match.contactCooldown=2;const foul=adjudicateContact(match,'away-'+hit.index,'away','home',state.x,state.z,velocity+2.8);if(foul){restartPlay(foul);save(true);}}}}if(match.active&&ball.vz<0){const reversed={...ball,z:-ball.z,vz:-ball.vz};const prior={...before,z:-before.z,vz:-before.vz};const mirroredKeeper={...homeKeeper,z:-homeKeeper.z};stepKeeper(mirroredKeeper,reversed,dt);homeKeeper.x=mirroredKeeper.x;if(keeperSave(prior,reversed,mirroredKeeper)){ball.z=-reversed.z;ball.vz=-reversed.vz;ball.vx=reversed.vx;ball.vy=reversed.vy;lastTouch='home';notify('¡Atajó tu arquero!');}}const goal=crossedGoal(before,ball);if(goalCooldown===0&&goal){cancelOffside(match);match.restartFor=null;if(!match.active||goal===1)state.goals++;recordGoal(match,goal);if(training.active&&goal===1&&shotPending){training.goals++;shotPending=false;}if(match.active){state.x=0;state.z=goal===1?19:-19;state.yaw=goal===1?0:Math.PI;resetBall();}goalCooldown=2;events.emit('football:goal',{side:goal});notify('¡GOL!');if(match.active)save(true);ball.vx*=.2;ball.vz*=.2}if(match.active&&!goal){const restart=classifyRestart(ball,lastTouch);if(restart){cancelOffside(match);restartPlay(restart);save(true);}}if(Math.abs(ball.x)>36||Math.abs(ball.z)>47){ball.x=clamp(ball.x,-36,36);ball.z=clamp(ball.z,-47,47);ball.vx=ball.vz=0}if(training.active&&goalCooldown===0&&(Math.abs(ball.z)>33||Math.abs(ball.x)>18)){state.x=0;state.z=20;state.yaw=0;resetBall();}if(tickTraining(training,dt))completeTraining();if(mode==='career'){autosaveAccum+=dt;if(autosaveAccum>=(match.active?5:30)){autosaveAccum=0;save(true);}}}
 
 function render(now){
   const dt=Math.min(config.simulation.maxFrameDelta,(now-last)/1000);last=now;
   const g=gamepad(dt);
-  if(started&&!paused){accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
+  if(started&&!paused){if(mode==='career')playSeconds+=dt;accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
   else accumulator=0;
   if(now-lastDraw>=1000/settings.fps){renderer.drawFrame(now,{...gameState.current,yaw,pitch,cameraMode,steps,velocity,kickAnim});lastDraw=now;}
   if(previewRenderer&&!$('creatorForm').hidden&&['new','solo'].includes(menuRoute))previewRenderer.drawFrame(now,{state:{...state,identity:previewProfile,club:previewProfile.formativeClub,minutes:480},ball,yaw:previewYaw,pitch:0,cameraMode:0,training,match,keeper,homeKeeper,steps:0,velocity:0,kickAnim:0});
@@ -1936,7 +2078,7 @@ function render(now){
 }
 requestAnimationFrame(render);
 // Small diagnostics interface for automated smoke tests, not an online service.
-window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current})};
+window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current,playSeconds,careerName,activeSlot})};
 
 return {};
 })();

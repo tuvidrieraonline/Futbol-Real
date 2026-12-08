@@ -18,6 +18,7 @@ import { createConfig } from '../src/architecture/config.js';
 import { createGameState } from '../src/architecture/game-state.js';
 import { createSceneManager } from '../src/architecture/scene-manager.js';
 import { createSaveStore, decodeGameSave } from '../src/persistence.js';
+import { createCareerStore } from '../src/save-management.js';
 
 test('career starts, training pauses, finishes, saves and loads through UI handlers', () => {
   const storage=new Map(), listeners={}, elements=new Map();
@@ -32,11 +33,11 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
     return elements.get(id);
   }
   const window={addEventListener:(name,fn)=>listeners[name]=fn};
-  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,window,
+  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,window,
     document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
-    localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k)}
+    localStorage:{setItem:(k,v)=>storage.set(k,v),getItem:k=>storage.get(k),removeItem:k=>storage.delete(k)}
   });
   const js=readFileSync(new URL('../src/game.js',import.meta.url),'utf8').replace(/^import .*?;\n/gm,'');
   vm.runInContext(js,context);
@@ -53,7 +54,7 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
   element('closePhone').click();
   vm.runInContext('for(let i=0;i<14401;i++)simulate(STEP,{x:0,z:0,run:false})',context);
   assert.equal(window.futbolReal.snapshot().career.sessions,1);
-  assert.ok(storage.has('futbol-real-v03'));
+  assert.ok(storage.has('futbol-real-v04'));
   element('load').click();
   assert.equal(window.futbolReal.snapshot().career.sessions,1);
   element('match').click();

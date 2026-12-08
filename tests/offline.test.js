@@ -35,10 +35,10 @@ test('bundled HTML actually initializes the existing menu and persists a career'
   const context=vm.createContext({window,document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     performance:{now:()=>0},requestAnimationFrame(){},navigator:{getGamepads:()=>[]},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,
-    localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)}});
+    localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)}});
   vm.runInContext(script,context);
   element('play').click();
   assert.equal(window.futbolReal.snapshot().state.name,'Emi');
   assert.equal(window.futbolReal.snapshot().scene,'world');
-  assert.equal(JSON.parse(storage.get('futbol-real-v03')).version,3);
+  assert.equal(JSON.parse(storage.get('futbol-real-v04')).game.version,3);
 });

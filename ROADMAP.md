@@ -10,8 +10,8 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 | 02 | Menú y espacios de carrera (`ui`, `characters`, `persistence`) | 01 | implementación parcial | Creación y continuación sin pérdida, configuraciones y apariencia persistentes; flujo completo probado en navegador. |
 | 03 | Teclado, mouse, mando y táctil configurables (`input`) | 01 | implementación parcial | Todas las acciones jugables y menús operables, remapeo persistente, detección y pruebas en PC, móvil y tablet. |
 | 04 | Creación integral del futbolista y visor 3D (`player-creator`, `characters`, `render`) | 01, 02 | implementación parcial | Editor de origen con elecciones persistentes y consecuencias, rotación 360°, personaje compartido con el mundo, guardado/migración y verificación visual anatómica en navegador real. |
-| 05 | Pipeline de recursos humanos/urbanos con derechos (`render`, `characters`, `world`) | 01, 04 | pendiente | Assets originales/licenciados, LOD y texturas de alta calidad integrados; inventario de licencias y sustitución de recursos provisionales. |
-| 06 | Anatomía, locomoción, animación y expresiones (`characters`, `render`) | 04, 05 | implementación parcial | Humanos anatómicos con esqueleto, locomoción y expresiones naturales, transiciones y pruebas visuales; los cuerpos geométricos actuales son temporales. |
+| 05 | Persistencia integral (`save-management`, `persistence`, `core`, `ui`) | 01–04 | implementación parcial | Tres carreras, guardado manual/automático, nombres/tiempos, migración, exportación/importación, copias y recuperación; ciclo completo en navegador real aún pendiente. |
+| 06 | Anatomía, locomoción, animación y expresiones (`characters`, `render`) | 04 | implementación parcial | Humanos anatómicos con esqueleto, locomoción y expresiones naturales, transiciones y pruebas visuales; los cuerpos geométricos actuales son temporales. |
 | 07 | Física y colisiones compartidas (`physics`) | 01 | implementación parcial | Paso fijo, balón/cuerpo/postes/redes/terreno, contactos reproducibles y pruebas de conservación y casos extremos. |
 | 08 | Control futbolístico, técnica y balón (`football`, `input`) | 03, 07 | implementación parcial | Pases, centros, remates, regates, controles orientados, desmarques y defensa bajo control individual/colectivo, verificados en partido. |
 | 09 | Compañeros y rivales tácticos (`football`, `ai`) | 08 | implementación parcial | Formaciones, roles y decisiones tácticas contextuales reproducibles; sin jugadores que se queden inactivos. |
@@ -33,7 +33,7 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 | 25 | NPC autónomos con personalidad y memoria (`ai`, `characters`) | 19, 22 | pendiente | Objetivos, agenda, relaciones, estados emocionales y economía individuales que evolucionen sin el usuario. |
 | 26 | Conversaciones libres y eventos IA (`ai`, `ui`) | 24, 25 | pendiente | Diálogo libre coherente, memoria resumida/caché y propuestas de eventos; el motor valida cada cambio de estado sin gastos no autorizados. |
 | 27 | Sonido ambiental, comentarios y cinemáticas (`audio`, `render`) | 04, 06, 17 | pendiente | Audio espacial, mezcla adaptable y cinemáticas dinámicas integradas a decisiones reales, con activos licenciados. |
-| 28 | Luz, clima, materiales PBR y rendimiento visual (`render`, `world`) | 04, 05, 17 | implementación parcial | Ciclo día/noche, clima, sombras/reflejos/PBR, opciones escalables y 60 FPS medidos (hasta 120 si el hardware permite). La luz básica actual no cumple el acabado. |
+| 28 | Pipeline de assets originales/licenciados, luz, clima, materiales PBR y rendimiento visual (`render`, `world`) | 04, 17 | implementación parcial | Inventario de derechos, assets humanos/urbanos, LOD, texturas de alta calidad, ciclo día/noche, clima, sombras/reflejos/PBR, opciones escalables y 60 FPS medidos (hasta 120 si el hardware permite). La luz básica actual no cumple el acabado. |
 | 29 | Vida entera, retiro y generaciones (`life`, `competitions`) | 14, 21, 22, 23 | pendiente | Evolución de 12 años a retiro/vejez, profesión posterior y nuevos talentos con continuidad temporal y guardados verificables. |
 | 30 | Carrera cooperativa con amigos (`multiplayer`) | 01, 13, 29 | pendiente | Invitaciones, sesión compartida y conflictos de progreso resueltos sin duplicar resultados; pruebas de dos clientes. |
 | 31 | Universo persistente online seguro (`multiplayer`, `persistence`) | 25, 30 | pendiente | Servidor autoritativo, cuentas, sincronización y validación de comandos, seguridad, recuperación y pruebas concurrentes. |
@@ -52,7 +52,7 @@ Fuente de alcance: [GDD.md](GDD.md) y [AGENTS.md](AGENTS.md). Este mapa organiza
 | Teléfono y aplicaciones conectadas a la simulación | 24 `ui` y módulos de cada operación, 01 `persistence` |
 | Gráficos humanos/urbanos realistas, día/noche, clima, sonido y cinemáticas | 04–06 y 28 `render/characters`, 17–19 `world`, 27 `audio` |
 | Web primero, teclado/mando/táctil, carrera con amigos, online seguro | 01–03 `architecture/input`, 30–31 `multiplayer` |
-| 60–120 FPS, pantallas, controles, derechos y calidad de entrega | 05, 28 y 32 `render/testing` |
+| 60–120 FPS, pantallas, controles, derechos y calidad de entrega | 28 y 32 `render/testing` |
 
 El progreso real, las pruebas y el siguiente paso de **la etapa solicitada** se registran en `PROGRESS.md`, `TASKS.md` y `TESTING.md`; no avanzar automáticamente a una etapa distinta.
 
@@ -67,3 +67,5 @@ Se integró `src/settings.js` al menú, render, simulación, audio e input. Los 
 ### Ejecución de etapa 04 — creación del futbolista
 
 Se implementó editor extenso y visor WebGL giratorio que comparte `drawHuman` con el mundo, perfil `state.identity` validado, origen económico/familiar y potencial privado con persistencia/migración. La etapa está en **implementación parcial**: falta anatomía/materiales/animación fotorrealista, ciudades iniciales reales, roles de posición, NPC y verificación visual en navegador. El objetivo anterior de render/cámara general permanece distribuido entre las etapas 05, 06 y 28; no se elimina del GDD.
+
+Etapa 05 solicitada el 2026-12-08: el antiguo ítem 05 de assets se incorporó al criterio de 28, sin quitarlo del GDD. El módulo de guardados v4 está integrado; quedan pruebas reales Chrome/Edge y recuperación efectiva frente a cierre abrupto/cupo de almacenamiento.
