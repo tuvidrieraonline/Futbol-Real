@@ -105,3 +105,12 @@
 - [x] Progresión física derivada de edad/condición y visible en teléfono; poses de vida vinculadas a acciones reales, salto visual con teclado/mando/táctil, corrección de pies para muestreo de terreno.
 - [ ] Sustituir cuerpo procedural por modelos humanos anatómicos originales/licenciados, ropa con deformación real, cabello, expresiones faciales complejas y animación capturada/retargeting. El resultado actual todavía parece un modelo provisional.
 - [ ] Resolver colisiones/altura de salto y locomoción con pendientes/obstáculos; prueba visual en GPU y mandos físicos, rendimiento con 22 personajes.
+
+## Etapa 08 — controles y cámaras (2026-12-09)
+
+- [x] Reasignación de movimiento, salto, carrera, interacciones y acciones de fútbol por teclado; botones estándar por Gamepad API; sensibilidad y zona muerta radial persistentes, dispositivos activos e indicaciones correspondientes.
+- [x] Primera persona, tercera persona, seguimiento elevado y libre; FOV y colisión de tercera/libre contra edificios; visor libre sin mover jugador y sin guardar estado visual duplicado.
+- [x] Joystick táctil real, botones contextuales, cambio de entrada durante carrera y pruebas de navegador con teclado, táctil emulado y mando virtual de Gamepad API.
+- [ ] Verificar PlayStation/Xbox/otros mandos físicos, teléfonos y tablets reales, vibración y mapeos no estándar. Ajustar iconos de botón según identificación exacta y diseño final.
+- [ ] Salto físico con colisión/verticalidad y control de objetos variados; actualmente el salto es una pose visual y se puede empujar/rematar la pelota. El perfil de conducción permanece contrato hasta etapa 20, sin simular un vehículo.
+- [ ] Seguir refinando cámaras para interiores y geometría de recursos GLTF importados; la colisión actual emplea las huellas urbanas provisionales.

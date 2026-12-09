@@ -54,3 +54,7 @@ El perfil editable y validado reside únicamente en `state.identity` mediante `s
 ## Estado de etapa 07 (2026-12-09)
 
 `src/graphics/human-rig.js` contiene un rig humano original procedural con SkinnedMesh, 17 huesos y clips compartidos. `src/physical-development.js` deriva cuerpo por edad y condición desde el perfil persistente, sin duplicar datos. `src/graphics/human-preview.js` reutiliza el rig del mundo; WebGL 1 conserva el maniquí anterior. Ninguna malla procedural actual equivale a humano fotorrealista; registrar falta de activos anatómicos/ropa/cabello de calidad final, expresiones completas y hardware real.
+
+## Estado de etapa 08 (2026-12-09)
+
+`src/input.js` normaliza teclado, táctil y Gamepad API mediante intenciones; `src/camera.js` calcula la vista compartida WebGL 1/2. El perfil `CONTROL_PROFILES.driving` documenta una interfaz futura, no conducción implementada. `src/settings.js` mantiene la misma clave v2 y añade remapeo de movimiento/salto/cámara/carrera y FOV. Cámara libre es solo visual y no modifica la carrera; colisiones de cámara usan huellas de edificios provisionales. El navegador verificó emulación táctil y mando virtual, no mandos físicos ni tablet/teléfono real. El salto no tiene física vertical. No declarar etapa completa hasta resolver esos pendientes.

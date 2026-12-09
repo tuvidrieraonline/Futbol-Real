@@ -106,6 +106,8 @@ button:disabled { opacity: .54; cursor: default; }
   display: none; grid-template-columns: repeat(2, 58px); gap: 8px;
 }
 .touch button { min-height: 55px; border-radius: 50%; touch-action: none; }
+.touch #stick { pointer-events: none; }
+body:not(.football-controls) #touchTackle,body.football-controls #touchInteract { display: none; }
 #look { position: fixed; top: 27%; right: 0; width: 46%; height: 34%; touch-action: none; }
 #toast {
   position: fixed; top: 22%; left: 50%; z-index: 10; max-width: min(90vw, 400px);

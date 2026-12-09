@@ -57,3 +57,7 @@ El render WebGL 1 fue evaluado y preservado. Ruta Three.js WebGL 2 nueva integra
 ## 2026-12-09 — etapa 07 (implementación parcial)
 
 Rig `SkinnedMesh` de 17 huesos y malla original procedural con peso/blend, clips de caminar/correr/frenar/girar/saltar/sentarse/descansar/hablar/rematar, transición con `AnimationMixer`, rasgos faciales simples y tres ropas. Derivación determinista de altura/peso/músculo desde edad y fitness, sin perder guardados v4. El editor WebGL 2, el mundo, dos NPC y todos los actores del partido comparten la fábrica; WebGL 1 usa el maniquí anterior. Pruebas unitarias e integración de UI añadidas. Falta evaluar rendimiento en GPU real y reemplazar geometría/animación provisional por arte de calidad final.
+
+## 2026-12-09 — etapa 08 (implementación parcial)
+
+Se conservó el estado de carrera y controles existentes. `input.js` normaliza pad con zona muerta radial, identifica PS/Xbox/genérico y combina teclado, mouse, Gamepad API y táctil sin replicar simulación. Se amplió el remapeo persistente v2 (incluye movimiento, salto/carrera, cámara y FOV), se añadieron cámara libre, poses compartidas WebGL 1/2 y colisiones con edificios; joystick y controles contextuales móviles. Pruebas unitarias, integración, HTML offline y Chromium verifican teclado, interfaz y emulación táctil/mando por API sin errores. Faltan hardware real, salto físico, conducción y colisión de modelos urbanos completos; no marcar etapa completada.

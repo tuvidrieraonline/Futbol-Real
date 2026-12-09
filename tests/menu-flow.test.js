@@ -13,7 +13,8 @@ import { createAudioSystem } from '../src/audio.js';
 import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from '../src/settings.js';
 import { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
-import { createInputState, movementIntent, bindKeyboard } from '../src/input.js';
+import { createInputState, movementIntent, bindKeyboard, createDeviceTracker, readGamepad, gamepadKind } from '../src/input.js';
+import { CAMERA_NAMES, cameraPose, createFreeCamera } from '../src/camera.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
 import { createConfig } from '../src/architecture/config.js';
 import { createGameState } from '../src/architecture/game-state.js';
@@ -42,7 +43,7 @@ function openGame(storage) {
   for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createDeviceTracker,readGamepad,gamepadKind,CAMERA_NAMES,cameraPose,createFreeCamera,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
@@ -390,4 +391,31 @@ test('stage 07 creator viewport does not suppress world drawing after starting c
   el('route-new').click();el('play').click();
   const frames=g.run('let worldFrames=0;renderer.drawFrame=()=>worldFrames++;render(100);worldFrames');
   assert.ok(frames>0);
+});
+
+test('stage 08 camera mode, FOV and free movement leave the career state unchanged',()=>{
+  const g=openGame(new Map()),el=g.element;
+  el('play').click();
+  g.run('camera();camera();camera()');
+  assert.equal(g.snapshot().cameraMode,3);
+  const x=g.snapshot().state.x,z=g.snapshot().state.z;
+  g.run("keys.add('KeyW');last=0;render(50)");
+  assert.equal(g.snapshot().state.x,x);assert.equal(g.snapshot().state.z,z);
+  assert.ok(g.run('freeCamera.position.z')!==z);
+  const view=g.run('cameraPose({state,yaw,pitch,cameraMode,fov:90,free:freeCamera.position,buildings})');
+  assert.equal(view.fov,90);
+  g.run("openMenu();handleMenuRoute('settings')");el('cameraFov').value='80';el('cameraSetting').value='1';el('settingsApply').click();
+  assert.equal(g.run('settings.fov'),80);assert.equal(g.snapshot().cameraMode,1);
+});
+
+test('stage 08 remapped controller and keyboard jump change active device and pose',()=>{
+  const g=openGame(new Map()),el=g.element;
+  el('play').click();
+  g.run("settings={...settings,bindings:{...settings.bindings,jump:'KeyL'},pad:{...settings.pad,jump:5}}");
+  g.listeners.keydown({code:'KeyL',target:{matches:()=>false},repeat:false,preventDefault(){}});
+  assert.equal(g.run('animationCue.kind'),'jump');assert.equal(g.run('devices.active'),'keyboard');
+  g.run('animationCue=null');
+  g.run("navigator.getGamepads=()=>[{id:'Xbox Wireless Controller',buttons:Array.from({length:16},(_,i)=>({pressed:i===5})),axes:[0,0,0,0]}];gamepad(.016)");
+  assert.equal(g.run('devices.active'),'xbox');assert.equal(g.run('animationCue.kind'),'jump');
+  g.run('navigator.getGamepads=()=>[];gamepad(.016)');assert.equal(g.run('devices.active'),'keyboard');
 });

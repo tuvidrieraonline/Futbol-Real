@@ -33,3 +33,5 @@
 - 2026-12-08 — etapa 06 parcial: Three.js PBR WebGL 2 conectado a la simulación con sombras PCF, luz de entorno PMREM, textura/normal/AO procedural, ACES, MSAA, instancias espaciales, LOD de esferas y cargador GLTF/GLB meshopt. Escena de materiales junto a la cancha; WebGL 1 conservado, HTML offline empaquetado con esbuild. Humanos y recursos siguen provisionales.
 
 - 2026-12-09 — etapa 07 parcial: rig humano skinned de 17 huesos, clips mezclados y expresiones simples, perfil físico derivado de edad/fitness, ropa intercambiable, apoyo de pies con muestreador y uso común en editor, mundo y partido. Entrada visual de salto con J, L1 y táctil; acciones de vida disparan poses. Mannequin legacy para WebGL 1; arte procedural provisional.
+
+- 2026-12-09 — etapa 08 parcial: entrada normalizada de teclado, táctil y Gamepad API, zona muerta radial, detección y rótulos de dispositivo, remapeo ampliado, cámara libre, FOV persistente y poses de cámara compartidas con colisión de edificios en WebGL 1/2. Joystick y acciones táctiles contextuales; pruebas automatizadas y navegador con SwiftShader, sin mando físico.

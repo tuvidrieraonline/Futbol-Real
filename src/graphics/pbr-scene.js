@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createHumanRig } from './human-rig.js';
+import { cameraPose } from '../camera.js';
 import { buildWorld } from '../world.js';
 
 // Rendering reads the simulation snapshot. This module never advances the simulation.
@@ -91,9 +92,8 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
     renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);camera.aspect=width/height;camera.far=distance+8;camera.updateProjectionMatrix();
     const hour=(state.minutes%1440)/60,day=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);
     sun.intensity=.18+1.7*day;ambient.intensity=.25+.7*day;scene.background.setRGB(.025+.59*day,.05+.62*day,.11+.62*day);scene.fog.color.copy(scene.background);
-    if(cameraMode===1){camera.position.set(state.x,1.48,state.z);camera.lookAt(state.x-Math.sin(yaw)*8,1.48-Math.sin(pitch)*5,state.z-Math.cos(yaw)*8)}
-    else if(cameraMode===2){camera.position.set(state.x+9,12,state.z+12);camera.lookAt(state.x,0,state.z)}
-    else{camera.position.set(state.x+Math.sin(yaw)*5.7,1.6+Math.sin(pitch)*6,state.z+Math.cos(yaw)*5.7);camera.lookAt(state.x,.95,state.z)}
+    const view=snapshot.view||cameraPose({state,yaw,pitch,cameraMode,buildings});
+    camera.fov=view.fov;camera.position.set(...view.eye);camera.lookAt(...view.target);camera.updateProjectionMatrix();
     sun.position.set(state.x-40,75,state.z+35);sun.target.position.set(state.x,0,state.z);sun.target.updateMatrixWorld();
     for(const item of instances){const d=Math.hypot(item.x-camera.position.x,item.z-camera.position.z),inRange=d<distance+20,lod=item.farMesh&&d>(quality.shadowSize>=1024?65:35);item.mesh.visible=inRange&&!lod;if(item.farMesh)item.farMesh.visible=inRange&&!!lod;}
     for(const {node,entry} of buildingMeshes)node.visible=Math.hypot(entry.x-camera.position.x,entry.z-camera.position.z)<Math.min(distance,entry.distance);

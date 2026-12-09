@@ -65,3 +65,7 @@ Ejecutá `npm ci` antes de `npm start`: `index.html` usa import map local para T
 ## Etapa 07: personajes animados experimentales
 
 La ruta WebGL 2 comparte un rig skinned de 17 huesos en el creador, el barrio y el partido. Las poses de caminar, correr, girar, saltar, sentarse, descansar y hablar son clips originales programáticos. El perfil de altura/peso cambia visualmente con edad y condición. El material y la anatomía siguen siendo provisionales; en WebGL 1 permanece el maniquí anterior. Teclado J, L1 del mando o «Saltar» táctil activan la animación visual; no hay todavía colisión vertical de salto.
+
+## Etapa 08: controles y cámaras
+
+En partida: WASD (reasignable) para moverte, Shift para correr, J para saltar visualmente, arrastrar para mirar y C para alternar tercera persona, primera persona, seguimiento elevado y cámara libre. En cámara libre, WASD o joystick mueven el visor y U/O cambian su altura, sin mover al futbolista. Las opciones de controles permiten reasignar teclas/botones, zona muerta, sensibilidad y campo de visión. En móvil se usa joystick y botones de acciones; el dispositivo activo se indica en el HUD. El mando requiere que el navegador exponga la Gamepad API. El perfil de conducción queda pendiente de vehículos.

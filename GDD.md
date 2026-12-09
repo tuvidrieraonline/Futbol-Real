@@ -45,3 +45,7 @@ Ruta WebGL 2 con sombreado metallic-roughness, textura y mapa normal/oclusión p
 ## Etapa 07: cuerpo y movimiento
 
 Un perfil creado a los 12 años alimenta el mismo esqueleto con pesos de piel en visor, ciudad y partido. El cuerpo visual deriva altura, peso y musculatura de edad/condición; vestimenta club, entrenamiento y casual usa materiales distintos. Las poses de movimiento, vida diaria, salto y remate se mezclan sin cambiar reglas del juego. Los detalles faciales y la geometría anatómica actuales son provisionales; el objetivo de humanos fotorrealistas con animación capturada, ropa/cabello de alta fidelidad y adaptación completa al terreno sigue vigente.
+
+## Etapa 08: controles y cámaras
+
+La carrera usa una capa compartida de intención de movimiento, adaptadores de teclado, Gamepad API y táctil, con cambio de dispositivo activo y guía contextual. Las teclas y botones jugables se reasignan; la sensibilidad, zona muerta radial y campo visual se guardan por dispositivo. Las cámaras primera persona, tercera persona, seguimiento elevado y libre son compartidas por WebGL 1 y 2; la cámara evita las huellas sólidas de edificios. El joystick virtual mueve al jugador, salvo en cámara libre que mueve el visor; acciones táctiles corresponden al contexto. Los perfiles de exploración/fútbol/menú tienen acciones reales; conducción queda como contrato hasta existir vehículos en etapa 20. Apuntar/rematar/pasar y empujar la pelota reutilizan fútbol/física existentes. La altura de salto actual es animación visual, no movimiento físico ni control de vehículos.

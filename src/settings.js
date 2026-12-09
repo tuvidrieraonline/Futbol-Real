@@ -8,13 +8,13 @@ export const DEFAULT_SETTINGS=Object.freeze({
   preset:'medium',scale:1,distance:100,fps:60,master:50,effects:100,
   camera:0,sport:'normal',life:'normal',duration:180,speed:1,
   language:'es',motion:'auto',contrast:false,hud:true,
-  sensitivity:1,deadzone:.17,vibration:true,
-  bindings:{shoot:'Space',pass:'KeyQ',tackle:'KeyF',interact:'KeyE',camera:'KeyC',phone:'KeyM'},
-  pad:{shoot:1,pass:0,tackle:2,interact:3}
+  sensitivity:1,deadzone:.17,vibration:true,fov:60,
+  bindings:{shoot:'Space',pass:'KeyQ',tackle:'KeyF',interact:'KeyE',camera:'KeyC',phone:'KeyM',jump:'KeyJ',run:'ShiftLeft',up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},
+  pad:{shoot:1,pass:0,tackle:2,interact:3,jump:4,camera:10,run:7}
 });
 const allowed={preset:['auto','low','medium','high','ultra','custom'],sport:['easy','normal','hard'],life:['easy','normal','hard'],motion:['auto','reduced','full'],language:['es']};
-const numbers={scale:[.5,2],distance:[40,220],fps:[30,120],master:[0,100],effects:[0,100],camera:[0,2],duration:[60,600],speed:[.5,2],sensitivity:[.2,3],deadzone:[.05,.5]};
-const KEYS=['Space','KeyQ','KeyF','KeyE','KeyC','KeyM','KeyR','KeyT','KeyG','KeyV','KeyB','KeyN','KeyP','KeyL','Enter','ShiftRight'];
+const numbers={scale:[.5,2],distance:[40,220],fps:[30,120],master:[0,100],effects:[0,100],camera:[0,3],duration:[60,600],speed:[.5,2],sensitivity:[.2,3],deadzone:[.05,.5],fov:[45,100]};
+const KEYS=['Space','KeyQ','KeyF','KeyE','KeyC','KeyM','KeyJ','KeyW','KeyS','KeyA','KeyD','KeyR','KeyT','KeyG','KeyV','KeyB','KeyN','KeyP','KeyL','KeyI','KeyK','KeyU','KeyO','Enter','ShiftLeft','ShiftRight','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 export const KEY_CHOICES=Object.freeze(KEYS);
 const actions=Object.keys(DEFAULT_SETTINGS.bindings),padActions=Object.keys(DEFAULT_SETTINGS.pad);
 export function validateSettings(raw){
@@ -27,8 +27,11 @@ export function validateSettings(raw){
   const bindings={...result.bindings};
   for(const action of actions)if(KEYS.includes(raw.bindings?.[action]))bindings[action]=raw.bindings[action];
   if(new Set(Object.values(bindings)).size===actions.length)result.bindings=bindings;
+  else if(raw.bindings){ // Older saves can remap one action without new defaults; preserve valid custom entries.
+    for(const action of actions)if(KEYS.includes(raw.bindings[action])&&!Object.values(result.bindings).includes(raw.bindings[action]))result.bindings[action]=raw.bindings[action];
+  }
   const pad={...result.pad};
-  for(const action of padActions)if(Number.isInteger(raw.pad?.[action])&&raw.pad[action]>=0&&raw.pad[action]<=3)pad[action]=raw.pad[action];
+  for(const action of padActions)if(Number.isInteger(raw.pad?.[action])&&raw.pad[action]>=0&&raw.pad[action]<=15)pad[action]=raw.pad[action];
   if(new Set(Object.values(pad)).size===padActions.length)result.pad=pad;
   return result;
 }
@@ -53,5 +56,5 @@ export function supportedSettings(){return Object.freeze({
   audio:['master volume','effects volume'],
   game:['camera','opponent speed','needs rate','match duration','simulation speed'],
   interface:['Spanish','reduced motion','high contrast','HUD visibility'],
-  input:['keyboard actions','gamepad face buttons','look sensitivity','stick deadzone','supported gamepad vibration']
+  input:['keyboard movement/actions','gamepad actions','look sensitivity','stick deadzone','supported gamepad vibration','camera field of view']
 })}

@@ -110,5 +110,5 @@ export function decodeSave(raw, defaultState, defaultBall) {
   career.seasonHistory = Array.isArray(data.career?.seasonHistory)
     ? data.career.seasonHistory.slice(-100).filter(item => Number.isInteger(item?.number) && Array.isArray(item?.table))
     : [];
-  return {state,ball,career,yaw:Number.isFinite(data.yaw)?data.yaw:0,cameraMode:[0,1,2].includes(data.cameraMode)?data.cameraMode:0};
+  return {state,ball,career,yaw:Number.isFinite(data.yaw)?data.yaw:0,cameraMode:[0,1,2,3].includes(data.cameraMode)?data.cameraMode:0};
 }

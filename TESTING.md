@@ -164,3 +164,18 @@ Pruebas Node específicas: esqueleto de 17 huesos y mallas `SkinnedMesh` con pes
 `npm run check`, `npm test` (70/70), `npm run build` y `npm run smoke` pasaron. Primera prueba Chromium headless SwiftShader con HTML offline: el editor informó 17 huesos y el mundo creó un actor skinned; sin errores de consola. Se detectó que el mundo quedaba sin nuevos fotogramas tras confirmar el editor: la condición de dibujo dependía del formulario oculto por el menú y no de la escena actual. Se corrigió para dibujar siempre al salir del menú y se añadió una regresión automatizada.
 
 Segunda pasada en Chromium headless con `file://dist/Futbol-Real.html`: editor WebGL 2 con 17 huesos, mundo con dos actores y personaje de 17 huesos/8 mallas skinned, salto `J` con pose `jump` observada, partido activo con cinco actores cargados de forma progresiva. Cero `pageerror` y cero `console.error`. Evidencia visual: `docs/characters-creator-canvas.jpg`, `docs/characters-world.jpg` y `docs/characters-match.jpg`. Las capturas muestran anatomía estilizada y geometría provisional; **no cumple** fotorrealismo. La lectura puntual del mundo fue ~7 FPS con SwiftShader por CPU; no extrapolar a GPU. No se probó mando físico, GPU real, pendiente del terreno ni presencia simultánea de 22 personajes.
+
+## 2026-12-09 — etapa 08, controles y cámaras
+
+`npm run check`, `npm test` (75/75), `npm run build` y `npm run smoke` pasaron. Nuevas pruebas unitarias: zona muerta radial, identificación Xbox/PlayStation/genérico, cambio de dispositivo activo, remapeo/migración de preferencias, FOV, cámara tercera/primera/seguimiento/libre, colisión con huellas de edificios y cámara libre que no altera el estado del jugador. Integración DOM: teclado y mando remapeados disparan el salto; menú y ajustes guardan FOV y modo; regresión de carrera, partido y guardados completa. Se corrigió la prioridad de clasificación de Xbox Wireless Controller, que antes coincidía con el texto genérico de PlayStation.
+
+Chromium headless `file://dist/Futbol-Real.html`, WebGL 2 con SwiftShader CPU:
+
+| Ruta/dispositivo | Acción y resultado observado | Alcance |
+| --- | --- | --- |
+| Teclado y mouse de navegador | Crear carrera, alternar tres veces hasta cámara libre; mover con W no movió al futbolista (x=0,z=10); guía del visor cambió. FOV 85°/primera persona guardados y restaurados tras recarga. | Navegador real con GPU de software; `docs/controls-camera-free.jpg`. |
+| Pantalla táctil emulada a 390×844 | Joystick visible y arrastre táctil CDP movió x de 0 a ~0,86; HUD pasó a «Pantalla táctil» y botón Saltar activó pose `jump`. | Emulación Chromium, no teléfono ni tablet físicos; `docs/controls-touch.jpg`. |
+| Gamepad API con objeto virtual Xbox | Botón L1/LB provocó salto y HUD mostró iconografía Xbox. | API simulada dentro de Chromium; no se conectó un mando físico. |
+| Consola | Cero `pageerror` y cero `console.error` en las tres pasadas finales. | Capturas con geometría de mundo/personajes provisionales; velocidad SwiftShader variable, sin medición de GPU real. |
+
+**Sin verificar físicamente:** mandos PlayStation, Xbox y otros joystick, teléfono/tablet reales, vibración, asignaciones no estándar, colisión de cámara con modelos GLTF importados. El salto es animación, sin colisión vertical; no existe conducción. La etapa permanece **implementación parcial**.
