@@ -156,3 +156,11 @@ Se instaló temporalmente un Chromium headless gratuito, separado del repositori
 | Ultra | PCF 2048 | ambiente más fuerte, anisotropía 8 | contornos más nítidos; misma geometría provisional | ~1 ambas |
 
 El HTML final minificado (~792 KB) se abrió nuevamente con Chromium headless `file://`: WebGL 2 disponible, nueva carrera iniciada, escena `world`, cero errores de página/consola. Este es un navegador real con GPU emulada por CPU; no acredita rendimiento de hardware.
+
+## 2026-12-09 — etapa 07
+
+Pruebas Node específicas: esqueleto de 17 huesos y mallas `SkinnedMesh` con pesos normalizados, rotación real de huesos al caminar, clips de correr/acelerar/frenar/girar/saltar/sentarse/descansar/hablar/rematar, vestimenta y evolución física, pie con muestreador de terreno. Integración DOM: acciones de escuela/familia/descanso disparan poses, salto táctil y guardado anterior sin cambios de esquema. El visor y el mundo usan la misma fábrica PBR.
+
+`npm run check`, `npm test` (70/70), `npm run build` y `npm run smoke` pasaron. Primera prueba Chromium headless SwiftShader con HTML offline: el editor informó 17 huesos y el mundo creó un actor skinned; sin errores de consola. Se detectó que el mundo quedaba sin nuevos fotogramas tras confirmar el editor: la condición de dibujo dependía del formulario oculto por el menú y no de la escena actual. Se corrigió para dibujar siempre al salir del menú y se añadió una regresión automatizada.
+
+Segunda pasada en Chromium headless con `file://dist/Futbol-Real.html`: editor WebGL 2 con 17 huesos, mundo con dos actores y personaje de 17 huesos/8 mallas skinned, salto `J` con pose `jump` observada, partido activo con cinco actores cargados de forma progresiva. Cero `pageerror` y cero `console.error`. Evidencia visual: `docs/characters-creator-canvas.jpg`, `docs/characters-world.jpg` y `docs/characters-match.jpg`. Las capturas muestran anatomía estilizada y geometría provisional; **no cumple** fotorrealismo. La lectura puntual del mundo fue ~7 FPS con SwiftShader por CPU; no extrapolar a GPU. No se probó mando físico, GPU real, pendiente del terreno ni presencia simultánea de 22 personajes.

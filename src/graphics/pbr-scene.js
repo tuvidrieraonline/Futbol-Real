@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { drawHuman } from '../characters.js';
+import { createHumanRig } from './human-rig.js';
 import { buildWorld } from '../world.js';
 
 // Rendering reads the simulation snapshot. This module never advances the simulation.
@@ -64,14 +64,20 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   const reference=new THREE.Group(),samples=[{name:'piel',color:[.69,.48,.34],metalness:0,roughness:.82},{name:'césped',color:[.22,.36,.15],metalness:0,roughness:.94},{name:'cerámica',color:[.48,.52,.54],metalness:.02,roughness:.25},{name:'metal',color:[.55,.57,.59],metalness:.9,roughness:.24}];
   samples.forEach((sample,i)=>{const mat=material(sample.color,'sphere').clone();mat.metalness=sample.metalness;mat.roughness=sample.roughness;const ball=new THREE.Mesh(sphere,mat);ball.position.set(-7+i*1.7,.75,0);ball.scale.set(1.15,1.15,1.15);ball.castShadow=true;ball.receiveShadow=true;ball.name='Material '+sample.name;reference.add(ball)});
   scene.add(reference);
-  const dynamic=[],playerRoot=new THREE.Group();scene.add(playerRoot);
+  const dynamic=[],actors=new Map(),actorPositions=new Map();let renderPaused=false,lastCueId=0,newActorsFrame=0;
+  function human(id,x,z,y,phase,moving,player,state,kickAnim,now,activity=''){
+    if(id!=='player'){const p=new THREE.Vector3(x,1,z).project(camera);if(p.z< -1||p.z>1||Math.abs(p.x)>1.3||Math.abs(p.y)>1.4)return}
+    let rig=actors.get(id);if(!rig){if(newActorsFrame>=2)return;newActorsFrame++;rig=createHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival');scene.add(rig.group);actors.set(id,rig)}
+    const previous=actorPositions.get(id),elapsed=previous?Math.max(.016,(now-previous.now)/1000):0,dx=previous?x-previous.x:0,dz=previous?z-previous.z:0;actorPositions.set(id,{x,z,now});
+    const actualSpeed=player?phase:elapsed?Math.min(6,Math.hypot(dx,dz)/elapsed):0;const facing=!player&&actualSpeed>.4?Math.atan2(dx,dz):y;
+    rig.group.visible=true;rig.update({now,x,z,yaw:facing,speed:moving?actualSpeed:0,identity:player?state.identity||{}:undefined,team:player?state.club:'Rival',age:player?state.age||12:20,fitness:player?state.fitness||40:40,activity,kick:player&&kickAnim>0,paused:renderPaused});
+  }
   function dynamicMesh(index,shape,color){let mesh=dynamic[index];const geom=shape==='sphere'?sphere:cube,mat=material(color,shape);
     if(!mesh){mesh=new THREE.Mesh(geom,mat);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);dynamic[index]=mesh}
     if(mesh.geometry!==geom)mesh.geometry=geom;if(mesh.material!==mat)mesh.material=mat;mesh.visible=true;return mesh;
   }
   let cursor=0,frames=0,fpsStart=performance.now(),loadCount=0;
   function part(shape,matrix,color){const mesh=dynamicMesh(cursor++,shape,color);mesh.matrixAutoUpdate=false;mesh.matrix.fromArray(matrix);mesh.matrixWorldNeedsUpdate=true;}
-  function human(x,z,y,phase,moving,player,state,kickAnim){drawHuman(x,z,y,phase,moving,player,state,kickAnim,{draw:part,model:(x,y,z,sx,sy,sz,ry=0,rx=0)=>{const o=new THREE.Object3D();o.position.set(x,y,z);o.rotation.set(rx,ry,0);o.scale.set(sx,sy,sz);o.updateMatrix();return o.matrix.elements},sphere:'sphere',cube:'cube',white:[.91,.92,.87],black:[.07,.08,.08]})}
   const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
   async function loadModel(item){const entry=typeof item==='string'?manifest.find(v=>v.id===item):validateAssetManifest([item])[0];if(!entry)throw new Error('Modelo no registrado');
     const data=await loader.loadAsync(entry.url,progress=>{loadCount=progress.total?progress.loaded/progress.total:0});
@@ -80,7 +86,7 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   // Start model requests after first paint. Absent files do not block gameplay.
   let queued=manifest.slice();
   function drawFrame(now,snapshot){
-    const {state,ball,yaw,pitch,cameraMode,training,match,keeper,homeKeeper,steps,velocity,kickAnim}=snapshot;
+    const {state,ball,yaw,pitch,cameraMode,training,match,keeper,homeKeeper,steps,velocity,kickAnim,animationCue,paused}=snapshot;
     const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight),dpr=Math.min(3,(globalThis.devicePixelRatio||1)*ratio);
     renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);camera.aspect=width/height;camera.far=distance+8;camera.updateProjectionMatrix();
     const hour=(state.minutes%1440)/60,day=clamp((hour-5)/2,0,1)*clamp((20-hour)/2,0,1);
@@ -91,13 +97,14 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
     sun.position.set(state.x-40,75,state.z+35);sun.target.position.set(state.x,0,state.z);sun.target.updateMatrixWorld();
     for(const item of instances){const d=Math.hypot(item.x-camera.position.x,item.z-camera.position.z),inRange=d<distance+20,lod=item.farMesh&&d>(quality.shadowSize>=1024?65:35);item.mesh.visible=inRange&&!lod;if(item.farMesh)item.farMesh.visible=inRange&&!!lod;}
     for(const {node,entry} of buildingMeshes)node.visible=Math.hypot(entry.x-camera.position.x,entry.z-camera.position.z)<Math.min(distance,entry.distance);
-    reference.visible=referenceVisible;cursor=0;
-    if(cameraMode!==1)human(state.x,state.z,state.yaw,steps,velocity>0,true,state,kickAnim);
+    renderPaused=!!paused;reference.visible=referenceVisible;cursor=0;newActorsFrame=0;camera.updateMatrixWorld();for(const rig of actors.values())rig.group.visible=false;
+    const freshCue=!renderPaused&&animationCue&&animationCue.id!==lastCueId;if(freshCue)lastCueId=animationCue.id;const cue=!renderPaused&&animationCue&&(animationCue.until>now||freshCue)?animationCue.kind:'';
+    if(cameraMode!==1)human('player',state.x,state.z,state.yaw,velocity,velocity>0,true,{...state,fitness:snapshot.career?.fitness},kickAnim,now,cue);
     const shadow=new THREE.Matrix4().makeScale(.75,.025,.55).setPosition(state.x,.035,state.z);part('sphere',shadow.elements,[.15,.22,.11]);
     const football=new THREE.Matrix4().makeScale(.88,.88,.88).setPosition(ball.x,ball.y,ball.z);part('sphere',football.elements,[.91,.92,.87]);
-    if(training.active||match.active)human(keeper.x,keeper.z,Math.PI,now*.006,true,false,state,kickAnim);
-    if(match.active){human(homeKeeper.x,homeKeeper.z,0,now*.006,true,true,state,kickAnim);for(const opponent of match.opponents)human(opponent.x,opponent.z,Math.PI,now*.006,true,false,state,kickAnim);for(const mate of match.teammates)human(mate.x,mate.z,0,now*.006,true,true,state,kickAnim)}
-    human(-12,-10,.5,0,false,false,state,kickAnim);human(13,7,-.5,0,false,false,state,kickAnim);
+    if(training.active||match.active)human('awayKeeper',keeper.x,keeper.z,Math.PI,3,true,false,state,0,now);
+    if(match.active){human('homeKeeper',homeKeeper.x,homeKeeper.z,0,3,true,true,state,0,now);match.opponents.forEach((opponent,i)=>human('opponent'+i,opponent.x,opponent.z,Math.PI,3,true,false,state,0,now));match.teammates.forEach((mate,i)=>human('teammate'+i,mate.x,mate.z,0,3,true,true,state,0,now))}
+    human('npc1',-12,-10,.5,0,false,false,state,0,now);human('npc2',13,7,-.5,0,false,false,state,0,now);
     for(let i=cursor;i<dynamic.length;i++)dynamic[i].visible=false;
     renderer.render(scene,camera);
     if(queued.length){const next=queued.shift();loadModel(next).catch(error=>{console.warn('Modelo no cargado',next.id,error.message)})}
@@ -105,5 +112,5 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   }
   function setQuality(preset){quality=graphicsProfile(preset);renderer.shadowMap.enabled=quality.shadows;sun.castShadow=quality.shadows;if(quality.shadowSize){sun.shadow.mapSize.set(quality.shadowSize,quality.shadowSize);sun.shadow.map?.dispose();sun.shadow.map=null}for(const mat of materialCache.values())mat.envMapIntensity=quality.environment;for(const t of Object.values(texture))t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),quality.anisotropy)}
   setQuality('medium');
-  return {drawFrame,buildings,setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');ratio=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');distance=value},setQuality,setReferenceVisible(value){referenceVisible=!!value},loadModel,get loadProgress(){return loadCount},dispose(){renderer.dispose();environment.dispose();for(const item of instances){item.mesh.dispose();item.farMesh?.dispose()}for(const mat of materialCache.values())mat.dispose();for(const t of Object.values(texture))t.dispose()}};
+  return {drawFrame,buildings,characterDiagnostics(){const player=actors.get('player');return {backend:'WebGL2 PBR',actors:actors.size,playerBones:player?.skeleton.bones.length||0,playerPose:player?.state||null,skinnedMeshes:player?.group.children.filter(child=>child.isSkinnedMesh).length||0}},setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');ratio=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');distance=value},setQuality,setReferenceVisible(value){referenceVisible=!!value},loadModel,get loadProgress(){return loadCount},dispose(){renderer.dispose();environment.dispose();for(const item of instances){item.mesh.dispose();item.farMesh?.dispose()}for(const rig of actors.values())rig.dispose();for(const mat of materialCache.values())mat.dispose();for(const t of Object.values(texture))t.dispose()}};
 }

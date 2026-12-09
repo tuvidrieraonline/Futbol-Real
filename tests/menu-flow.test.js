@@ -375,3 +375,19 @@ test('stage 05 UI: create, autosave, mid-match reload, finish once, rename, expo
   el('deleteSave').click();el('confirmDelete').click();
   assert.equal(storage.has('futbol-real-v04-2'),false);
 });
+
+test('stage 07 life actions and input cues connect character poses without changing career save schema',()=>{
+  const g=openGame(new Map()),el=g.element;el('play').click();
+  el('touchJump').click();assert.equal(g.run('animationCue.kind'),'jump');
+  el('life-school').click();assert.equal(g.run('animationCue.kind'),'sit');
+  el('life-family').click();assert.equal(g.run('animationCue.kind'),'talk');
+  el('life-rest').click();assert.equal(g.run('animationCue.kind'),'rest');
+  assert.equal(g.snapshot().career.family>50,true);
+});
+
+test('stage 07 creator viewport does not suppress world drawing after starting career',()=>{
+  const g=openGame(new Map()),el=g.element;
+  el('route-new').click();el('play').click();
+  const frames=g.run('let worldFrames=0;renderer.drawFrame=()=>worldFrames++;render(100);worldFrames');
+  assert.ok(frames>0);
+});

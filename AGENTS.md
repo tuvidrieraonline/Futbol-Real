@@ -50,3 +50,7 @@ El perfil editable y validado reside únicamente en `state.identity` mediante `s
 ## Estado de etapa 06 (2026-12-08)
 
 `src/graphics/pbr-scene.js` es la ruta PBR WebGL 2 con Three.js; `src/render.js` sigue siendo compatibilidad WebGL 1 y editor provisional. No inferir fotorrealismo, FPS, reflejos de pantalla ni SSAO de la existencia de shaders o pruebas Node. Los humanos geométricos y la ciudad ficticia requieren assets originales/licenciados y revisión visual. El HTML offline incorpora Three.js mediante build local; la ejecución fuente requiere `npm ci` e import map. `TESTING.md` separa pruebas reales y simuladas.
+
+## Estado de etapa 07 (2026-12-09)
+
+`src/graphics/human-rig.js` contiene un rig humano original procedural con SkinnedMesh, 17 huesos y clips compartidos. `src/physical-development.js` deriva cuerpo por edad y condición desde el perfil persistente, sin duplicar datos. `src/graphics/human-preview.js` reutiliza el rig del mundo; WebGL 1 conserva el maniquí anterior. Ninguna malla procedural actual equivale a humano fotorrealista; registrar falta de activos anatómicos/ropa/cabello de calidad final, expresiones completas y hardware real.

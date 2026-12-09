@@ -8,7 +8,7 @@ export function movementIntent(keys,touch,pad){
     run:keys.has('ShiftLeft')||keys.has('ShiftRight')||touch.run||pad.run
   };
 }
-export function bindKeyboard(target,keys,{started,paused,menuOpen=()=>false,openMenu=()=>{},bindings=()=>({shoot:'Space',pass:'KeyQ',tackle:'KeyF',interact:'KeyE',camera:'KeyC',phone:'KeyM'}),phone,kick,camera,interact,tackle,blur}){
+export function bindKeyboard(target,keys,{started,paused,menuOpen=()=>false,openMenu=()=>{},bindings=()=>({shoot:'Space',pass:'KeyQ',tackle:'KeyF',interact:'KeyE',camera:'KeyC',phone:'KeyM'}),phone,kick,camera,interact,tackle,jump=()=>{},blur}){
   target.addEventListener('keydown',event=>{
     if(!started()||menuOpen()||event.target.matches('input,select'))return;
     const code=event.code;
@@ -24,6 +24,7 @@ export function bindKeyboard(target,keys,{started,paused,menuOpen=()=>false,open
     if(code===map.camera)camera();
     if(code===map.interact)interact();
     if(code===map.tackle)tackle();
+    if(code==='KeyJ')jump();
   });
   target.addEventListener('keyup',event=>keys.delete(event.code));
   target.addEventListener('blur',()=>{keys.clear();blur()});

@@ -41,3 +41,7 @@ Tres espacios locales independientes con nombre de carrera, fecha y tiempo jugad
 ## Etapa 06: motor visual
 
 Ruta WebGL 2 con sombreado metallic-roughness, textura y mapa normal/oclusión procedural, luz de entorno filtrada, sombra solar y antialiasing MSAA; perfiles de coste visual y escena material de referencia junto a la cancha. GLTF/GLB y mallas meshopt son admitidos por el cargador, bajo manifiesto local de recursos. Los recursos procedurales y personajes articulados actuales son provisionales. Pendientes: texturas y modelos humanos/urbanos de calidad final con derechos, SSAO de pantalla, reflejos locales precisos, texturas KTX2 y medición en dispositivos.
+
+## Etapa 07: cuerpo y movimiento
+
+Un perfil creado a los 12 años alimenta el mismo esqueleto con pesos de piel en visor, ciudad y partido. El cuerpo visual deriva altura, peso y musculatura de edad/condición; vestimenta club, entrenamiento y casual usa materiales distintos. Las poses de movimiento, vida diaria, salto y remate se mezclan sin cambiar reglas del juego. Los detalles faciales y la geometría anatómica actuales son provisionales; el objetivo de humanos fotorrealistas con animación capturada, ropa/cabello de alta fidelidad y adaptación completa al terreno sigue vigente.

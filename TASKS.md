@@ -98,3 +98,10 @@
 - [x] Cargador GLTF/GLB con decodificación meshopt, manifiesto local validado, carga asíncrona y build HTML autónomo.
 - [ ] Verificar en navegador real render PBR, consola, perfil bajo/medio/alto/ultra, capturas comparativas y FPS por dispositivo; Chromium local incompleto.
 - [ ] Incorporar modelos humanos y urbanos originales/licenciados, materiales de alta resolución, animación, texturas comprimidas KTX2 con transcoder offline, AO de pantalla y reflejos locales; sustituir geometría provisional.
+
+## Etapa 07 — personajes humanos
+
+- [x] Esqueleto humano procedural original, pesos de piel y clips combinables; reutilización en editor, mundo y fútbol WebGL 2 con ropa/colores del perfil.
+- [x] Progresión física derivada de edad/condición y visible en teléfono; poses de vida vinculadas a acciones reales, salto visual con teclado/mando/táctil, corrección de pies para muestreo de terreno.
+- [ ] Sustituir cuerpo procedural por modelos humanos anatómicos originales/licenciados, ropa con deformación real, cabello, expresiones faciales complejas y animación capturada/retargeting. El resultado actual todavía parece un modelo provisional.
+- [ ] Resolver colisiones/altura de salto y locomoción con pendientes/obstáculos; prueba visual en GPU y mandos físicos, rendimiento con 22 personajes.

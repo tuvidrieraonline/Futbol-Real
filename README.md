@@ -61,3 +61,7 @@ Ver [requisitos recuperados](docs/VISION.md) y [próximas etapas](docs/ROADMAP.m
 ## Etapa 06: render PBR experimental
 
 Ejecutá `npm ci` antes de `npm start`: `index.html` usa import map local para Three.js. `npm run build` crea `dist/Futbol-Real.html` con todas las dependencias embebidas y se abre sin instalar nada. En WebGL 2 se usa `src/graphics/pbr-scene.js`; en otros navegadores sigue disponible el render WebGL 1. El barrio, los humanos y las texturas son provisionales. Comparación y límites medidos: [docs/graphics-stage06.md](docs/graphics-stage06.md).
+
+## Etapa 07: personajes animados experimentales
+
+La ruta WebGL 2 comparte un rig skinned de 17 huesos en el creador, el barrio y el partido. Las poses de caminar, correr, girar, saltar, sentarse, descansar y hablar son clips originales programáticos. El perfil de altura/peso cambia visualmente con edad y condición. El material y la anatomía siguen siendo provisionales; en WebGL 1 permanece el maniquí anterior. Teclado J, L1 del mando o «Saltar» táctil activan la animación visual; no hay todavía colisión vertical de salto.
