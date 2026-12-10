@@ -30,6 +30,7 @@ test('packaged human has a skin, UVs and real morph position streams for every e
   }
   assert.ok(body.extras.targetNames.includes('Age12'));
   assert.ok(body.extras.targetNames.includes('Age70'));
+  for(const phase of ['child','young','old'])assert.ok(body.extras.targetNames.includes('caucasian-male-'+phase));
   for (const name of ['Jersey3D','Shorts3D','Boots3D']) {
     const node=gltf.nodes.find(node=>node.name?.startsWith(name));
     assert.ok(node?.skin!==undefined && node.mesh!==undefined, `${name} must be a separate skinned mesh`);

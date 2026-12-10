@@ -14,7 +14,7 @@ export function loadHumanModel(url=globalThis.__FR_HUMAN_GLB__||'assets/models/m
   if(pending)return pending;
   pending=new GLTFLoader().loadAsync(url).then(gltf=>{
     const body=gltf.scene.getObjectByName('body_1')||gltf.scene.getObjectByName('body')||gltf.scene.getObjectByProperty('isSkinnedMesh',true);
-    if(!body?.isSkinnedMesh||body.skeleton.bones.length<40||!body.morphTargetDictionary?.Age12)throw Error('GLB humano inválido');
+    if(!body?.isSkinnedMesh||body.skeleton.bones.length<40||!body.morphTargetDictionary?.['caucasian-male-child'])throw Error('GLB humano inválido');
     template=gltf;generation++;loadError=null;return template;
   }).catch(error=>{loadError=String(error.message||error);pending=null;throw error});
   return pending;
@@ -41,15 +41,19 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
   function setAppearance(profile=identity,team=club,age=12,fitness=40){
     const physical=deriveBodyProfile(profile,age,fitness),morphs=profile?.morphs||{};
     const aging=ageMorphWeights(age);
-    ageMorph=aging.Age12;
-    for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
+    ageMorph=aging['caucasian-male-child'];
+    for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))
+      part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name.startsWith('caucasian-male-')||name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
     // Eye meshes lack facial morph targets: follow the changing eye sockets.
     for(const {node,position} of eyeAnchors){
       node.position.copy(position);
-      node.position.y-=.065*aging.Age12+.035*aging.Age70;
-      node.position.z-=.015+.035*aging.Age70;
+      const side=node.name.includes('r-eye')?1:-1;
+      node.position.x+=side*(.0038*aging['caucasian-male-child']+.0015*(aging['caucasian-male-young']+aging['caucasian-male-old']));
+      node.position.y+=-.2947*aging['caucasian-male-child']+.0938*aging['caucasian-male-young']+.0571*aging['caucasian-male-old'];
+      node.position.z+=-.0067*aging['caucasian-male-child']+.0059*aging['caucasian-male-young']-.003*aging['caucasian-male-old'];
     }
-    heightScale=physical.height/(166*(1-.14*ageMorph));
+    const modelHeight=135.65*aging['caucasian-male-child']+174.813*aging['caucasian-male-young']+171.824*aging['caucasian-male-old'];
+    heightScale=physical.height/modelHeight;
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
     group.scale.set(width,heightScale,width);
     group.traverse(node=>{if(!node.isMesh)return;for(const mat of (Array.isArray(node.material)?node.material:[node.material])){
@@ -72,7 +76,7 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     if(!paused)mixer.update(delta);
     if(lastAppearance!==JSON.stringify([profile,team,age,fitness]))setAppearance(profile,team,age,fitness);
     const terrain=typeof groundHeight==='function'?groundHeight:()=>Number(groundHeight)||0;
-    group.position.set(x,terrain(x,z)+y+heightScale*(.82-.115*ageMorph),z);group.rotation.y=yaw;
+    group.position.set(x,terrain(x,z)+y+heightScale*.82,z);group.rotation.y=yaw;
     group.updateMatrixWorld(true);
     for(const side of ['l','r']){const foot=bones['foot_'+side];if(!foot)continue;const world=foot.getWorldPosition(new THREE.Vector3()),surface=terrain(world.x,world.z);foot.rotation.x=clamp((surface-world.y)*.4,-.15,.15)}
     if(target==='jump'&&activity==='jump')group.position.y+=.28*Math.sin(Math.PI*clamp(actions.jump.time/.65,0,1));

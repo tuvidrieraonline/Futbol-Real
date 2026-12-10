@@ -149,3 +149,6 @@
 - Sustituir morphs procedimentales y base adulta por topología/anatomía juvenil y envejecimiento esculpidos con referencias humanas autorizadas.
 - Resolver cabello volumétrico, prendas con holgura y skinning de hombros/rodillas; validar caminata, carrera, giro y remate.
 - Medir continuidad de guardados con cumpleaños y evolución de aspecto en sesiones largas.
+
+- Comparar las cinco edades con el nuevo morph macro CC0 en primer plano y perfil; corregir ojos, cuello, hombros, pecho, prendas y pelo.
+- Adaptar o esculpir variantes anatómicas para rostros/géneros diversos sin depender de un único target caucásico masculino.

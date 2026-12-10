@@ -33,12 +33,12 @@ with sync_playwright() as playwright:
         page.locator('#previewAge').evaluate(
             "(element, value) => { element.value=value; element.dispatchEvent(new Event('input',{bubbles:true})); }", str(years))
         page.wait_for_function(
-            "(years) => Number(document.querySelector('#previewAge').value) === years && window.futbolReal.graphics().creator.morphWeights.Age70 !== undefined",
+            "(years) => Number(document.querySelector('#previewAge').value) === years && window.futbolReal.graphics().creator.morphWeights['caucasian-male-old'] !== undefined",
             arg=years)
         page.wait_for_timeout(400)
         page.locator('#playerPreview').screenshot(path=str(OUT / f'edad-{years}.png'))
         age_signatures.append(page.evaluate(
-            "() => [window.futbolReal.graphics().creator.morphWeights.Age12, window.futbolReal.graphics().creator.morphWeights.Age70, window.futbolReal.graphics().creator.morphWeights['chin-width-incr']]"))
+            "() => [window.futbolReal.graphics().creator.morphWeights['caucasian-male-child'], window.futbolReal.graphics().creator.morphWeights['caucasian-male-young'], window.futbolReal.graphics().creator.morphWeights['caucasian-male-old']]"))
     assert len({tuple(row) for row in age_signatures}) == 5, age_signatures
     page.locator('#previewAge').evaluate(
         "(element) => { element.value='12'; element.dispatchEvent(new Event('input',{bubbles:true})); }")

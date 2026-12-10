@@ -65,3 +65,5 @@ La entrega prioriza un único jugador con editor y carrera persistente. Su camis
 ## Personaje y envejecimiento 06.1
 
 El editor permite inspeccionar cada año entre 12 y 80 sin alterar la edad inicial de la carrera, que sigue siendo 12. La apariencia del personaje en el mundo y partido deriva de la edad y perfil persistidos. Objetivo pendiente: anatomía juvenil y envejecimiento modelado profesionalmente, microdetalle de piel, pelo y ropa con deformación convincente. Pensamiento y conducta de NPC mediante IA requieren una arquitectura de simulación verificable; no forman parte de esta entrega visual.
+
+La primera persona seleccionada usa una mezcla continua de objetivos anatómicos MakeHuman niño, adulto joven y mayor, en un rig único. La preview no convierte la carrera juvenil en un adulto; el aspecto se deriva de la edad al jugar. Ropa, cabello, expresiones y textura requieren trabajo artístico adicional.

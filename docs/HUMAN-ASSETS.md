@@ -45,3 +45,7 @@ El mismo GLB se instancia con perfiles reproducibles derivados de ID para los ac
 ## Primera entrega juvenil, 2026-12-10
 
 El GLB integra texturas procedurales originales para microdetalle de piel, trama de camiseta/short y pelo, además de superficies separadas `Jersey3D`, `Shorts3D`, `Boots3D` con pesos skinned y mallas de iris/pupila. Es una variante básica de cada prenda, no un catálogo. La camiseta se recortó a manga corta y se suavizó el frente tras revisión visual. El peinado aún tiene silueta de cuero cabelludo/gorra; los mapas no aportan el detalle de piel, ojos y telas necesario para la referencia. Las imágenes/video en `docs/youth-visual` proceden de `file://dist/Futbol-Real.html`. La licencia de las texturas y las geometrías añadidas es original del proyecto; la base HM08 se mantiene CC0. No se incorporaron recursos propietarios.
+
+## Macro targets de edad, 2026-12-10
+
+Se añadieron `caucasian-male-{child,young,old}.target.gz` desde `src/mpfb/data/targets/macrodetails` de MakeHuman Community / MPFB2, commit fijo `3dd4b202ab5c2f1ac47e391d89302e0258ca3803`, bajo los mismos términos CC0 de los datos gráficos citados arriba. Tienen índices HM08 compatibles y el script Blender los incluye como shape keys en cuerpo, pelo y prendas. En runtime se mezclan sin copiar modelos de FC ni GTA. La selección de un solo fenotipo masculino es una limitación del primer personaje, no cobertura final del editor.

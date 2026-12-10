@@ -70,3 +70,5 @@ El GLB offline incluye microtexturas empaquetadas, iris/pupila y mallas esquelé
 ## Estado 06.1 — progresión de edad (2026-12-10)
 
 La vista previa usa una escala anual de 12 a 80 y el personaje compartido aplica morphs interpolados desde la edad de carrera. La base MakeHuman, los morphs de edad procedimentales, pelo y prendas siguen siendo provisionales; no validar la calidad FC 27 sin inspección visual de frente, perfil y movimiento en GPU real.
+
+Los morphs oficiales CC0 `caucasian-male-child/young/old` ahora definen edad 12–80. La compensación ocular es provisional y debe revisarse en capturas de CI; la etapa continúa parcial.

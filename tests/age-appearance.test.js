@@ -12,8 +12,9 @@ test('every preview year from 12 to 80 changes the same mesh morph influences',(
     if(previous)assert.notDeepEqual(weights,previous,'geometry must change at age '+age);
     previous=weights;
   }
-  assert.equal(ageMorphWeights(12).Age12,1);
-  assert.equal(ageMorphWeights(80).Age70,1);
+  assert.ok(ageMorphWeights(12)['caucasian-male-child']>.5);
+  assert.equal(ageMorphWeights(20)['caucasian-male-young'],1);
+  assert.equal(ageMorphWeights(80)['caucasian-male-old'],1);
   assert.deepEqual(ageMorphWeights(90),ageMorphWeights(80));
 });
 

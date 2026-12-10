@@ -59,3 +59,5 @@
 - Carrera, HUD y carga de guardados: límite de edad ampliado de 60 a 80.
 
 - Se ajustó el anclaje ocular a los morphs de edad y se quitó un parpadeo artificial de la malla ocular.
+
+- Se integraron objetivos anatómicos CC0 originales MakeHuman de niño, adulto joven y mayor al GLB y a la ropa esquelética. La interpolación anual reemplaza las deformaciones sintéticas de edad en runtime.
