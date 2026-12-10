@@ -73,3 +73,5 @@ En partida: WASD (reasignable) para moverte, Shift para correr, J para saltar vi
 ## Primer juvenil visual — etapa 06.1 parcial
 
 [Descargar HTML autocontenido](dist/Futbol-Real.html) para abrirlo con doble clic en Chrome/Edge. [Video del editor y cancha](docs/youth-visual/editor-y-cancha.webm) · [Frente antes](docs/youth-visual/frente-antes.png) · [Frente después](docs/youth-visual/frente-despues.png) · [Perfil](docs/youth-visual/perfil.png). Los archivos se generaron desde el propio HTML offline en Chromium headless; se verificó la conservación de nariz, mentón y torso al reabrir la carrera. Aspecto provisional; etapa abierta.
+
+Comparación de la misma vista del canvas: [rostro antes](docs/youth-visual/rostro-antes.png) · [rostro después](docs/youth-visual/rostro-despues.png) · [rostro de perfil](docs/youth-visual/rostro-perfil.png).
