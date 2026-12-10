@@ -31,7 +31,7 @@ with sync_playwright() as playwright:
                          ('Hombros y torso','60')]:
         page.locator('[data-morph="' + label + '"]').evaluate(
             "(element, value) => { element.value=value; element.dispatchEvent(new Event('input',{bubbles:true})); }", value)
-    page.wait_for_function("window.futbolReal.graphics().creator.morphWeights['nose-volume-incr'] > .89")
+    page.wait_for_function("window.futbolReal.graphics().creator.morphWeights['nose-volume-incr'] > .89 && window.futbolReal.graphics().creator.morphWeights['chin-width-incr'] > .69 && window.futbolReal.graphics().creator.morphWeights['torso-scale-horiz-incr'] > .59", timeout=15000)
     metrics = page.evaluate("window.futbolReal.graphics().creator")
     assert metrics['playerBones'] >= 40 and metrics['morphWeights']['chin-width-incr'] > .69
     assert metrics['morphWeights']['torso-scale-horiz-incr'] > .59
