@@ -189,3 +189,5 @@ Segunda pasada en Chromium headless tras incorporar cuero cabelludo: 7 mallas es
 ## 2026-12-10 — etapa 06.1, identidades secundarias
 
 `node --test tests/npc-appearance.test.js`: 3/3. Comprobó reproducibilidad, separación del protagonista aun en compañeros y arquero local, y mezcla acotada de morphs con dos progenitores. `node --check` de los módulos modificados: aprobado. La observación de 22 jugadores simultáneos, GPU real y guardado de familiares permanece pendiente.
+
+GitHub Actions ejecución 48569870635: 79 pruebas aprobadas, 0 fallidas; `npm ci`, `npm run check`, `npm run build`, `npm run smoke` y publicación del HTML terminaron correctamente. El commit del archivo autónomo es `cb86b19a`. Esta ejecución comprueba compilación y rutas HTTP, no aspecto de los NPC ni rendimiento en dispositivo físico.

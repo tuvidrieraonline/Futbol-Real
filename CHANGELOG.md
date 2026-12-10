@@ -44,3 +44,5 @@
 - Cuero cabelludo 3D esqueletizado y deformable a partir de la topología HM08, con color del perfil. Se actualizó el HTML offline y la captura.
 
 - 2026-12-10 — etapa 06.1: perfiles secundarios reproducibles por actor, contrato de herencia visual y corrección de compañeros/arquero que copiaban el aspecto del protagonista; tres pruebas Node. Arte y genealogía completos pendientes.
+
+- Verificación de perfiles secundarios: 79/79 pruebas remotas, build offline y smoke HTTP; HTML regenerado en `cb86b19a` después del cambio de código `4ccc7503`.

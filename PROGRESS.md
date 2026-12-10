@@ -71,3 +71,5 @@ La siguiente iteración sumó una malla de cuero cabelludo esqueletizada procede
 ## 2026-12-10 — etapa 06.1, perfiles secundarios
 
 Se corrigió la asignación visual de compañeros y arquero local, que antes reutilizaban `state.identity`. El render WebGL 2 deriva rasgos estables del ID para cada actor no protagonista mediante `src/npc-appearance.js`, con malla MakeHuman compartida. Hay contrato de dos progenitores para mezclar rasgos sin segundo estado de carrera. Tres pruebas dirigidas pasaron en Node y los módulos pasaron comprobación sintáctica. Faltan observación simultánea de 22 actores en GPU real, más recursos y familiares persistentes. Estado parcial.
+
+Validación remota de esta iteración: GitHub Actions [48569870635](https://github.com/tuvidrieraonline/Futbol-Real/actions/runs/48569870635) aprobó 79/79 pruebas, `npm run check`, `npm run build` y `npm run smoke`. Código y documentación: commit `4ccc7503e0f17fbc69e7f5563e0ec6876c2d132b`; HTML offline regenerado: `cb86b19a30be4065e4768b39d0fe54613f24052c`. No se realizó observación visual ni medición de FPS en GPU real.
