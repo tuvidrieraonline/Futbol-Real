@@ -46,3 +46,5 @@
 - 2026-12-10 — etapa 06.1: perfiles secundarios reproducibles por actor, contrato de herencia visual y corrección de compañeros/arquero que copiaban el aspecto del protagonista; tres pruebas Node. Arte y genealogía completos pendientes.
 
 - Verificación de perfiles secundarios: 79/79 pruebas remotas, build offline y smoke HTTP; HTML regenerado en `cb86b19a` después del cambio de código `4ccc7503`.
+
+- 2026-12-10 — 06.1 parcial: exportador de piel, tela y pelo con texturas integradas, ojos con iris/pupila y ropa esquelética separada; vista de editor ampliada y manga corta. Capturas antes/después, perfil, cancha y video WebM del HTML offline mediante Chromium/SwiftShader. Persistencia de tres morphs verificada tras cerrar y reabrir. Arte todavía provisional, sin cierre de etapa.
