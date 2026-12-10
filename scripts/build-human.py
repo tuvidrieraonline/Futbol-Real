@@ -156,10 +156,21 @@ def garment(name, mat, include, offset, keep_morphs):
             cloth.shape_key_remove(key)
     for key in cloth.data.shape_keys.key_blocks:
         for i, vertex in enumerate(cloth.data.vertices):
-            key.data[i].co += vertex.normal * offset
+            co = key.data[i].co
+            co += vertex.normal * offset
+            if name == 'Jersey3D':
+                # Tailor a loose front panel across the adolescent chest.
+                # The anatomical base has defined pectorals that should not
+                # print through fabric. Fade the correction at the seams.
+                x, y, z = co
+                if .27 < z < .57 and abs(x) < .27 and y < -.06:
+                    fade_z = min(1, (z-.27)/.055, (.57-z)/.055)
+                    fade_x = min(1, (.27-abs(x))/.055)
+                    weight = max(0, min(fade_z, fade_x))
+                    co.y = y * (1-weight) + max(y, -.107) * weight
     return cloth
 
-jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .67, .009,
+jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .48 and (abs(p[0]) < .27 or p[2] > .34), .009,
     {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperarm-scale-horiz-incr', 'r-upperarm-scale-horiz-incr'})
 shorts3d = garment('Shorts3D', shorts, lambda p: -.36 < p[2] < .11 and abs(p[0]) < .47, .012,
     {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperleg-fat-incr', 'r-upperleg-fat-incr'})
