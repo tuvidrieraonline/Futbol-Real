@@ -65,3 +65,5 @@ Se conservó el estado de carrera y controles existentes. `input.js` normaliza p
 ## 2026-12-10 — etapa 06.1 parcial
 
 Pipeline Blender HM08 CC0 y GLB de 5,3 MB con UV, 53 huesos, 20 deformaciones MakeHuman más dos deformaciones de edad originales. Editor, mundo, partido y HTML offline comparten la malla. Se corrigió el doble giro de ejes del OBJ. Chromium headless SwiftShader cargó 53 huesos/22 deformaciones, aplicó `nose-volume-incr=0.95` y recuperó el parámetro después de guardar y recargar. El aspecto sigue provisional según `docs/HUMAN-ASSETS.md`.
+
+La siguiente iteración sumó una malla de cuero cabelludo esqueletizada procedente de la misma topología corporal y color de pelo persistente. Sigue provisional.

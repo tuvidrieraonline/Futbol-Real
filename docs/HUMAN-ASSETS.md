@@ -1,6 +1,6 @@
 # Etapa 06.1 — inventario verificable de personas 3D
 
-Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal es una malla anatómica MakeHuman HM08 CC0 importada como GLB con UV, piel esquelética y deformaciones reales. El aspecto observado sigue siendo provisional. El personaje aparece sin cabello y con materiales planos. La forma juvenil y senil es una primera deformación geométrica original pendiente de validación anatómica. No alcanza el objetivo visual definitivo.
+Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal es una malla anatómica MakeHuman HM08 CC0 importada como GLB con UV, piel esquelética y deformaciones reales. El aspecto observado sigue siendo provisional. El personaje usa una primera malla de cuero cabelludo derivada de la topología anatómica, todavía provisional, y materiales planos. La forma juvenil y senil es una primera deformación geométrica original pendiente de validación anatómica. No alcanza el objetivo visual definitivo.
 
 ## Procedencia y licencia
 
@@ -17,7 +17,7 @@ Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal 
 | Deformaciones de edad propias | 2 | desarrollo validado de 12 años a vejez |
 | Huesos del rig | 53 | animaciones de cuerpo y rostro |
 | Rostros predefinidos | 0 | 100 |
-| Peinados 3D | 0 | 100 |
+| Peinados 3D | 1 malla de cuero cabelludo provisional | 100 |
 | Texturas de piel | 0 | 40 tonos |
 | Colores seleccionables de piel | 4 materiales | 40 |
 | Colores seleccionables de cabello | 4 datos de perfil, sin malla de pelo | 40 |
@@ -30,7 +30,7 @@ Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal 
 | Clips originales de movimiento compartidos en runtime | 11 | 20 estilos |
 | Expresiones faciales deformables | 0 | 50 |
 
-Los materiales asignados por zonas de la piel no cuentan como ropa confeccionada. Los cuatro colores de pelo son datos persistentes sin representación 3D. La ruta WebGL 1 recurre al rig geométrico anterior. No declarar estas carencias resueltas por la UI.
+Los materiales asignados por zonas de la piel no cuentan como ropa confeccionada. Los cuatro colores de pelo afectan la malla de cuero cabelludo. Las variantes largo y medio aún requieren geometrías distintas. La ruta WebGL 1 recurre al rig geométrico anterior. No declarar estas carencias resueltas por la UI.
 
 ## Reproducción
 

@@ -40,3 +40,5 @@
 
 - Integración MakeHuman HM08 CC0 mediante Blender con UV, 53 huesos, 20 targets originales y dos targets de edad originales. Corregida orientación y reducida exportación a 5,3 MB.
 - Editor de controles anatómicos, rotación, zoom, iluminación y previsualización de edad, persistencia de los parámetros en carrera y carga de la malla en partido/mundo. HTML sin instalación actualizado.
+
+- Cuero cabelludo 3D esqueletizado y deformable a partir de la topología HM08, con color del perfil. Se actualizó el HTML offline y la captura.

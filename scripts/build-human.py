@@ -4,6 +4,7 @@ Run: blender -b -t 2 --python scripts/build-human.py
 No MPFB source code is executed or bundled. Each target is kept as a glTF morph.
 """
 import bpy
+import bmesh
 import gzip
 import json
 from math import pi
@@ -114,6 +115,23 @@ for polygon in body.data.polygons:
     x = abs(sum(body.data.vertices[i].co.x for i in polygon.vertices)/len(polygon.vertices))
     polygon.material_index = 3 if z < -.67 else 2 if -.35 < z < .05 and x < .42 else 1 if .08 < z < .57 and x < .41 else 0
 
+# A conforming scalp from the anatomical topology. This is a development
+# placeholder for licensed strand cards, but is an actual skinned 3D mesh.
+hair = body.copy()
+hair.data = body.data.copy()
+hair.name = 'HairCap'
+bpy.context.collection.objects.link(hair)
+hair.data.materials.clear()
+hair.data.materials.append(material('Hair', (.11, .075, .052), .72))
+scalp = bmesh.new()
+scalp.from_mesh(hair.data)
+bmesh.ops.delete(scalp, geom=[face for face in scalp.faces
+    if sum(vertex.co.z for vertex in face.verts) / len(face.verts) < .76], context='FACES')
+scalp.to_mesh(hair.data)
+scalp.free()
+hair.data.update()
+hair.modifiers.new('Hair volume', 'SOLIDIFY').thickness = .005
+
 for eye_name in ('helper-l-eye', 'helper-r-eye'):
     eye = bpy.data.objects[eye_name]
     eye.name = eye_name.replace('helper-', 'Eye ')
@@ -123,7 +141,7 @@ for eye_name in ('helper-l-eye', 'helper-r-eye'):
     eye.modifiers.new('Follow head', 'ARMATURE').object = rig
 
 bpy.ops.object.select_all(action='DESELECT')
-for obj in (rig, body, bpy.data.objects['Eye l-eye'], bpy.data.objects['Eye r-eye']):
+for obj in (rig, body, hair, bpy.data.objects['Eye l-eye'], bpy.data.objects['Eye r-eye']):
     obj.select_set(True)
 OUT.parent.mkdir(parents=True, exist_ok=True)
 bpy.ops.export_scene.gltf(filepath=str(OUT), export_format='GLB', use_selection=True,

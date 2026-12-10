@@ -30,4 +30,6 @@ test('packaged human has a skin, UVs and real morph position streams for every e
   }
   assert.ok(body.extras.targetNames.includes('Age12'));
   assert.ok(body.extras.targetNames.includes('Age70'));
+  const scalp = gltf.nodes.find(node => node.name === 'HairCap');
+  assert.ok(scalp && scalp.skin !== undefined && scalp.mesh !== undefined);
 });

@@ -21,6 +21,7 @@ export function loadHumanModel(url=globalThis.__FR_HUMAN_GLB__||'assets/models/m
 
 const MAP={hips:'pelvis',spine:'spine_02',chest:'spine_03',neck:'neck_01',leftThigh:'thigh_l',rightThigh:'thigh_r',leftShin:'calf_l',rightShin:'calf_r',leftFoot:'foot_l',rightFoot:'foot_r',leftArm:'upperarm_l',rightArm:'upperarm_r',leftForearm:'lowerarm_l',rightForearm:'lowerarm_r',leftHand:'hand_l',rightHand:'hand_r'};
 const SKIN={clara:0xc99f83,media:0xa66f52,'trigueña':0x784934,oscura:0x452c22};
+const HAIR={negro:0x17130f,castaño:0x38251b,rubio:0x93734a,pelirrojo:0x773e29};
 const SHIRTS={'Peñarol':0xd4ad27,Nacional:0xe9e9df,'River Plate':0xe3e3dd,'Boca Juniors':0x263c76,Racing:0x77abd1,Independiente:0xa93132};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createImportedHumanRig(identity={},club='Peñarol'){
@@ -47,6 +48,9 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     for(const body of bodyMeshes){const mat=body.material;if(mat.name==='Skin')mat.color.setHex(SKIN[profile.skin]||SKIN.media);
       if(mat.name==='Shirt')mat.color.setHex(profile.clothing==='casual'?0x394a45:profile.clothing==='entrenamiento'?0x52626a:SHIRTS[team]||0x346088);
       if(mat.name==='Shorts')mat.color.setHex(profile.clothing==='casual'?0x252b30:0x202632)}
+    const hair=group.getObjectByName('HairCap');
+    if(hair){hair.visible=profile.style!=='rapado';hair.material.color.setHex(HAIR[profile.hair]||HAIR.castaño);
+      for(const [name,index] of Object.entries(hair.morphTargetDictionary||{}))hair.morphTargetInfluences[index]=name==='Age12'?ageMorph:name==='Age70'?oldMorph:clamp(Number(morphs[name])||0,0,1)}
     lastAppearance=JSON.stringify([profile,team,age,fitness]);return physical;
   }
   setAppearance(identity,club);

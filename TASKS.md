@@ -125,3 +125,6 @@
 - [ ] Validar anatomía juvenil por edad con modelos específicos, genética y transición a vejez sin artefactos.
 - [ ] Corregir y verificar movimiento natural, expresiones, parpadeo real, terreno, NPC hereditarios y cinemáticas.
 - [ ] Medir calidad y FPS en navegador con GPU y pantallas táctiles reales.
+
+- [x] Añadir una primera malla capilar 3D deformable y persistir su color, identificada como provisional.
+- [ ] Adquirir el paquete de sistema MakeHuman CC0 de 280 MB desde una conexión que permita terminar la descarga y convertir pieles, prendas y peinados seleccionados a GLB.
