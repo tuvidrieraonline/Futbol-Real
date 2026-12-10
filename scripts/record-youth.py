@@ -68,7 +68,11 @@ with sync_playwright() as playwright:
     assert profile['morphs']['torso-scale-horiz-incr'] > .59
     reopened.close()
     context.close()
-    shutil.copyfile(video.path(), OUT / 'editor-y-cancha.webm')
+    original_video = Path(video.path())
+    shutil.copyfile(original_video, OUT / 'editor-y-cancha.webm')
+    for extra in OUT.glob('*.webm'):
+        if extra.name != 'editor-y-cancha.webm':
+            extra.unlink()
     browser.close()
 print('YOUTH_VISUAL', 'model=MakeHuman HM08', 'bones>=40',
       'nose=.90', 'chin=.70', 'torso=.60', 'save=reopened',
