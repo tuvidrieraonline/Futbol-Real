@@ -191,3 +191,16 @@ Segunda pasada en Chromium headless tras incorporar cuero cabelludo: 7 mallas es
 `node --test tests/npc-appearance.test.js`: 3/3. Comprobó reproducibilidad, separación del protagonista aun en compañeros y arquero local, y mezcla acotada de morphs con dos progenitores. `node --check` de los módulos modificados: aprobado. La observación de 22 jugadores simultáneos, GPU real y guardado de familiares permanece pendiente.
 
 GitHub Actions ejecución 48569870635: 79 pruebas aprobadas, 0 fallidas; `npm ci`, `npm run check`, `npm run build`, `npm run smoke` y publicación del HTML terminaron correctamente. El commit del archivo autónomo es `cb86b19a`. Esta ejecución comprueba compilación y rutas HTTP, no aspecto de los NPC ni rendimiento en dispositivo físico.
+
+## 2026-12-10 — primer futbolista 06.1, HTML offline
+
+| Opción / prueba ejecutada | Debería | Pasó | Corregido / falta |
+|---|---|---|---|
+| Exportar GLB con Blender y comprobar mallas/texturas con Node | Cuerpo, ropa, ojos, UV, pesos y morphs integrados | Sí, en CI | La forma/ajuste visual no se deduce del test. |
+| Abrir `dist/Futbol-Real.html` con `file://` en Chromium headless + SwiftShader | Cargar editor WebGL 2 sin errores JS | Sí | Chrome/Edge de escritorio con GPU real no ejecutados. |
+| Cambiar nariz a .90, mentón a .70 y torso a .60 | Alterar morphs geométricos de cuerpo/prendas | Sí, influencias y geometría glTF comprobadas | Comparación visual antes/después manual pendiente de aceptación; no se midió desplazamiento por vértice en captura. |
+| Girar, caminar, iniciar partido y rematar | Misma identidad en editor, mundo y cancha | Sí, recorrido y sesión grabados | No hay revisión cuadro a cuadro de las cuatro acciones ni de deformaciones articulares. |
+| Cerrar página, reabrir HTML y continuar | Conservar los tres rasgos | Sí, valores recuperados | No se probó cierre de todo el navegador ni importación entre dispositivos. |
+| Ver capturas de frente y perfil | Rostro y uniforme juvenil convincentes | No | Se detectaron cabello tipo gorra y camiseta demasiado ajustada; se ajustó la ropa y siguen pendientes pelo/anatomía/materiales. |
+
+Archivos de prueba: `docs/youth-visual/frente-antes.png`, `frente-despues.png`, `perfil.png`, `cancha.png`, `editor-y-cancha.webm`. El video procede de la página offline, no de Blender. Es una grabación automatizada de Chromium, no una validación visual completa. No se declara calidad FC 27 ni etapa finalizada.
