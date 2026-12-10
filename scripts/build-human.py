@@ -133,7 +133,7 @@ shorts = material('Shorts', (.025, .037, .05), .88, detail_image('Shorts weave',
 boots = material('Boots', (.055, .06, .065), .72)
 body.data.materials.append(skin)
 
-def garment(name, mat, include, offset):
+def garment(name, mat, include, offset, keep_morphs):
     # Separate skinned meshes preserve UVs, shape keys and bone weights.
     cloth = body.copy()
     cloth.data = body.data.copy()
@@ -151,14 +151,19 @@ def garment(name, mat, include, offset):
     cloth.data.update()
     if not cloth.data.polygons:
         raise RuntimeError('Empty garment: ' + name)
+    for key in list(cloth.data.shape_keys.key_blocks)[1:]:
+        if key.name not in keep_morphs:
+            cloth.shape_key_remove(key)
     for key in cloth.data.shape_keys.key_blocks:
         for i, vertex in enumerate(cloth.data.vertices):
             key.data[i].co += vertex.normal * offset
     return cloth
 
-jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .67, .009)
-shorts3d = garment('Shorts3D', shorts, lambda p: -.36 < p[2] < .11 and abs(p[0]) < .47, .012)
-boots3d = garment('Boots3D', boots, lambda p: p[2] < -.68, .008)
+jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .67, .009,
+    {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperarm-scale-horiz-incr', 'r-upperarm-scale-horiz-incr'})
+shorts3d = garment('Shorts3D', shorts, lambda p: -.36 < p[2] < .11 and abs(p[0]) < .47, .012,
+    {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperleg-fat-incr', 'r-upperleg-fat-incr'})
+boots3d = garment('Boots3D', boots, lambda p: p[2] < -.68, .008, {'Age12', 'Age70'})
 
 # A conforming scalp from the anatomical topology. This is a development
 # placeholder for licensed strand cards, but is an actual skinned 3D mesh.
