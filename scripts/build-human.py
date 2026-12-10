@@ -67,6 +67,15 @@ for name in ('Age12', 'Age70'):
             h = max(0, min(1, (z - .15) / .4))
             key.data[i].co = (x*.98, y + .045*h, z*(1-.045*h))
 
+# The neutral adult base has chest volume inappropriate for this 12-year-old.
+# Smooth that region on the youth shape, with a falloff at seams.
+young = body.data.shape_keys.key_blocks['Age12']
+for i, point in enumerate(young.data):
+    x, y, z = point.co
+    if .27 < z < .53 and abs(x) < .30 and y < -.08:
+        fade = min(1, (z-.27)/.055, (.53-z)/.055, (.30-abs(x))/.06)
+        point.co.y = y + (max(y, -.105)-y) * max(0, fade)
+
 rig_data = json.loads((SOURCE / 'rig.game_engine.json').read_text())
 armature = bpy.data.armatures.new('MakeHuman game rig')
 rig = bpy.data.objects.new('Human skeleton', armature)
@@ -167,7 +176,7 @@ def garment(name, mat, include, offset, keep_morphs):
                     fade_z = min(1, (z-.27)/.055, (.57-z)/.055)
                     fade_x = min(1, (.27-abs(x))/.055)
                     weight = max(0, min(fade_z, fade_x))
-                    co.y = y * (1-weight) + min(y, -.23) * weight
+                    co.y = y * (1-weight) + (-.28 + .085*(abs(x)/.27)**2) * weight
     return cloth
 
 jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .48 and (abs(p[0]) < .34 or p[2] > .28), .009,
