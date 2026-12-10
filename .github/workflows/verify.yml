@@ -36,5 +36,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add assets/models/makehuman-hm08.glb dist/Futbol-Real.html docs/youth-visual
             git commit -m "Build youth character, offline HTML and visual evidence"
-            git push
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
