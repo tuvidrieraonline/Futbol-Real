@@ -1,7 +1,7 @@
 import { createAudioSystem } from './audio.js';
 import { MENU_ROUTES, createMenuNavigation } from './menu.js';
 import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from './settings.js';
-import { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from './player-creator.js';
+import { REGIONS, HUMAN_MORPHS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from './player-creator.js';
 import { phoneView } from './ui.js';
 import { careerAction } from './life.js';
 import { createInputState, movementIntent, bindKeyboard, createDeviceTracker, readGamepad, gamepadKind } from './input.js';
@@ -21,6 +21,7 @@ import { createTraining, createCareer, tickTraining, finishTraining, finishCaree
 import { createRenderer } from './render.js';
 import { createPbrRenderer } from './graphics/pbr-scene.js';
 import { createHumanPreview } from './graphics/human-preview.js';
+import { loadHumanModel, humanAssetStatus } from './graphics/human-model.js';
 const len=Math.hypot;
 const events=createEventBus(),config=createConfig(),scenes=createSceneManager({events});
 const audioSystem=createAudioSystem(events,{contextFactory:()=>{const Audio=window.AudioContext||window.webkitAudioContext;return Audio?new Audio():null}});
@@ -247,22 +248,26 @@ $('week').onclick=()=>{if(!started||paused||training.active||match.active)return
 function option(value){const el=document.createElement('option');el.textContent=value;el.value=value;return el}
 function regionChanged(){const region=REGIONS[$('country').value]||REGIONS.Uruguay;for(const [id,values] of [['city',region.cities],['club',region.clubs],['favoriteClub',region.clubs]])$(id).replaceChildren(...values.map(option));refreshPreview()}
 $('country').onchange=regionChanged;
-function readCreator(){return createPlayerProfile({firstName:$('nameInput').value,lastName:$('lastName').value,nickname:$('nickname').value,gender:$('gender').value,country:$('country').value,city:$('city').value,birthDate:$('birthDate').value,height:$('height').value,weight:$('weight').value,build:$('build').value,skin:$('skin').value,eyes:$('eyes').value,hair:$('hair').value,style:$('style').value,face:$('face').value,clothing:$('clothing').value,foot:$('foot').value,position:$('position').value,formativeClub:$('club').value,favoriteClub:$('favoriteClub').value,family:{income:$('familyIncome').value,presence:$('familyPresence').value,support:$('familySupport').value},talent:$('talent').value,personality:$('personality').value,lifeDifficulty:$('creatorDifficulty').value})}
+function readCreator(){return createPlayerProfile({firstName:$('nameInput').value,lastName:$('lastName').value,nickname:$('nickname').value,gender:$('gender').value,country:$('country').value,city:$('city').value,birthDate:$('birthDate').value,height:$('height').value,weight:$('weight').value,build:$('build').value,skin:$('skin').value,eyes:$('eyes').value,hair:$('hair').value,style:$('style').value,face:$('face').value,clothing:$('clothing').value,morphs:Object.fromEntries([...document.querySelectorAll('[data-morph]')].flatMap(input=>(HUMAN_MORPHS[input.dataset.morph]||[]).map(key=>[key,Number(input.value)/100]))),foot:$('foot').value,position:$('position').value,formativeClub:$('club').value,favoriteClub:$('favoriteClub').value,family:{income:$('familyIncome').value,presence:$('familyPresence').value,support:$('familySupport').value},talent:$('talent').value,personality:$('personality').value,lifeDifficulty:$('creatorDifficulty').value})}
 function fillCreator(profile){
   const p=createPlayerProfile(profile);$('country').value=p.country;regionChanged();
   for(const [id,value] of Object.entries({nameInput:p.firstName,lastName:p.lastName,nickname:p.nickname,gender:p.gender,city:p.city,birthDate:p.birthDate,height:p.height,weight:p.weight,build:p.build,skin:p.skin,eyes:p.eyes,hair:p.hair,style:p.style,face:p.face,clothing:p.clothing,foot:p.foot,position:p.position,club:p.formativeClub,favoriteClub:p.favoriteClub,familyIncome:p.family.income,familyPresence:p.family.presence,familySupport:p.family.support,talent:p.talent,personality:p.personality,creatorDifficulty:p.lifeDifficulty}))$(id).value=String(value);
+  for(const input of document.querySelectorAll('[data-morph]'))input.value=String(Math.round((p.morphs[HUMAN_MORPHS[input.dataset.morph]?.[0]]||0)*100));
   refreshPreview();
 }
 let previewRenderer=null,previewYaw=0,previewDrag=null;
 function openCreatorPreview(){if(!previewRenderer)try{previewRenderer=(typeof WebGL2RenderingContext!=='undefined'?createHumanPreview:createRenderer)($('playerPreview'),{preview:true,maxPixelRatio:1})}catch{$('menuStatus').textContent='Vista 3D no disponible en este dispositivo.'}refreshPreview()}
 let previewProfile=createPlayerProfile();
+const morphControls=$('morphControls');morphControls.innerHTML=Object.keys(HUMAN_MORPHS).map(label=>`<label class="menu-field">${label.toUpperCase()}<input type="range" min="0" max="100" value="0" data-morph="${label}"></label>`).join('');
 function refreshPreview(){previewProfile=readCreator()}
 $('creatorForm').addEventListener('input',refreshPreview);$('creatorForm').addEventListener('change',refreshPreview);
 $('randomOrigin').onclick=()=>fillCreator(randomPlayerProfile());
 $('rotateLeft').onclick=()=>previewYaw=(previewYaw-Math.PI/6+Math.PI*2)%(Math.PI*2);
 $('rotateRight').onclick=()=>previewYaw=(previewYaw+Math.PI/6)%(Math.PI*2);
-$('playerPreview').addEventListener('pointerdown',e=>{previewDrag={id:e.pointerId,x:e.clientX};e.currentTarget.setPointerCapture?.(e.pointerId)});
-$('playerPreview').addEventListener('pointermove',e=>{if(previewDrag?.id===e.pointerId){previewYaw=(previewYaw+(e.clientX-previewDrag.x)*.012+Math.PI*2)%(Math.PI*2);previewDrag.x=e.clientX}});
+$('zoomIn').onclick=()=>previewRenderer?.zoom?.(-.35);$('zoomOut').onclick=()=>previewRenderer?.zoom?.(.35);$('studioLight').onclick=()=>previewRenderer?.cycleLight?.();
+let faceEditing=false;$('faceEdit').onclick=()=>{faceEditing=!faceEditing;$('faceEdit').setAttribute?.('aria-pressed',String(faceEditing));$('previewHelp').textContent=faceEditing?'Arrastrá horizontalmente sobre frente, ojos, nariz, boca o mentón para deformar la malla.':'Arrastrá para girar; usá los controles anatómicos para ajustar la malla.'};
+$('playerPreview').addEventListener('pointerdown',e=>{previewDrag={id:e.pointerId,x:e.clientX,morph:faceEditing?previewRenderer?.pick?.(e.clientX,e.clientY):null};e.currentTarget.setPointerCapture?.(e.pointerId)});
+$('playerPreview').addEventListener('pointermove',e=>{if(previewDrag?.id===e.pointerId){const dx=e.clientX-previewDrag.x;if(previewDrag.morph){const input=[...document.querySelectorAll('[data-morph]')].find(item=>HUMAN_MORPHS[item.dataset.morph]?.includes(previewDrag.morph));if(input){input.value=String(Math.max(0,Math.min(100,Number(input.value)+dx*.7)));refreshPreview()}}else previewYaw=(previewYaw+dx*.012+Math.PI*2)%(Math.PI*2);previewDrag.x=e.clientX}});
 for(const type of ['pointerup','pointercancel'])$('playerPreview').addEventListener(type,()=>previewDrag=null);
 $('play').onclick=()=>{const slot=$('slot').value||'1';try{if(saveStore?.has(slot))return notify('Ya existe una carrera en este espacio. Elegí otro o continuá la partida.')}catch(e){}
   if($('birthDate').value&&ageOn($('birthDate').value)!==12)return $('menuStatus').textContent='La carrera debe comenzar a los 12 años. Revisá la fecha de nacimiento.';
@@ -326,10 +331,11 @@ function render(now){
   if(started&&!paused){if(cameraMode===3){const move=movementIntent(keys,touch,g,settings.bindings);freeCamera.step(dt,{x:move.x,z:move.z,up:(keys.has('KeyU')?1:0)-(keys.has('KeyO')?1:0)},yaw,buildings)}if(mode==='career')playSeconds+=dt;accumulator+=dt*settings.speed;while(accumulator>=config.simulation.step){simulate(config.simulation.step,g);accumulator-=config.simulation.step}}
   else accumulator=0;
   if(now-lastDraw>=1000/settings.fps){if(scenes.current!=='menu'||!previewRenderer||$('creatorForm').hidden)renderer.drawFrame(now,{...gameState.current,yaw,pitch,cameraMode,steps,velocity,kickAnim,animationCue,paused,view:cameraPose({state,yaw,pitch,cameraMode,fov:settings.fov,free:freeCamera.position,buildings})});lastDraw=now;}
-  if(previewRenderer&&!$('creatorForm').hidden&&['new','solo'].includes(menuRoute))previewRenderer.drawFrame(now,{state:{...state,identity:previewProfile,club:previewProfile.formativeClub,minutes:480},ball,yaw:previewYaw,pitch:0,cameraMode:0,training,match,keeper,homeKeeper,steps:0,velocity:0,kickAnim:0});
+  if(previewRenderer&&!$('creatorForm').hidden&&['new','solo'].includes(menuRoute))previewRenderer.drawFrame(now,{state:{...state,identity:previewProfile,club:previewProfile.formativeClub,previewAge:Number($('previewAge').value)||12,minutes:480},ball,yaw:previewYaw,pitch:0,cameraMode:0,training,match,keeper,homeKeeper,steps:0,velocity:0,kickAnim:0});
   if(now-lastHud>180){updateHud();lastHud=now}
   requestAnimationFrame(render);
 }
 requestAnimationFrame(render);
 // Small diagnostics interface for automated smoke tests, not an online service.
-window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current,playSeconds,careerName,activeSlot}),graphics:()=>({world:renderer.characterDiagnostics?.()||{backend:'WebGL1'},creator:previewRenderer?.characterDiagnostics?.()||null,cue:animationCue?.kind||null})};
+window.futbolReal={snapshot:()=>({...gameState.snapshot(),cameraMode,started,paused,scene:scenes.current,playSeconds,careerName,activeSlot}),graphics:()=>({world:renderer.characterDiagnostics?.()||{backend:'WebGL1'},creator:previewRenderer?.characterDiagnostics?.()||null,cue:animationCue?.kind||null,human:typeof WebGL2RenderingContext!=='undefined'?humanAssetStatus():null})};
+if(typeof WebGL2RenderingContext!=='undefined')loadHumanModel().catch(error=>{$('menuStatus').textContent='Modelo humano no disponible: se mantiene el personaje provisional.'});

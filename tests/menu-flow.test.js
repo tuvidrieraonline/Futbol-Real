@@ -12,7 +12,7 @@ import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
 import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from '../src/settings.js';
-import { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
+import { REGIONS, HUMAN_MORPHS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
 import { createInputState, movementIntent, bindKeyboard, createDeviceTracker, readGamepad, gamepadKind } from '../src/input.js';
 import { CAMERA_NAMES, cameraPose, createFreeCamera } from '../src/camera.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
@@ -43,7 +43,7 @@ function openGame(storage) {
   for(const route of Object.keys(MENU_ROUTES))element('route-'+route).dataset.menu=route;
   for(const app of apps)element('app-'+app).dataset.app=app;
   for(const action of actions)element('life-'+action).dataset.life=action;
-  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createDeviceTracker,readGamepad,gamepadKind,CAMERA_NAMES,cameraPose,createFreeCamera,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,
+  const context=vm.createContext({...core,...match,...season,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,HUMAN_MORPHS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createDeviceTracker,readGamepad,gamepadKind,CAMERA_NAMES,cameraPose,createFreeCamera,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,
     window:{addEventListener:(event,fn)=>listeners[event]=fn},
     document:{...documentState,get activeElement(){return documentState.activeElement},getElementById:element,querySelectorAll:selector=>selector==='[data-app]'?apps.map(app=>element('app-'+app)):selector==='[data-life]'?actions.map(action=>element('life-'+action)):[],addEventListener(){},createElement:()=>({textContent:''})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},

@@ -61,3 +61,7 @@ Rig `SkinnedMesh` de 17 huesos y malla original procedural con peso/blend, clips
 ## 2026-12-09 — etapa 08 (implementación parcial)
 
 Se conservó el estado de carrera y controles existentes. `input.js` normaliza pad con zona muerta radial, identifica PS/Xbox/genérico y combina teclado, mouse, Gamepad API y táctil sin replicar simulación. Se amplió el remapeo persistente v2 (incluye movimiento, salto/carrera, cámara y FOV), se añadieron cámara libre, poses compartidas WebGL 1/2 y colisiones con edificios; joystick y controles contextuales móviles. Pruebas unitarias, integración, HTML offline y Chromium verifican teclado, interfaz y emulación táctil/mando por API sin errores. Faltan hardware real, salto físico, conducción y colisión de modelos urbanos completos; no marcar etapa completada.
+
+## 2026-12-10 — etapa 06.1 parcial
+
+Pipeline Blender HM08 CC0 y GLB de 5,3 MB con UV, 53 huesos, 20 deformaciones MakeHuman más dos deformaciones de edad originales. Editor, mundo, partido y HTML offline comparten la malla. Se corrigió el doble giro de ejes del OBJ. Chromium headless SwiftShader cargó 53 huesos/22 deformaciones, aplicó `nose-volume-incr=0.95` y recuperó el parámetro después de guardar y recargar. El aspecto sigue provisional según `docs/HUMAN-ASSETS.md`.

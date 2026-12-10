@@ -49,3 +49,7 @@ Un perfil creado a los 12 años alimenta el mismo esqueleto con pesos de piel en
 ## Etapa 08: controles y cámaras
 
 La carrera usa una capa compartida de intención de movimiento, adaptadores de teclado, Gamepad API y táctil, con cambio de dispositivo activo y guía contextual. Las teclas y botones jugables se reasignan; la sensibilidad, zona muerta radial y campo visual se guardan por dispositivo. Las cámaras primera persona, tercera persona, seguimiento elevado y libre son compartidas por WebGL 1 y 2; la cámara evita las huellas sólidas de edificios. El joystick virtual mueve al jugador, salvo en cámara libre que mueve el visor; acciones táctiles corresponden al contexto. Los perfiles de exploración/fútbol/menú tienen acciones reales; conducción queda como contrato hasta existir vehículos en etapa 20. Apuntar/rematar/pasar y empujar la pelota reutilizan fútbol/física existentes. La altura de salto actual es animación visual, no movimiento físico ni control de vehículos.
+
+## Etapa 06.1 — personas paramétricas
+
+La identidad persistente alimenta la malla MakeHuman HM08 en el editor, mundo y partido. Los objetivos de anatomía juvenil, edades, piel, pelo, ropa, rasgos, animaciones faciales y fotorrealismo siguen vigentes. Inventario y procedencia en `docs/HUMAN-ASSETS.md`.

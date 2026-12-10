@@ -114,3 +114,14 @@
 - [ ] Verificar PlayStation/Xbox/otros mandos físicos, teléfonos y tablets reales, vibración y mapeos no estándar. Ajustar iconos de botón según identificación exacta y diseño final.
 - [ ] Salto físico con colisión/verticalidad y control de objetos variados; actualmente el salto es una pose visual y se puede empujar/rematar la pelota. El perfil de conducción permanece contrato hasta etapa 20, sin simular un vehículo.
 - [ ] Seguir refinando cámaras para interiores y geometría de recursos GLTF importados; la colisión actual emplea las huellas urbanas provisionales.
+
+## Etapa 06.1 — pendientes verificables
+
+- [x] Integrar base HM08 CC0, rig, UV y targets morfológicos reales en un GLB; editor y juego usan el mismo modelo.
+- [x] Verificar carga, slider facial, vista de edad, guardado y recarga en Chromium headless con SwiftShader.
+- [ ] Agregar piel PBR con mapas de normales/rugosidad/AO y textura de alta calidad autorizada.
+- [ ] Integrar cabello, cejas, ropa deportiva y casual, calzado, dientes, barba adulta y detalles cutáneos como geometría/materiales reales.
+- [ ] Completar edición directa precisa por regiones y biblioteca de deformaciones, rostros y expresiones hasta las cantidades del GDD con activos comprobables.
+- [ ] Validar anatomía juvenil por edad con modelos específicos, genética y transición a vejez sin artefactos.
+- [ ] Corregir y verificar movimiento natural, expresiones, parpadeo real, terreno, NPC hereditarios y cinemáticas.
+- [ ] Medir calidad y FPS en navegador con GPU y pantallas táctiles reales.

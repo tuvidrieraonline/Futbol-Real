@@ -4,6 +4,21 @@ export const REGIONS=Object.freeze({
   Argentina:{cities:['Buenos Aires','Córdoba','Rosario','La Plata'],clubs:['River Plate','Boca Juniors','Racing','Independiente','San Lorenzo']}
 });
 export const APPEARANCE=Object.freeze({skin:['clara','media','trigueña','oscura'],eyes:['marrones','verdes','azules','grises'],hair:['negro','castaño','rubio','pelirrojo'],style:['corto','medio','largo','rapado'],face:['ovalado','redondo','angular'],clothing:['club','entrenamiento','casual'],build:['delgada','media','robusta']});
+// These keys correspond to real MakeHuman morph targets in the shipped GLB.
+export const HUMAN_MORPHS=Object.freeze({
+  'Nariz / volumen':['nose-volume-incr'],'Nariz / ancho':['nose-scale-horiz-incr'],
+  'Mentón / ancho':['chin-width-incr'],'Boca / ancho':['mouth-scale-horiz-incr'],
+  'Cráneo / altura':['head-scale-vert-incr'],'Frente / altura':['forehead-scale-vert-incr'],
+  'Ojos / tamaño':['l-eye-scale-incr','r-eye-scale-incr'],
+  'Pómulos':['l-cheek-bones-incr','r-cheek-bones-incr'],
+  'Orejas / altura':['l-ear-scale-vert-incr','r-ear-scale-vert-incr'],
+  'Cuello / ancho':['neck-scale-horiz-incr'],'Hombros y torso':['torso-scale-horiz-incr'],
+  'Brazos':['l-upperarm-scale-horiz-incr','r-upperarm-scale-horiz-incr'],
+  'Piernas':['l-upperleg-fat-incr','r-upperleg-fat-incr'],
+  'Manos':['l-hand-scale-incr','r-hand-scale-incr']
+});
+const MORPH_KEYS=Object.freeze(Object.values(HUMAN_MORPHS).flat());
+export function validateMorphs(raw){return Object.fromEntries(MORPH_KEYS.map(key=>[key,Number.isFinite(Number(raw?.[key]))?Math.max(0,Math.min(1,Number(raw[key]))):0]))}
 export const FAMILY=Object.freeze({income:['humilde','media','adinerada'],presence:['presente','ausente'],support:['comprensiva','poco comprometida']});
 export const PERSONALITIES=Object.freeze(['disciplinada','creativa','resiliente','sociable']);
 export const POSITIONS=Object.freeze(['Arquero','Defensor','Mediocampista','Delantero']);
@@ -34,7 +49,7 @@ export function createPlayerProfile(raw={}){
     build:choice(raw.build,APPEARANCE.build,'media'),skin:choice(raw.skin,APPEARANCE.skin,'media'),
     eyes:choice(raw.eyes,APPEARANCE.eyes,'marrones'),hair:choice(raw.hair,APPEARANCE.hair,'castaño'),
     style:choice(raw.style,APPEARANCE.style,'corto'),face:choice(raw.face,APPEARANCE.face,'ovalado'),
-    clothing:choice(raw.clothing,APPEARANCE.clothing,'club'),
+    clothing:choice(raw.clothing,APPEARANCE.clothing,'club'),morphs:validateMorphs(raw.morphs),
     foot:choice(raw.foot,['derecha','izquierda'],'derecha'),position:choice(raw.position,POSITIONS,'Delantero'),
     favoriteClub:choice(raw.favoriteClub,region.clubs,region.clubs[0]),
     formativeClub:choice(raw.formativeClub,region.clubs,region.clubs[0]),
@@ -48,7 +63,7 @@ export function randomPlayerProfile(random=Math.random){
   const pick=options=>options[Math.min(options.length-1,Math.floor(Math.max(0,Math.min(.999999,random()))*options.length))];
   const country=pick(Object.keys(REGIONS)),region=REGIONS[country];
   const birth=new Date(Date.UTC(2014,2,16+Math.floor(random()*365))).toISOString().slice(0,10);
-  return createPlayerProfile({firstName:pick(['Mateo','Lucía','Valentina','Santiago','Emilia','Tomás']),lastName:pick(['Fernández','Pereira','Gómez','Silva','Rodríguez']),nickname:pick(['','La Joya','El Rayo','La Zurda']),gender:pick(['masculino','femenino','no binario']),country,city:pick(region.cities),birthDate:birth,height:145+Math.floor(random()*29),weight:37+Math.floor(random()*23),build:pick(APPEARANCE.build),skin:pick(APPEARANCE.skin),eyes:pick(APPEARANCE.eyes),hair:pick(APPEARANCE.hair),style:pick(APPEARANCE.style),face:pick(APPEARANCE.face),clothing:pick(APPEARANCE.clothing),foot:pick(['derecha','izquierda']),position:pick(POSITIONS),favoriteClub:pick(region.clubs),formativeClub:pick(region.clubs),family:{income:pick(FAMILY.income),presence:pick(FAMILY.presence),support:pick(FAMILY.support)},talent:pick(['incipiente','equilibrado','destacado']),personality:pick(PERSONALITIES),lifeDifficulty:pick(['accesible','realista','extrema'])});
+  return createPlayerProfile({firstName:pick(['Mateo','Lucía','Valentina','Santiago','Emilia','Tomás']),lastName:pick(['Fernández','Pereira','Gómez','Silva','Rodríguez']),nickname:pick(['','La Joya','El Rayo','La Zurda']),gender:pick(['masculino','femenino','no binario']),country,city:pick(region.cities),birthDate:birth,height:145+Math.floor(random()*29),weight:37+Math.floor(random()*23),build:pick(APPEARANCE.build),skin:pick(APPEARANCE.skin),eyes:pick(APPEARANCE.eyes),hair:pick(APPEARANCE.hair),style:pick(APPEARANCE.style),face:pick(APPEARANCE.face),clothing:pick(APPEARANCE.clothing),morphs:Object.fromEntries(MORPH_KEYS.map(key=>[key,Math.round(random()*65)/100])),foot:pick(['derecha','izquierda']),position:pick(POSITIONS),favoriteClub:pick(region.clubs),formativeClub:pick(region.clubs),family:{income:pick(FAMILY.income),presence:pick(FAMILY.presence),support:pick(FAMILY.support)},talent:pick(['incipiente','equilibrado','destacado']),personality:pick(PERSONALITIES),lifeDifficulty:pick(['accesible','realista','extrema'])});
 }
 export function createPlayerOrigin(profile,random=Math.random){
   const p=createPlayerProfile(profile),income={humilde:95,media:500,adinerada:2500}[p.family.income];

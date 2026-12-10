@@ -35,3 +35,8 @@
 - 2026-12-09 — etapa 07 parcial: rig humano skinned de 17 huesos, clips mezclados y expresiones simples, perfil físico derivado de edad/fitness, ropa intercambiable, apoyo de pies con muestreador y uso común en editor, mundo y partido. Entrada visual de salto con J, L1 y táctil; acciones de vida disparan poses. Mannequin legacy para WebGL 1; arte procedural provisional.
 
 - 2026-12-09 — etapa 08 parcial: entrada normalizada de teclado, táctil y Gamepad API, zona muerta radial, detección y rótulos de dispositivo, remapeo ampliado, cámara libre, FOV persistente y poses de cámara compartidas con colisión de edificios en WebGL 1/2. Joystick y acciones táctiles contextuales; pruebas automatizadas y navegador con SwiftShader, sin mando físico.
+
+## 2026-12-10 — etapa 06.1, implementación parcial
+
+- Integración MakeHuman HM08 CC0 mediante Blender con UV, 53 huesos, 20 targets originales y dos targets de edad originales. Corregida orientación y reducida exportación a 5,3 MB.
+- Editor de controles anatómicos, rotación, zoom, iluminación y previsualización de edad, persistencia de los parámetros en carrera y carga de la malla en partido/mundo. HTML sin instalación actualizado.

@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createHumanRig } from './human-rig.js';
+import { createImportedHumanRig, humanAssetGeneration } from './human-model.js';
 import { cameraPose } from '../camera.js';
 import { buildWorld } from '../world.js';
 
@@ -68,7 +69,8 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   const dynamic=[],actors=new Map(),actorPositions=new Map();let renderPaused=false,lastCueId=0,newActorsFrame=0;
   function human(id,x,z,y,phase,moving,player,state,kickAnim,now,activity=''){
     if(id!=='player'){const p=new THREE.Vector3(x,1,z).project(camera);if(p.z< -1||p.z>1||Math.abs(p.x)>1.3||Math.abs(p.y)>1.4)return}
-    let rig=actors.get(id);if(!rig){if(newActorsFrame>=2)return;newActorsFrame++;rig=createHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival');scene.add(rig.group);actors.set(id,rig)}
+    let rig=actors.get(id);if(rig&&rig.assetGeneration!==humanAssetGeneration()){scene.remove(rig.group);rig.dispose();actors.delete(id);rig=null}
+    if(!rig){if(newActorsFrame>=2)return;newActorsFrame++;rig=humanAssetGeneration()?createImportedHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival'):createHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival');rig.assetGeneration=humanAssetGeneration();scene.add(rig.group);actors.set(id,rig)}
     const previous=actorPositions.get(id),elapsed=previous?Math.max(.016,(now-previous.now)/1000):0,dx=previous?x-previous.x:0,dz=previous?z-previous.z:0;actorPositions.set(id,{x,z,now});
     const actualSpeed=player?phase:elapsed?Math.min(6,Math.hypot(dx,dz)/elapsed):0;const facing=!player&&actualSpeed>.4?Math.atan2(dx,dz):y;
     rig.group.visible=true;rig.update({now,x,z,yaw:facing,speed:moving?actualSpeed:0,identity:player?state.identity||{}:undefined,team:player?state.club:'Rival',age:player?state.age||12:20,fitness:player?state.fitness||40:40,activity,kick:player&&kickAnim>0,paused:renderPaused});
@@ -112,5 +114,5 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   }
   function setQuality(preset){quality=graphicsProfile(preset);renderer.shadowMap.enabled=quality.shadows;sun.castShadow=quality.shadows;if(quality.shadowSize){sun.shadow.mapSize.set(quality.shadowSize,quality.shadowSize);sun.shadow.map?.dispose();sun.shadow.map=null}for(const mat of materialCache.values())mat.envMapIntensity=quality.environment;for(const t of Object.values(texture))t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),quality.anisotropy)}
   setQuality('medium');
-  return {drawFrame,buildings,characterDiagnostics(){const player=actors.get('player');return {backend:'WebGL2 PBR',actors:actors.size,playerBones:player?.skeleton.bones.length||0,playerPose:player?.state||null,skinnedMeshes:player?.group.children.filter(child=>child.isSkinnedMesh).length||0}},setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');ratio=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');distance=value},setQuality,setReferenceVisible(value){referenceVisible=!!value},loadModel,get loadProgress(){return loadCount},dispose(){renderer.dispose();environment.dispose();for(const item of instances){item.mesh.dispose();item.farMesh?.dispose()}for(const rig of actors.values())rig.dispose();for(const mat of materialCache.values())mat.dispose();for(const t of Object.values(texture))t.dispose()}};
+  return {drawFrame,buildings,characterDiagnostics(){const player=actors.get('player');let skinned=0;player?.group.traverse(node=>{if(node.isSkinnedMesh)skinned++});return {backend:'WebGL2 PBR',actors:actors.size,playerBones:player?.skeleton.bones.length||0,playerPose:player?.state||null,skinnedMeshes:skinned,asset:player?.assetGeneration?'MakeHuman HM08':'procedural'}},setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');ratio=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');distance=value},setQuality,setReferenceVisible(value){referenceVisible=!!value},loadModel,get loadProgress(){return loadCount},dispose(){renderer.dispose();environment.dispose();for(const item of instances){item.mesh.dispose();item.farMesh?.dispose()}for(const rig of actors.values())rig.dispose();for(const mat of materialCache.values())mat.dispose();for(const t of Object.values(texture))t.dispose()}};
 }

@@ -11,7 +11,7 @@ import { phoneView } from '../src/ui.js';
 import { createAudioSystem } from '../src/audio.js';
 import { MENU_ROUTES, createMenuNavigation } from '../src/menu.js';
 import { createSettingsStore, presetSettings, DEFAULT_SETTINGS, KEY_CHOICES } from '../src/settings.js';
-import { REGIONS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
+import { REGIONS, HUMAN_MORPHS, createPlayerProfile, randomPlayerProfile, ageInGame, ageOn } from '../src/player-creator.js';
 import { createInputState, movementIntent, bindKeyboard, createDeviceTracker, readGamepad, gamepadKind } from '../src/input.js';
 import { CAMERA_NAMES, cameraPose, createFreeCamera } from '../src/camera.js';
 import { createEventBus } from '../src/architecture/event-bus.js';
@@ -34,7 +34,7 @@ test('career starts, training pauses, finishes, saves and loads through UI handl
     return elements.get(id);
   }
   const window={addEventListener:(name,fn)=>listeners[name]=fn};
-  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createDeviceTracker,readGamepad,gamepadKind,CAMERA_NAMES,cameraPose,createFreeCamera,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,window,
+  const context=vm.createContext({...core,...matchLogic,...seasonLogic,phoneView,createAudioSystem,MENU_ROUTES,createMenuNavigation,createSettingsStore,presetSettings,DEFAULT_SETTINGS,KEY_CHOICES,REGIONS,HUMAN_MORPHS,createPlayerProfile,randomPlayerProfile,ageInGame,ageOn,createRenderer,createInputState,movementIntent,bindKeyboard,createDeviceTracker,readGamepad,gamepadKind,CAMERA_NAMES,cameraPose,createFreeCamera,createEventBus,createConfig,createGameState,createSceneManager,createSaveStore,decodeGameSave,createCareerStore,window,
     document:{getElementById:element,querySelectorAll:()=>[],addEventListener(){},createElement:()=>({})},
     navigator:{getGamepads:()=>[]},performance:{now:()=>0},requestAnimationFrame(){},
     setTimeout:()=>0,clearTimeout(){},devicePixelRatio:1,

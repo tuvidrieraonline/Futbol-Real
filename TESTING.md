@@ -179,3 +179,7 @@ Chromium headless `file://dist/Futbol-Real.html`, WebGL 2 con SwiftShader CPU:
 | Consola | Cero `pageerror` y cero `console.error` en las tres pasadas finales. | Capturas con geometría de mundo/personajes provisionales; velocidad SwiftShader variable, sin medición de GPU real. |
 
 **Sin verificar físicamente:** mandos PlayStation, Xbox y otros joystick, teléfono/tablet reales, vibración, asignaciones no estándar, colisión de cámara con modelos GLTF importados. El salto es animación, sin colisión vertical; no existe conducción. La etapa permanece **implementación parcial**.
+
+## 2026-12-10 — etapa 06.1
+
+`npm test` pasó 76/76 incluyendo contrato GLB. `npm run build` produjo HTML offline de ~7,9 MB. En Chromium headless + SwiftShader desde `file://`, sin errores de consola, el editor y mundo informaron malla MakeHuman HM08, 53 huesos y 22 morphs. Un control de nariz pasó de 0 a 0.95, la vista de 70 años activó el target `Age70`, la carrera se inició y el perfil guardado volvió a cargar con nariz 0.95. Capturas en `docs/creator-12.jpg` y `docs/creator-70.jpg`. Queda sin verificar el desplazamiento visible de cada target, el aspecto en navegador con GPU, las tasas de FPS, el tacto en dispositivo físico, la precisión facial, la calidad final de ropa/pelo/texturas y las acciones de animación importadas.

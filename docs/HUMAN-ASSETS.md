@@ -1,0 +1,39 @@
+# Etapa 06.1 — inventario verificable de personas 3D
+
+Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal es una malla anatómica MakeHuman HM08 CC0 importada como GLB con UV, piel esquelética y deformaciones reales. El aspecto observado sigue siendo provisional. El personaje aparece sin cabello y con materiales planos. La forma juvenil y senil es una primera deformación geométrica original pendiente de validación anatómica. No alcanza el objetivo visual definitivo.
+
+## Procedencia y licencia
+
+- Fuente de `assets/source/makehuman/base.obj`, `rig.game_engine.json`, `weights.game_engine.json`, `hm08_config.json` y los 20 archivos `.target.gz`: proyecto oficial [MakeHuman Community / MPFB2](https://github.com/makehumancommunity/mpfb2/tree/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/src/mpfb/data), revisión fija `3dd4b202ab5c2f1ac47e391d89302e0258ca3803`. `base.obj` declara CC0 en el encabezado. Los datos gráficos centrales de MakeHuman/MPFB se publican bajo [CC0](https://static.makehumancommunity.org/about/license.html). MakeHuman permite expresamente reutilizar la malla, targets y paquete de sistema en un [generador propio](https://www.makehumancommunity.org/mpfb/faq/build_other_chargen.html). El script Blender en este repositorio es original y no incorpora código GPL/AGPL del programa fuente.
+- `assets/models/makehuman-hm08.glb` es la exportación transformada de estos recursos. Los dos targets `Age12` y `Age70`, y los materiales planos son originales del proyecto, sujetos a mejora artística. Three.js conserva su licencia MIT según `node_modules/three/LICENSE`.
+- [MetaHuman](https://www.metahuman.com/license) permite personajes en otros motores bajo términos de Unreal Engine, con condiciones económicas según ingresos. La redistribución del editor y las herramientas, y el uso de recursos de terceros, requieren revisar los términos específicos de Unreal y Fab. No hay recursos ni herramientas MetaHuman incluidos en este repositorio.
+
+## Censo real y objetivos
+
+| Tipo | Disponible en el GLB o juego | Objetivo |
+| --- | ---: | ---: |
+| Malla corporal base con UV | 1 | anatomía de calidad final |
+| Deformaciones MakeHuman incorporadas | 20 | ≥150 faciales y ≥50 corporales |
+| Deformaciones de edad propias | 2 | desarrollo validado de 12 años a vejez |
+| Huesos del rig | 53 | animaciones de cuerpo y rostro |
+| Rostros predefinidos | 0 | 100 |
+| Peinados 3D | 0 | 100 |
+| Texturas de piel | 0 | 40 tonos |
+| Colores seleccionables de piel | 4 materiales | 40 |
+| Colores seleccionables de cabello | 4 datos de perfil, sin malla de pelo | 40 |
+| Tipos de cejas | 0 | 40 |
+| Ojos geométricos | 2 mallas de ojo, una pareja | 30 variantes |
+| Barbas 3D | 0 | 50 |
+| Detalles cutáneos | 0 | 50 |
+| Prendas 3D independientes | 0 | 300 |
+| Botines 3D independientes | 0 | 50 |
+| Clips originales de movimiento compartidos en runtime | 11 | 20 estilos |
+| Expresiones faciales deformables | 0 | 50 |
+
+Los materiales asignados por zonas de la piel no cuentan como ropa confeccionada. Los cuatro colores de pelo son datos persistentes sin representación 3D. La ruta WebGL 1 recurre al rig geométrico anterior. No declarar estas carencias resueltas por la UI.
+
+## Reproducción
+
+`blender -b -t 2 --python scripts/build-human.py` reconstruye el GLB desde los recursos originales fijados. `npm run build` genera `dist/Futbol-Real.html` con el GLB integrado, para abrir con doble clic. `npm test` valida que cada control publicado tenga un target POSITION, UV y pesos de rig. Los `.target.gz` se preservan con sus índices originales para reconstruir el modelo. Los 53 huesos usan cuatro influencias máximas por vértice en la exportación GLB. La ruta PBR actual usa Three.js/WebGL 2.
+
+[Captura del editor, 12 años](creator-12.jpg) · [Captura del editor, vista de 70 años](creator-70.jpg). Ambas capturas se obtuvieron en Chromium headless con SwiftShader. Su acabado es provisional.

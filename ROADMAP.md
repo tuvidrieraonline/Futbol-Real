@@ -77,3 +77,7 @@ La etapa 07 fue redefinida por la solicitud del 2026-12-09 como sistema humano; 
 ### Etapa 08 — controles y cámaras (2026-12-09)
 
 Entrada por teclado, mouse, Gamepad API y táctil integrada al mismo partido/mundo, con reasignación de movimiento, acciones y botones, sensibilidad, zona muerta radial y FOV persistentes. Las cuatro vistas comparten cámara entre WebGL 1/2; hay colisión contra huellas de edificios en tercera persona y cámara libre. La conducción está definida como perfil de acciones sin vehículo jugable y sigue pendiente de etapa 20. Estado parcial: Chromium con teclado/táctil emulado y mando virtual en API, pero sin PlayStation/Xbox físicos ni GPU móvil real. La física de balón, postes y redes que ocupaba esta fila continúa explícitamente en etapa 09 y el GDD.
+
+## Subetapa 06.1 — generador humano
+
+Estado: implementación parcial. El pipeline de malla CC0, 20 morph targets originales más dos deformaciones de edad, rig de 53 huesos y carga compartida están conectados. Falta el catálogo grande, ropa y pelo 3D, texturas y acabados faciales, edades anatómicamente validadas, interacción facial directa y prueba de rendimiento en GPU. Criterio de aceptación original permanece abierto.
