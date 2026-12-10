@@ -226,3 +226,5 @@ Revisión visual de CI sobre `fb731745`: capturas 12/20/40/60/80 y video generad
 Nueva compilación local `blender -b -t 2 --python-exit-code 1 --python scripts/build-human.py`: 53 huesos, 25 morphs y GLB de 10,5 MB; `npm test` 82/82, `check`, `build` y `smoke` pasan. Las proporciones aún no se consideran verificadas hasta ver capturas comparables del HTML en Chromium.
 
 Primera revisión visual del macro GLB en CI: ojos fuera de la cara a 12–80, por lo que esa compilación no es aceptable. Corrección local: ojos e iris tienen targets de edad; prueba `human-asset` confirma los seis flujos geométricos. Repetir grabación de Chromium para validar posición real.
+
+Tras corregir los ojos, las cinco capturas de CI los muestran alineados. Persisten apariencia adulta a los 12 y penetración/volumen antinatural en el pecho de la camiseta; nueva mezcla juvenil y frente de prenda necesitan revisión visual en CI.

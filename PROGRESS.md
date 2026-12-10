@@ -87,3 +87,5 @@ La primera captura anual reveló protrusión de los ojos a partir de la edad adu
 Se incorporaron tres morphs anatómicos oficiales de MakeHuman (niño, adulto joven y mayor) y se mezclan por edad en el mismo rig. La compilación GLB y 82 pruebas pasan localmente; falta revisión visual de la nueva malla en Chromium.
 
 La revisión visual del primer GLB macro encontró ojos fuera de las cuencas. El exportador ahora deforma cada ojo con sus 72 índices HM08 y acompaña el iris; pendiente nueva captura y aceptación visual.
+
+La segunda revisión de cinco edades confirmó los ojos alineados y reveló rostro juvenil aún adulto y pecho de camiseta poco creíble. Se reforzó el target infantil y se dio más holgura uniforme a la prenda; no está aceptado visualmente.
