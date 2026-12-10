@@ -57,3 +57,7 @@ La identidad persistente alimenta la malla MakeHuman HM08 en el editor, mundo y 
 ## Nota 06.1 — personajes secundarios
 
 El render WebGL 2 deriva perfiles visuales reproducibles por actor y ofrece combinación de rasgos de dos progenitores como contrato futuro. No hay familiares persistentes ni genealogía jugable. El protagonista conserva su perfil persistente; los compañeros ya no reutilizan su apariencia.
+
+## Validación visual del protagonista de 12 años (06.1)
+
+La entrega prioriza un único jugador con editor y carrera persistente. Su camiseta de manga corta, short y botines son mallas skinned independientes; iris y pupila tienen geometría, y piel/tela/pelo usan microdetalle empaquetado. Estos cambios no establecen una calidad FC 27. La aceptación exige revisar primeros planos frontales y laterales, retocar anatomía juvenil y ajustar pelo y prendas durante caminar, correr, girar y rematar en hardware real.
