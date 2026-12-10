@@ -6,8 +6,8 @@ export function createHumanPreview(canvas,{maxPixelRatio=1}={}){
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
   const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(39,1,.1,20);
-  scene.add(new THREE.HemisphereLight(0xdde6f4,0x5c5650,2));const key=new THREE.DirectionalLight(0xffecd8,2);key.position.set(-3,4,4);scene.add(key);
-  const fill=new THREE.DirectionalLight(0xb4cbf7,.8);fill.position.set(2,2,-3);scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x666765,1.8));const key=new THREE.DirectionalLight(0xffffff,2);key.position.set(-3,4,4);scene.add(key);
+  const fill=new THREE.DirectionalLight(0xffffff,.8);fill.position.set(2,2,-3);scene.add(fill);
   let character=null,signature='',ratio=maxPixelRatio,last=0,assetGeneration=-1,zoom=2.9,light=0;
   function drawFrame(now,{state,yaw=0}={}){
     const profile=state?.identity||{},age=Number(state?.previewAge)||12,next=JSON.stringify([profile,state?.club,age]);
@@ -16,9 +16,9 @@ export function createHumanPreview(canvas,{maxPixelRatio=1}={}){
     if(signature!==next){character.setAppearance(profile,state?.club||'Peñarol',age,40);signature=next}
     character.update({now,x:0,z:0,yaw,identity:profile,team:state?.club||'Peñarol',age,fitness:40});
     const width=Math.max(1,canvas.clientWidth),height=Math.max(1,canvas.clientHeight),dpr=Math.min(2,(globalThis.devicePixelRatio||1)*ratio);
-    renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();camera.position.set(0,1.02,zoom);camera.lookAt(0,.95,0);renderer.render(scene,camera);last=now;
+    renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();const focus=zoom<1.8?1.4:.95;camera.position.set(0,focus+.07,zoom);camera.lookAt(0,focus,0);renderer.render(scene,camera);last=now;
   }
-  return {drawFrame,buildings:[],zoom(delta){zoom=Math.max(2,Math.min(6,zoom+delta))},cycleLight(){light=(light+1)%3;key.intensity=[2,.9,2.8][light];fill.intensity=[.8,1.8,.3][light];return light},pick(clientX,clientY){
+  return {drawFrame,buildings:[],zoom(delta){zoom=Math.max(.8,Math.min(6,zoom+delta))},cycleLight(){light=(light+1)%3;key.intensity=[2,.9,2.8][light];fill.intensity=[.8,1.8,.3][light];return light},pick(clientX,clientY){
     if(!character?.mesh)return null;const bounds=canvas.getBoundingClientRect(),pointer=new THREE.Vector2((clientX-bounds.left)/bounds.width*2-1,-((clientY-bounds.top)/bounds.height*2-1));
     const ray=new THREE.Raycaster();ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(character.mesh)[0];if(!hit||hit.point.y<1.14)return null;
     const height=hit.point.y;return height>1.54?'forehead-scale-vert-incr':height>1.45?'l-eye-scale-incr':height>1.34?'nose-volume-incr':height>1.26?'mouth-scale-horiz-incr':'chin-width-incr';
