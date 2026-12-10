@@ -22,11 +22,11 @@ Estado al 10 de diciembre de 2026: implementación parcial. El modelo principal 
 | Colores seleccionables de piel | 4 materiales | 40 |
 | Colores seleccionables de cabello | 4 datos de perfil, sin malla de pelo | 40 |
 | Tipos de cejas | 0 | 40 |
-| Ojos geométricos | 2 mallas de ojo, una pareja | 30 variantes |
+| Ojos geométricos | 2 ojos con iris y pupila geométricos | 30 variantes |
 | Barbas 3D | 0 | 50 |
 | Detalles cutáneos | 0 | 50 |
-| Prendas 3D independientes | 0 | 300 |
-| Botines 3D independientes | 0 | 50 |
+| Prendas 3D independientes | 2 variantes básicas | 300 |
+| Botines 3D independientes | 1 variante básica | 50 |
 | Clips originales de movimiento compartidos en runtime | 11 | 20 estilos |
 | Expresiones faciales deformables | 0 | 50 |
 
@@ -41,3 +41,7 @@ Los materiales asignados por zonas de la piel no cuentan como ropa confeccionada
 ## Identidades secundarias — 2026-12-10
 
 El mismo GLB se instancia con perfiles reproducibles derivados de ID para los actores WebGL 2. Esto añade combinaciones de los 20 targets existentes, no nuevos targets, peinados ni prendas. Solo el protagonista usa la identidad de su carrera; el generador acepta dos perfiles progenitores como contrato visual futuro, sin familiares persistentes. Sigue pendiente comprobar diversidad y rendimiento con 22 actores en GPU real.
+
+## Primera entrega juvenil, 2026-12-10
+
+El GLB integra texturas procedurales originales para microdetalle de piel, trama de camiseta/short y pelo, además de superficies separadas `Jersey3D`, `Shorts3D`, `Boots3D` con pesos skinned y mallas de iris/pupila. Es una variante básica de cada prenda, no un catálogo. La camiseta se recortó a manga corta y se suavizó el frente tras revisión visual. El peinado aún tiene silueta de cuero cabelludo/gorra; los mapas no aportan el detalle de piel, ojos y telas necesario para la referencia. Las imágenes/video en `docs/youth-visual` proceden de `file://dist/Futbol-Real.html`. La licencia de las texturas y las geometrías añadidas es original del proyecto; la base HM08 se mantiene CC0. No se incorporaron recursos propietarios.
