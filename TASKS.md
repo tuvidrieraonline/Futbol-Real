@@ -142,3 +142,10 @@
 - [ ] Mejorar frente/perfil hasta anatomía juvenil convincente, pelo con mechones reales y prendas confeccionadas sin impresión del cuerpo.
 - [ ] Revisar caminar, correr, girar y rematar fotograma a fotograma sin deformaciones de hombros, rodillas y ropa en GPU real.
 - [ ] Confirmar doble clic en Chrome/Edge instalados, rendimiento y calidad visual humana; no cerrar 06.1 antes de ello.
+
+## Pendientes 06.1 después de la escala anual
+
+- Revisar capturas comparables de 12, 20, 40, 60 y 80 años en Chrome/Edge con GPU real; corregir discontinuidades y proporciones.
+- Sustituir morphs procedimentales y base adulta por topología/anatomía juvenil y envejecimiento esculpidos con referencias humanas autorizadas.
+- Resolver cabello volumétrico, prendas con holgura y skinning de hombros/rodillas; validar caminata, carrera, giro y remate.
+- Medir continuidad de guardados con cumpleaños y evolución de aspecto en sesiones largas.

@@ -208,3 +208,13 @@ Archivos de prueba: `docs/youth-visual/frente-antes.png`, `frente-despues.png`, 
 Revisión manual adicional de `perfil.png` y `cancha.png`: el perfil reveló camiseta rígida con volumen excesivo; se redujo el panel y se regenerará la evidencia. El fotograma del remate muestra poses poco naturales en jugadores y 1 FPS bajo SwiftShader. No es una medición de FPS en GPU real ni una aprobación visual del movimiento.
 
 La captura adicional desde `#playerPreview` usa el mismo tamaño y zoom antes/después (`rostro-antes.png`, `rostro-despues.png`) y `rostro-perfil.png` tras girar. Son fotogramas de Chromium/SwiftShader y permiten inspección visual manual de la geometría; no constituyen medición de semejanza ni validación de calidad objetivo.
+
+## 2026-12-10 — progresión de edad 06.1
+
+| Ejecución | Resultado | Límite |
+|---|---|---|
+| `npm test` (Node 24 local) | 81/81 pasan; cada año 12–80 produce pesos geométricos diferentes | No evalúa plausibilidad anatómica |
+| `npm run check` y `npm run build` | Pasan; HTML autocontenido generado | No comprueba render visual |
+| `python3 scripts/record-youth.py` (Playwright local) | Bloqueado: Chromium instalado carece de ejecutable; descarga Playwright 403 | Capturas nuevas, video, inspección de frente/perfil y movimiento no verificados aquí |
+
+La CI instala Chromium y ejecuta el guion desde el mismo HTML, con capturas de 12, 20, 40, 60 y 80 años. Su resultado se debe comprobar tras el commit. No se declara calidad FC 27 ni finalización 06.1. Falta prueba en teléfono/Edge/GPU real y revisión de deformación de hombros, rodillas, pelo y ropa.

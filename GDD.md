@@ -61,3 +61,7 @@ El render WebGL 2 deriva perfiles visuales reproducibles por actor y ofrece comb
 ## Validación visual del protagonista de 12 años (06.1)
 
 La entrega prioriza un único jugador con editor y carrera persistente. Su camiseta de manga corta, short y botines son mallas skinned independientes; iris y pupila tienen geometría, y piel/tela/pelo usan microdetalle empaquetado. Estos cambios no establecen una calidad FC 27. La aceptación exige revisar primeros planos frontales y laterales, retocar anatomía juvenil y ajustar pelo y prendas durante caminar, correr, girar y rematar en hardware real.
+
+## Personaje y envejecimiento 06.1
+
+El editor permite inspeccionar cada año entre 12 y 80 sin alterar la edad inicial de la carrera, que sigue siendo 12. La apariencia del personaje en el mundo y partido deriva de la edad y perfil persistidos. Objetivo pendiente: anatomía juvenil y envejecimiento modelado profesionalmente, microdetalle de piel, pelo y ropa con deformación convincente. Pensamiento y conducta de NPC mediante IA requieren una arquitectura de simulación verificable; no forman parte de esta entrega visual.

@@ -48,3 +48,10 @@
 - Verificación de perfiles secundarios: 79/79 pruebas remotas, build offline y smoke HTTP; HTML regenerado en `cb86b19a` después del cambio de código `4ccc7503`.
 
 - 2026-12-10 — 06.1 parcial: exportador de piel, tela y pelo con texturas integradas, ojos con iris/pupila y ropa esquelética separada; vista de editor ampliada y manga corta. Capturas antes/después, perfil, cancha y video WebM del HTML offline mediante Chromium/SwiftShader. Persistencia de tres morphs verificada tras cerrar y reabrir. Arte todavía provisional, sin cierre de etapa.
+
+## 2026-12-10 — 06.1 edad continua
+
+- Editor: control de edad anual de 12 a 80 con valor visible.
+- Malla compartida: interpolación de morphs de cara/cuello/ojos y perfil corporal hasta los 80.
+- Prueba de progresión anual y capturas de cinco edades añadidas al guion de evidencia.
+- Calidad visual final y revisión de GPU real pendientes.

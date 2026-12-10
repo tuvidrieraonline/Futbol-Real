@@ -77,3 +77,7 @@ Validación remota de esta iteración: GitHub Actions [48569870635](https://gith
 ## 2026-12-10 — primer juvenil visual, 06.1 parcial
 
 Se extendió el exportador HM08 con microtexturas integradas, mallas independientes skinned para camiseta, short y botines, iris/pupila, y un frente de camiseta más holgado. El editor amplía el área del retrato. `scripts/record-youth.py` abre el HTML autocontenido como `file://`, modifica nariz, mentón y torso, gira el retrato, camina, entra al partido, remata y reabre la carrera; produce PNG y WebM de esa sesión. El primer render se revisó manualmente: reveló camiseta marcada por el torso y pelo con forma de gorra; se ajustó la camiseta y queda por verificar su nueva imagen. La fidelidad FC 27 no está demostrada. Pruebas y pendientes detallados en `TESTING.md`.
+
+## 2026-12-10 — edad anual 12–80 (06.1 parcial)
+
+Se reemplazaron las tres edades aisladas del editor por un control anual y se interpolaron morphs de juventud, madurez y vejez en la misma malla utilizada por editor, mundo y partido. El modelo visual actual aún no satisface el realismo solicitado. Pruebas locales de lógica/build pasaron; captura visual de la nueva versión pendiente de CI/Chrome real.

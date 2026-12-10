@@ -98,3 +98,7 @@ Los materiales usan metalness/roughness y textura original procedural con normal
 ### Recursos embebidos del primer juvenil (06.1)
 
 El exportador Blender deriva prendas independientes de la misma malla UV y pesos esqueléticos HM08, filtra caras por zona y conserva morphs de edad/torso que afectan la ropa. Integra texturas procedurales originales en el GLB, además de discos de iris y pupila ligados a la cabeza. `human-model.js` aplica parámetros de apariencia tanto al cuerpo como a las prendas; el estado canónico continúa en `state.identity`. `scripts/record-youth.py` automatiza el navegador de `dist/Futbol-Real.html` por `file://` y vuelve a abrirlo en el mismo contexto para comprobar persistencia. La segmentación por coordenadas y la malla capilar siguen siendo aproximaciones artísticas.
+
+## Edad visual compartida
+
+`src/age-appearance.js` calcula pesos de morph deterministas por año (12–80), sin estado ni escritura de guardado. `human-model.js` suma esos pesos a rasgos editables y usa `deriveBodyProfile` para escala corporal. `game.js` pasa edad de vista previa sólo al visor; la carrera y sus guardados conservan el nacimiento original.

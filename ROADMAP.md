@@ -89,3 +89,7 @@ Perfiles visuales reproducibles distintos para compañeros, rivales, arqueros y 
 ### Revisión visual 06.1 — 2026-12-10
 
 Se añadió un primer pase de materiales, ojos y prendas 3D al jugador juvenil, con captura reproducible desde el HTML autocontenido. La revisión manual de capturas detectó pelo tipo gorra y tela demasiado adherida, por lo que la calidad visual objetivo sigue abierta. Quedan textura PBR detallada, pelo volumétrico creíble, anatomía facial específica de 12 años, ropa con patrones y pruebas de deformación en movimiento con GPU real. **Estado: parcial, no finalizada.**
+
+## Seguimiento 06.1: edad continua
+
+Implementación parcial: vista anual 12–80, morphs interpolados y evolución corporal conectados al mismo rig. Pendiente: revisión visual real, reconstrucción anatómica y validación de materiales, prendas, cabello, expresiones y locomoción a lo largo de todas las edades. La etapa 06.1 permanece abierta.

@@ -258,6 +258,8 @@ function fillCreator(profile){
 let previewRenderer=null,previewYaw=0,previewDrag=null;
 function openCreatorPreview(){if(!previewRenderer)try{previewRenderer=(typeof WebGL2RenderingContext!=='undefined'?createHumanPreview:createRenderer)($('playerPreview'),{preview:true,maxPixelRatio:1})}catch{$('menuStatus').textContent='Vista 3D no disponible en este dispositivo.'}refreshPreview()}
 let previewProfile=createPlayerProfile();
+const previewAge=$('previewAge');
+previewAge.addEventListener('input',()=>{$('previewAgeValue').value=previewAge.value+' años'});
 const morphControls=$('morphControls');morphControls.innerHTML=Object.keys(HUMAN_MORPHS).map(label=>`<label class="menu-field">${label.toUpperCase()}<input type="range" min="0" max="100" value="0" data-morph="${label}"></label>`).join('');
 function refreshPreview(){previewProfile=readCreator()}
 $('creatorForm').addEventListener('input',refreshPreview);$('creatorForm').addEventListener('change',refreshPreview);

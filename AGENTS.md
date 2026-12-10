@@ -66,3 +66,7 @@ El perfil editable y validado reside únicamente en `state.identity` mediante `s
 ## Estado 06.1 — primer futbolista juvenil (2026-12-10)
 
 El GLB offline incluye microtexturas empaquetadas, iris/pupila y mallas esqueléticas separadas de camiseta corta, short y botines; el editor amplía el retrato. Son recursos provisionales. `scripts/record-youth.py` comprueba el mismo HTML `file://`, morphs de nariz, mentón y torso, carrera/partido y reanudación. Las capturas y el WebM se guardan en `docs/youth-visual`. El render no alcanza aún la referencia FC 27: comprobar silueta y deformación con GPU real y mejorar topología facial, prendas, pelo y materiales antes de cerrar 06.1.
+
+## Estado 06.1 — progresión de edad (2026-12-10)
+
+La vista previa usa una escala anual de 12 a 80 y el personaje compartido aplica morphs interpolados desde la edad de carrera. La base MakeHuman, los morphs de edad procedimentales, pelo y prendas siguen siendo provisionales; no validar la calidad FC 27 sin inspección visual de frente, perfil y movimiento en GPU real.

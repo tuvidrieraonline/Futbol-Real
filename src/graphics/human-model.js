@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { createHumanAnimations } from './human-rig.js';
 import { deriveBodyProfile } from '../physical-development.js';
+import { ageMorphWeights } from '../age-appearance.js';
 
 // The template is an asset cache, not a second copy of game state.
 let template=null,pending=null,generation=0,loadError=null;
@@ -38,9 +39,9 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
   actions.idle.play();let current='idle',lastTime=null,lastSpeed=0,lastYaw=0,lastAppearance='',heightScale=1,ageMorph=1;
   function setAppearance(profile=identity,team=club,age=12,fitness=40){
     const physical=deriveBodyProfile(profile,age,fitness),morphs=profile?.morphs||{};
-    ageMorph=clamp((18-age)/6,0,1);
-    const oldMorph=clamp((age-50)/20,0,1);
-    for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))part.morphTargetInfluences[index]=name==='Age12'?ageMorph:name==='Age70'?oldMorph:clamp(Number(morphs[name])||0,0,1);
+    const aging=ageMorphWeights(age);
+    ageMorph=aging.Age12;
+    for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
     heightScale=physical.height/(166*(1-.14*ageMorph));
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
     group.scale.set(width,heightScale,width);
