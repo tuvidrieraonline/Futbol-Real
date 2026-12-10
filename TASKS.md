@@ -133,3 +133,12 @@
 
 - [x] Separar visualmente al protagonista de compañeros y arquero del mismo equipo con perfiles reproducibles y pruebas de identidad/herencia.
 - [ ] Vincular familiares persistentes con rasgos heredados cuando exista el sistema de NPC; la función actual no constituye genealogía jugable.
+
+## Primer juvenil jugable — revisión 2026-12-10
+
+- [x] Añadir mallas skinned separadas de camiseta, short y botines, microtexturas en GLB e iris/pupila geométricos.
+- [x] Repetir en `file://` la edición de nariz, mentón y torso, entrada a mundo/partido y reanudación del guardado.
+- [x] Capturar frente, perfil, cancha y WebM del HTML real en Chromium headless con SwiftShader.
+- [ ] Mejorar frente/perfil hasta anatomía juvenil convincente, pelo con mechones reales y prendas confeccionadas sin impresión del cuerpo.
+- [ ] Revisar caminar, correr, girar y rematar fotograma a fotograma sin deformaciones de hombros, rodillas y ropa en GPU real.
+- [ ] Confirmar doble clic en Chrome/Edge instalados, rendimiento y calidad visual humana; no cerrar 06.1 antes de ello.
