@@ -85,3 +85,7 @@ Estado: implementación parcial. El pipeline de malla CC0, 20 morph targets orig
 ### Avance 06.1 — 2026-12-10
 
 Perfiles visuales reproducibles distintos para compañeros, rivales, arqueros y habitantes en WebGL 2. Función de herencia visual con dos perfiles, sin sistema familiar persistente. La etapa sigue en implementación parcial; faltan cantidades de recursos, arte final y prueba visual en GPU real.
+
+### Revisión visual 06.1 — 2026-12-10
+
+Se añadió un primer pase de materiales, ojos y prendas 3D al jugador juvenil, con captura reproducible desde el HTML autocontenido. La revisión manual de capturas detectó pelo tipo gorra y tela demasiado adherida, por lo que la calidad visual objetivo sigue abierta. Quedan textura PBR detallada, pelo volumétrico creíble, anatomía facial específica de 12 años, ropa con patrones y pruebas de deformación en movimiento con GPU real. **Estado: parcial, no finalizada.**
