@@ -69,3 +69,7 @@ La ruta WebGL 2 comparte un rig skinned de 17 huesos en el creador, el barrio y 
 ## Etapa 08: controles y cámaras
 
 En partida: WASD (reasignable) para moverte, Shift para correr, J para saltar visualmente, arrastrar para mirar y C para alternar tercera persona, primera persona, seguimiento elevado y cámara libre. En cámara libre, WASD o joystick mueven el visor y U/O cambian su altura, sin mover al futbolista. Las opciones de controles permiten reasignar teclas/botones, zona muerta, sensibilidad y campo de visión. En móvil se usa joystick y botones de acciones; el dispositivo activo se indica en el HUD. El mando requiere que el navegador exponga la Gamepad API. El perfil de conducción queda pendiente de vehículos.
+
+## Primer juvenil visual — etapa 06.1 parcial
+
+[Descargar HTML autocontenido](dist/Futbol-Real.html) para abrirlo con doble clic en Chrome/Edge. [Video del editor y cancha](docs/youth-visual/editor-y-cancha.webm) · [Frente antes](docs/youth-visual/frente-antes.png) · [Frente después](docs/youth-visual/frente-despues.png) · [Perfil](docs/youth-visual/perfil.png). Los archivos se generaron desde el propio HTML offline en Chromium headless; se verificó la conservación de nariz, mentón y torso al reabrir la carrera. Aspecto provisional; etapa abierta.
