@@ -108,3 +108,5 @@ El exportador Blender deriva prendas independientes de la misma malla UV y pesos
 Los ojos/iris son mallas separadas sin morphs faciales; `human-model.js` desplaza sus anclajes en función de los morphs juveniles y de vejez. Es una compensación provisional hasta crear ojos integrados a topología facial final.
 
 Los tres targets macro `caucasian-male-{child,young,old}` son del mismo índice de vértices HM08 y se conservan también en camiseta, short, botines y pelo. La escala vertical compensa su altura medida (135,65/174,813/171,824 cm). Los ojos/iris, sin morph propio, siguen los desplazamientos medios de sus vértices auxiliares; este anclaje requiere revisión visual.
+
+Corrección posterior: el exportador aplica los tres macro targets directamente a los 72 vértices de cada globo ocular y desplaza cada iris por el promedio del target correspondiente. Se eliminó la compensación ocular aproximada en runtime.

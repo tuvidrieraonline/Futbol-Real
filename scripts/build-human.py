@@ -36,20 +36,26 @@ for obj in [body, bpy.data.objects['helper-l-eye'], bpy.data.objects['helper-r-e
 
 body.shape_key_add(name='Basis')
 target_count = 0
+macro_targets = {}
 for path in sorted((SOURCE / 'targets').rglob('*.target.gz')):
     shape = body.shape_key_add(name=path.stem.replace('.target', ''))
     edited = 0
+    macro = {} if path.parent.name == 'macro' else None
     with gzip.open(path, 'rt') as stream:
         for row in stream:
             if not row or row[0] == '#':
                 continue
             index, dx, dy, dz = row.split()[:4]
             index = int(index)
+            if macro is not None:
+                macro[index] = Vector((float(dx)*.1, -float(dz)*.1, float(dy)*.1))
             if index >= 13380:
                 continue
             shape.data[index].co += Vector((float(dx)*.1, -float(dz)*.1, float(dy)*.1))
             edited += 1
     assert edited > 0, path
+    if macro is not None:
+        macro_targets[shape.name] = macro
     target_count += 1
 
 # Distinct youth and senior proportions, in addition to derived stature.
@@ -211,6 +217,13 @@ hair.modifiers.new('Hair volume', 'SOLIDIFY').thickness = .006
 for eye_name in ('helper-l-eye', 'helper-r-eye'):
     eye = bpy.data.objects[eye_name]
     eye.name = eye_name.replace('helper-', 'Eye ')
+    start = 14598 if 'l-eye' in eye_name else 14670
+    assert len(eye.data.vertices) == 72
+    eye.shape_key_add(name='Basis')
+    for name, offsets in macro_targets.items():
+        key = eye.shape_key_add(name=name)
+        for i in range(72):
+            key.data[i].co += offsets.get(start+i, Vector((0, 0, 0)))
     eye.data.materials.append(material('Sclera '+eye_name, (.82, .82, .77), .22))
     eye.vertex_groups.new(name='head').add(list(range(len(eye.data.vertices))), 1, 'REPLACE')
     eye.parent = rig
@@ -243,6 +256,13 @@ for eye_name in ('Eye l-eye', 'Eye r-eye'):
     mesh_data.update()
     iris = bpy.data.objects.new('Iris '+eye_name.split(' ')[1], mesh_data)
     bpy.context.collection.objects.link(iris)
+    start = 14598 if 'l-eye' in eye_name else 14670
+    iris.shape_key_add(name='Basis')
+    for name, offsets in macro_targets.items():
+        key = iris.shape_key_add(name=name)
+        shift = sum((offsets.get(start+i, Vector((0, 0, 0))) for i in range(72)), Vector((0, 0, 0))) / 72
+        for point in key.data:
+            point.co += shift
     iris.data.materials.append(material('Pupil', (.012, .01, .009), .12))
     iris.data.materials.append(material('Iris', (.19, .11, .055), .22))
     for polygon in iris.data.polygons:

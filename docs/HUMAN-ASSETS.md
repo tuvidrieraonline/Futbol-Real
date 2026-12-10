@@ -49,3 +49,5 @@ El GLB integra texturas procedurales originales para microdetalle de piel, trama
 ## Macro targets de edad, 2026-12-10
 
 Se añadieron `caucasian-male-{child,young,old}.target.gz` desde `src/mpfb/data/targets/macrodetails` de MakeHuman Community / MPFB2, commit fijo `3dd4b202ab5c2f1ac47e391d89302e0258ca3803`, bajo los mismos términos CC0 de los datos gráficos citados arriba. Tienen índices HM08 compatibles y el script Blender los incluye como shape keys en cuerpo, pelo y prendas. En runtime se mezclan sin copiar modelos de FC ni GTA. La selección de un solo fenotipo masculino es una limitación del primer personaje, no cobertura final del editor.
+
+Los auxiliares oculares del HM08 usan índices 14598–14741; el exportador aplica las tres deformaciones a cada globo y al iris correspondiente. El aspecto final de párpados y reflejos sigue pendiente de revisión artística.

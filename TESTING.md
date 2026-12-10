@@ -224,3 +224,5 @@ La verificación adicional de `decodeSave` conserva edad 80; `advanceWeek` y el 
 Revisión visual de CI sobre `fb731745`: capturas 12/20/40/60/80 y video generados, pero ojos flotantes a 40–80; el aspecto de torso, pelo y ropa sigue muy lejos de la referencia. Se corrigió el anclaje ocular y se requiere una segunda revisión tras CI.
 
 Nueva compilación local `blender -b -t 2 --python-exit-code 1 --python scripts/build-human.py`: 53 huesos, 25 morphs y GLB de 10,5 MB; `npm test` 82/82, `check`, `build` y `smoke` pasan. Las proporciones aún no se consideran verificadas hasta ver capturas comparables del HTML en Chromium.
+
+Primera revisión visual del macro GLB en CI: ojos fuera de la cara a 12–80, por lo que esa compilación no es aceptable. Corrección local: ojos e iris tienen targets de edad; prueba `human-asset` confirma los seis flujos geométricos. Repetir grabación de Chromium para validar posición real.

@@ -27,10 +27,9 @@ const SHIRTS={'Peñarol':0xd4ad27,Nacional:0xe9e9df,'River Plate':0xe3e3dd,'Boca
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createImportedHumanRig(identity={},club='Peñarol'){
   if(!template)throw Error('Modelo humano aún no cargado');
-  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1')||group.getObjectByName('body')||group.getObjectByProperty('isSkinnedMesh',true),deformMeshes=[],eyeAnchors=[];
+  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1')||group.getObjectByName('body')||group.getObjectByProperty('isSkinnedMesh',true),deformMeshes=[];
   group.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;
     node.material=Array.isArray(node.material)?node.material.map(material=>material.clone()):node.material.clone();
-    if(node.name.startsWith('Eye_')||node.name.startsWith('Iris_'))eyeAnchors.push({node,position:node.position.clone()});
     if(node.isSkinnedMesh&&node.morphTargetDictionary)deformMeshes.push(node)}});
   const bones=Object.fromEntries(mesh.skeleton.bones.map(bone=>[bone.name,bone]));
   const original=createHumanAnimations(),clips=Object.fromEntries(Object.entries(original).map(([name,clip])=>[name,new THREE.AnimationClip(name,clip.duration,clip.tracks.map(track=>{
@@ -44,14 +43,6 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     ageMorph=aging['caucasian-male-child'];
     for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))
       part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name.startsWith('caucasian-male-')||name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
-    // Eye meshes lack facial morph targets: follow the changing eye sockets.
-    for(const {node,position} of eyeAnchors){
-      node.position.copy(position);
-      const side=node.name.includes('r-eye')?1:-1;
-      node.position.x+=side*(.0038*aging['caucasian-male-child']+.0015*(aging['caucasian-male-young']+aging['caucasian-male-old']));
-      node.position.y+=-.2947*aging['caucasian-male-child']+.0938*aging['caucasian-male-young']+.0571*aging['caucasian-male-old'];
-      node.position.z+=-.0067*aging['caucasian-male-child']+.0059*aging['caucasian-male-young']-.003*aging['caucasian-male-old'];
-    }
     const modelHeight=135.65*aging['caucasian-male-child']+174.813*aging['caucasian-male-young']+171.824*aging['caucasian-male-old'];
     heightScale=physical.height/modelHeight;
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
