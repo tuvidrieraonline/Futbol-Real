@@ -13,7 +13,7 @@ test('packaged human has a skin, UVs and real morph position streams for every e
   const body = gltf.meshes.find(mesh => mesh.name === 'body');
   assert.ok(body);
   assert.ok(gltf.skins.some(skin => skin.joints.length >= 40));
-  assert.equal(body.primitives.length, 4);
+  assert.ok(body.primitives.length >= 1);
   for (const primitive of body.primitives) {
     assert.ok(primitive.attributes.TEXCOORD_0 !== undefined);
     assert.ok(primitive.attributes.JOINTS_0 !== undefined);
@@ -30,6 +30,18 @@ test('packaged human has a skin, UVs and real morph position streams for every e
   }
   assert.ok(body.extras.targetNames.includes('Age12'));
   assert.ok(body.extras.targetNames.includes('Age70'));
+  for (const name of ['Jersey3D','Shorts3D','Boots3D']) {
+    const node=gltf.nodes.find(node=>node.name?.startsWith(name));
+    assert.ok(node?.skin!==undefined && node.mesh!==undefined, `${name} must be a separate skinned mesh`);
+    const garment=gltf.meshes[node.mesh];
+    assert.ok(garment.primitives.some(p=>p.attributes.TEXCOORD_0!==undefined && p.attributes.WEIGHTS_0!==undefined));
+    assert.ok(garment.extras?.targetNames?.includes('Age12'), `${name} must follow the age morph`);
+  }
+  for (const name of ['Skin','Shirt','Shorts','Hair']) {
+    const material=gltf.materials.find(m=>m.name===name);
+    assert.ok(material?.pbrMetallicRoughness?.baseColorTexture, `${name} needs an embedded texture`);
+  }
+  assert.ok(gltf.nodes.some(node=>node.name?.startsWith('Iris ')), 'Eyes need separate iris geometry');
   const scalp = gltf.nodes.find(node => node.name === 'HairCap');
   assert.ok(scalp && scalp.skin !== undefined && scalp.mesh !== undefined);
 });

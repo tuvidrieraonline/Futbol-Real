@@ -12,7 +12,7 @@ export function loadHumanModel(url=globalThis.__FR_HUMAN_GLB__||'assets/models/m
   if(template)return Promise.resolve(template);
   if(pending)return pending;
   pending=new GLTFLoader().loadAsync(url).then(gltf=>{
-    const body=gltf.scene.getObjectByName('body_1');
+    const body=gltf.scene.getObjectByName('body_1')||gltf.scene.getObjectByName('body')||gltf.scene.getObjectByProperty('isSkinnedMesh',true);
     if(!body?.isSkinnedMesh||body.skeleton.bones.length<40||!body.morphTargetDictionary?.Age12)throw Error('GLB humano inválido');
     template=gltf;generation++;loadError=null;return template;
   }).catch(error=>{loadError=String(error.message||error);pending=null;throw error});
@@ -26,10 +26,10 @@ const SHIRTS={'Peñarol':0xd4ad27,Nacional:0xe9e9df,'River Plate':0xe3e3dd,'Boca
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createImportedHumanRig(identity={},club='Peñarol'){
   if(!template)throw Error('Modelo humano aún no cargado');
-  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1'),bodyMeshes=[],eyes=[];
+  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1')||group.getObjectByName('body')||group.getObjectByProperty('isSkinnedMesh',true),deformMeshes=[],eyes=[];
   group.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;
     node.material=Array.isArray(node.material)?node.material.map(material=>material.clone()):node.material.clone();
-    if(node.name.startsWith('Eye_'))eyes.push(node);if(node.name.startsWith('body_'))bodyMeshes.push(node)}});
+    if(node.name.startsWith('Eye_'))eyes.push(node);if(node.isSkinnedMesh&&node.morphTargetDictionary)deformMeshes.push(node)}});
   const bones=Object.fromEntries(mesh.skeleton.bones.map(bone=>[bone.name,bone]));
   const original=createHumanAnimations(),clips=Object.fromEntries(Object.entries(original).map(([name,clip])=>[name,new THREE.AnimationClip(name,clip.duration,clip.tracks.map(track=>{
     const mapped=track.clone(),part=track.name.split('.')[0];mapped.name=track.name.replace(part,MAP[part]||part);return mapped}))]));
@@ -40,17 +40,18 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     const physical=deriveBodyProfile(profile,age,fitness),morphs=profile?.morphs||{};
     ageMorph=clamp((18-age)/6,0,1);
     const oldMorph=clamp((age-50)/20,0,1);
-    const targets=mesh.morphTargetDictionary;
-    for(const body of bodyMeshes)for(const [name,index] of Object.entries(body.morphTargetDictionary))body.morphTargetInfluences[index]=name==='Age12'?ageMorph:name==='Age70'?oldMorph:clamp(Number(morphs[name])||0,0,1);
+    for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))part.morphTargetInfluences[index]=name==='Age12'?ageMorph:name==='Age70'?oldMorph:clamp(Number(morphs[name])||0,0,1);
     heightScale=physical.height/(166*(1-.14*ageMorph));
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
     group.scale.set(width,heightScale,width);
-    for(const body of bodyMeshes){const mat=body.material;if(mat.name==='Skin')mat.color.setHex(SKIN[profile.skin]||SKIN.media);
+    group.traverse(node=>{if(!node.isMesh)return;for(const mat of (Array.isArray(node.material)?node.material:[node.material])){
+      if(mat.name==='Skin')mat.color.setHex(SKIN[profile.skin]||SKIN.media);
       if(mat.name==='Shirt')mat.color.setHex(profile.clothing==='casual'?0x394a45:profile.clothing==='entrenamiento'?0x52626a:SHIRTS[team]||0x346088);
-      if(mat.name==='Shorts')mat.color.setHex(profile.clothing==='casual'?0x252b30:0x202632)}
-    const hair=group.getObjectByName('HairCap');
-    if(hair){hair.visible=profile.style!=='rapado';hair.material.color.setHex(HAIR[profile.hair]||HAIR.castaño);
-      for(const [name,index] of Object.entries(hair.morphTargetDictionary||{}))hair.morphTargetInfluences[index]=name==='Age12'?ageMorph:name==='Age70'?oldMorph:clamp(Number(morphs[name])||0,0,1)}
+      if(mat.name==='Shorts')mat.color.setHex(profile.clothing==='casual'?0x252b30:0x202632);
+      if(mat.name==='Hair')mat.color.setHex(HAIR[profile.hair]||HAIR.castaño);
+      if(mat.name==='Iris')mat.color.setHex(({marrones:0x573522,verdes:0x57745a,azules:0x567691,grises:0x777d80})[profile.eyes]||0x573522);
+    }});
+    const hair=group.getObjectByName('HairCap');if(hair)hair.visible=profile.style!=='rapado';
     lastAppearance=JSON.stringify([profile,team,age,fitness]);return physical;
   }
   setAppearance(identity,club);
