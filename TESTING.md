@@ -206,3 +206,5 @@ GitHub Actions ejecución 48569870635: 79 pruebas aprobadas, 0 fallidas; `npm ci
 Archivos de prueba: `docs/youth-visual/frente-antes.png`, `frente-despues.png`, `perfil.png`, `cancha.png`, `editor-y-cancha.webm`. El video procede de la página offline, no de Blender. Es una grabación automatizada de Chromium, no una validación visual completa. No se declara calidad FC 27 ni etapa finalizada.
 
 Revisión manual adicional de `perfil.png` y `cancha.png`: el perfil reveló camiseta rígida con volumen excesivo; se redujo el panel y se regenerará la evidencia. El fotograma del remate muestra poses poco naturales en jugadores y 1 FPS bajo SwiftShader. No es una medición de FPS en GPU real ni una aprobación visual del movimiento.
+
+La captura adicional desde `#playerPreview` usa el mismo tamaño y zoom antes/después (`rostro-antes.png`, `rostro-despues.png`) y `rostro-perfil.png` tras girar. Son fotogramas de Chromium/SwiftShader y permiten inspección visual manual de la geometría; no constituyen medición de semejanza ni validación de calidad objetivo.
