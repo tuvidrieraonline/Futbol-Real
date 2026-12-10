@@ -37,3 +37,7 @@ Los materiales asignados por zonas de la piel no cuentan como ropa confeccionada
 `blender -b -t 2 --python scripts/build-human.py` reconstruye el GLB desde los recursos originales fijados. `npm run build` genera `dist/Futbol-Real.html` con el GLB integrado, para abrir con doble clic. `npm test` valida que cada control publicado tenga un target POSITION, UV y pesos de rig. Los `.target.gz` se preservan con sus índices originales para reconstruir el modelo. Los 53 huesos usan cuatro influencias máximas por vértice en la exportación GLB. La ruta PBR actual usa Three.js/WebGL 2.
 
 [Captura del editor, 12 años](creator-12.jpg) · [Captura del editor, vista de 70 años](creator-70.jpg). Ambas capturas se obtuvieron en Chromium headless con SwiftShader. Su acabado es provisional.
+
+## Identidades secundarias — 2026-12-10
+
+El mismo GLB se instancia con perfiles reproducibles derivados de ID para los actores WebGL 2. Esto añade combinaciones de los 20 targets existentes, no nuevos targets, peinados ni prendas. Solo el protagonista usa la identidad de su carrera; el generador acepta dos perfiles progenitores como contrato visual futuro, sin familiares persistentes. Sigue pendiente comprobar diversidad y rendimiento con 22 actores en GPU real.

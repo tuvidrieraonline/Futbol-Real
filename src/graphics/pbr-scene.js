@@ -6,6 +6,7 @@ import { createHumanRig } from './human-rig.js';
 import { createImportedHumanRig, humanAssetGeneration } from './human-model.js';
 import { cameraPose } from '../camera.js';
 import { buildWorld } from '../world.js';
+import { appearanceForActor } from '../npc-appearance.js';
 
 // Rendering reads the simulation snapshot. This module never advances the simulation.
 export const GRAPHICS_CAPABILITIES=Object.freeze({backend:'WebGL2',materials:'metallic-roughness PBR',normalMaps:true,ambientOcclusion:'material AO map',shadows:'PCF sun shadow map',reflections:'PMREM environment',antialiasing:'MSAA',models:'glTF 2.0 / GLB with meshopt',compressedTextures:'requires separately licensed transcoder; not enabled'});
@@ -14,7 +15,7 @@ export function graphicsProfile(preset){
 }
 export function selectLod(distance,profile){return distance>(graphicsProfile(profile).shadowSize>=1024?65:35)?'distant':'near'}
 export function validateAssetManifest(manifest){
-  if(!Array.isArray(manifest)||manifest.length>100)throw new TypeError('Inventario de modelos inválido');
+  if(!Array.isArray(manifest)||manifest.length>100)throw new TypeError('Inventario de modelos inv�lido');
   const ids=new Set();return manifest.map(item=>{
     if(typeof item?.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(item.id)||ids.has(item.id)||typeof item.url!=='string'||!/^(?:\.\/|\.\.\/|assets\/)[\w./-]+\.(?:glb|gltf)$/.test(item.url)||item.url.includes('..')||!Number.isFinite(item.distance)||item.distance<0||item.distance>220)throw new TypeError('Modelo no permitido');
     ids.add(item.id);return Object.freeze({id:item.id,url:item.url,distance:item.distance,x:Number(item.x)||0,y:Number(item.y)||0,z:Number(item.z)||0,license:item.license||'sin documentar'});
@@ -63,17 +64,18 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
     scene.add(mesh);let farMesh=null;if(first.shape==='sphere'){farMesh=new THREE.InstancedMesh(lowSphere,mesh.material,group.length);farMesh.instanceMatrix.setUsage(THREE.StaticDrawUsage);for(let i=0;i<group.length;i++)farMesh.setMatrixAt(i,new THREE.Matrix4().fromArray(mesh.instanceMatrix.array,i*16));farMesh.instanceMatrix.needsUpdate=true;farMesh.frustumCulled=false;farMesh.castShadow=false;farMesh.receiveShadow=true;scene.add(farMesh)}instances.push({mesh,farMesh,x:cx,z:cz});
   }
   // Material/light reference is inside the existing playing field, not a separate demo.
-  const reference=new THREE.Group(),samples=[{name:'piel',color:[.69,.48,.34],metalness:0,roughness:.82},{name:'césped',color:[.22,.36,.15],metalness:0,roughness:.94},{name:'cerámica',color:[.48,.52,.54],metalness:.02,roughness:.25},{name:'metal',color:[.55,.57,.59],metalness:.9,roughness:.24}];
+  const reference=new THREE.Group(),samples=[{name:'piel',color:[.69,.48,.34],metalness:0,roughness:.82},{name:'c�sped',color:[.22,.36,.15],metalness:0,roughness:.94},{name:'cer�mica',color:[.48,.52,.54],metalness:.02,roughness:.25},{name:'metal',color:[.55,.57,.59],metalness:.9,roughness:.24}];
   samples.forEach((sample,i)=>{const mat=material(sample.color,'sphere').clone();mat.metalness=sample.metalness;mat.roughness=sample.roughness;const ball=new THREE.Mesh(sphere,mat);ball.position.set(-7+i*1.7,.75,0);ball.scale.set(1.15,1.15,1.15);ball.castShadow=true;ball.receiveShadow=true;ball.name='Material '+sample.name;reference.add(ball)});
   scene.add(reference);
   const dynamic=[],actors=new Map(),actorPositions=new Map();let renderPaused=false,lastCueId=0,newActorsFrame=0;
   function human(id,x,z,y,phase,moving,player,state,kickAnim,now,activity=''){
     if(id!=='player'){const p=new THREE.Vector3(x,1,z).project(camera);if(p.z< -1||p.z>1||Math.abs(p.x)>1.3||Math.abs(p.y)>1.4)return}
     let rig=actors.get(id);if(rig&&rig.assetGeneration!==humanAssetGeneration()){scene.remove(rig.group);rig.dispose();actors.delete(id);rig=null}
-    if(!rig){if(newActorsFrame>=2)return;newActorsFrame++;rig=humanAssetGeneration()?createImportedHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival'):createHumanRig(player?state.identity||{}:{skin:id.length%3?'media':'oscura',hair:'negro'},player?state.club:'Rival');rig.assetGeneration=humanAssetGeneration();scene.add(rig.group);actors.set(id,rig)}
+    const avatar=id==='player',team=player?state.club:'Rival';
+    if(!rig){if(newActorsFrame>=2)return;newActorsFrame++;const appearance=appearanceForActor(id,state.identity);rig=humanAssetGeneration()?createImportedHumanRig(appearance,team):createHumanRig(appearance,team);rig.appearance=appearance;rig.assetGeneration=humanAssetGeneration();scene.add(rig.group);actors.set(id,rig)}
     const previous=actorPositions.get(id),elapsed=previous?Math.max(.016,(now-previous.now)/1000):0,dx=previous?x-previous.x:0,dz=previous?z-previous.z:0;actorPositions.set(id,{x,z,now});
     const actualSpeed=player?phase:elapsed?Math.min(6,Math.hypot(dx,dz)/elapsed):0;const facing=!player&&actualSpeed>.4?Math.atan2(dx,dz):y;
-    rig.group.visible=true;rig.update({now,x,z,yaw:facing,speed:moving?actualSpeed:0,identity:player?state.identity||{}:undefined,team:player?state.club:'Rival',age:player?state.age||12:20,fitness:player?state.fitness||40:40,activity,kick:player&&kickAnim>0,paused:renderPaused});
+    rig.group.visible=true;rig.update({now,x,z,yaw:facing,speed:moving?actualSpeed:0,identity:avatar?state.identity||{}:rig.appearance,team,age:avatar?state.age||12:id.startsWith('npc')?20:state.age||12,fitness:avatar?state.fitness||40:40,activity,kick:avatar&&kickAnim>0,paused:renderPaused});
   }
   function dynamicMesh(index,shape,color){let mesh=dynamic[index];const geom=shape==='sphere'?sphere:cube,mat=material(color,shape);
     if(!mesh){mesh=new THREE.Mesh(geom,mat);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);dynamic[index]=mesh}
@@ -116,3 +118,4 @@ export function createPbrRenderer(canvas,{onFps,maxPixelRatio=1.6,assetManifest=
   setQuality('medium');
   return {drawFrame,buildings,characterDiagnostics(){const player=actors.get('player');let skinned=0;player?.group.traverse(node=>{if(node.isSkinnedMesh)skinned++});return {backend:'WebGL2 PBR',actors:actors.size,playerBones:player?.skeleton.bones.length||0,playerPose:player?.state||null,skinnedMeshes:skinned,asset:player?.assetGeneration?'MakeHuman HM08':'procedural'}},setPixelRatio(value){if(!Number.isFinite(value)||value<.5||value>4)throw new RangeError('Invalid pixel ratio');ratio=value},setRenderDistance(value){if(!Number.isFinite(value)||value<40||value>220)throw new RangeError('Invalid render distance');distance=value},setQuality,setReferenceVisible(value){referenceVisible=!!value},loadModel,get loadProgress(){return loadCount},dispose(){renderer.dispose();environment.dispose();for(const item of instances){item.mesh.dispose();item.farMesh?.dispose()}for(const rig of actors.values())rig.dispose();for(const mat of materialCache.values())mat.dispose();for(const t of Object.values(texture))t.dispose()}};
 }
+

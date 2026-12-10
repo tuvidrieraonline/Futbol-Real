@@ -90,3 +90,7 @@ Los materiales usan metalness/roughness y textura original procedural con normal
 ## Etapa 06.1 — contrato humano
 
 `scripts/build-human.py` importa la malla y los morphs HM08 fijados en `assets/source/makehuman`, transforma coordenadas una sola vez y exporta `assets/models/makehuman-hm08.glb`. `src/graphics/human-model.js` carga una plantilla con GLTFLoader y clona rig/materiales por instancia. El perfil canónico permanece en `state.identity`, incluyendo `morphs`; el renderizador deriva forma física y aplica influencias sin guardar geometría completa. `src/graphics/human-preview.js` y `src/graphics/pbr-scene.js` comparten esta instancia. El HTML offline embebe el GLB; el servidor local sirve el archivo por ruta.
+
+### Identidad visual de actores secundarios (06.1)
+
+`src/npc-appearance.js` transforma un ID estable en un perfil de rasgos y morphs reproducible. `appearanceForActor` devuelve `state.identity` solo para `player`. `pbr-scene.js` conserva el perfil derivado en cada rig efímero y lo reconstruye al recrearlo. Compañeros, arqueros, rivales y NPC usan el mismo cargador GLB, con equipo y edad correspondientes. El parámetro `parents` combina dos perfiles para uso futuro; no crea relaciones persistentes. WebGL 1 mantiene el maniquí provisional.

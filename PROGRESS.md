@@ -67,3 +67,7 @@ Se conservó el estado de carrera y controles existentes. `input.js` normaliza p
 Pipeline Blender HM08 CC0 y GLB de 5,3 MB con UV, 53 huesos, 20 deformaciones MakeHuman más dos deformaciones de edad originales. Editor, mundo, partido y HTML offline comparten la malla. Se corrigió el doble giro de ejes del OBJ. Chromium headless SwiftShader cargó 53 huesos/22 deformaciones, aplicó `nose-volume-incr=0.95` y recuperó el parámetro después de guardar y recargar. El aspecto sigue provisional según `docs/HUMAN-ASSETS.md`.
 
 La siguiente iteración sumó una malla de cuero cabelludo esqueletizada procedente de la misma topología corporal y color de pelo persistente. Sigue provisional.
+
+## 2026-12-10 — etapa 06.1, perfiles secundarios
+
+Se corrigió la asignación visual de compañeros y arquero local, que antes reutilizaban `state.identity`. El render WebGL 2 deriva rasgos estables del ID para cada actor no protagonista mediante `src/npc-appearance.js`, con malla MakeHuman compartida. Hay contrato de dos progenitores para mezclar rasgos sin segundo estado de carrera. Tres pruebas dirigidas pasaron en Node y los módulos pasaron comprobación sintáctica. Faltan observación simultánea de 22 actores en GPU real, más recursos y familiares persistentes. Estado parcial.

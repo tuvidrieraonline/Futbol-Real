@@ -53,3 +53,7 @@ La carrera usa una capa compartida de intención de movimiento, adaptadores de t
 ## Etapa 06.1 — personas paramétricas
 
 La identidad persistente alimenta la malla MakeHuman HM08 en el editor, mundo y partido. Los objetivos de anatomía juvenil, edades, piel, pelo, ropa, rasgos, animaciones faciales y fotorrealismo siguen vigentes. Inventario y procedencia en `docs/HUMAN-ASSETS.md`.
+
+## Nota 06.1 — personajes secundarios
+
+El render WebGL 2 deriva perfiles visuales reproducibles por actor y ofrece combinación de rasgos de dos progenitores como contrato futuro. No hay familiares persistentes ni genealogía jugable. El protagonista conserva su perfil persistente; los compañeros ya no reutilizan su apariencia.

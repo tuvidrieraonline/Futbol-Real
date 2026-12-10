@@ -128,3 +128,8 @@
 
 - [x] Añadir una primera malla capilar 3D deformable y persistir su color, identificada como provisional.
 - [ ] Adquirir el paquete de sistema MakeHuman CC0 de 280 MB desde una conexión que permita terminar la descarga y convertir pieles, prendas y peinados seleccionados a GLB.
+
+## Avance 06.1 — identidades secundarias
+
+- [x] Separar visualmente al protagonista de compañeros y arquero del mismo equipo con perfiles reproducibles y pruebas de identidad/herencia.
+- [ ] Vincular familiares persistentes con rasgos heredados cuando exista el sistema de NPC; la función actual no constituye genealogía jugable.

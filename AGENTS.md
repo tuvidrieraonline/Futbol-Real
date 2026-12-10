@@ -58,3 +58,7 @@ El perfil editable y validado reside únicamente en `state.identity` mediante `s
 ## Estado de etapa 08 (2026-12-09)
 
 `src/input.js` normaliza teclado, táctil y Gamepad API mediante intenciones; `src/camera.js` calcula la vista compartida WebGL 1/2. El perfil `CONTROL_PROFILES.driving` documenta una interfaz futura, no conducción implementada. `src/settings.js` mantiene la misma clave v2 y añade remapeo de movimiento/salto/cámara/carrera y FOV. Cámara libre es solo visual y no modifica la carrera; colisiones de cámara usan huellas de edificios provisionales. El navegador verificó emulación táctil y mando virtual, no mandos físicos ni tablet/teléfono real. El salto no tiene física vertical. No declarar etapa completa hasta resolver esos pendientes.
+
+## Estado 06.1 — identidades secundarias (2026-12-10)
+
+`src/npc-appearance.js` deriva rasgos compactos y reproducibles por identificador y admite dos perfiles progenitores para herencia visual acotada. En WebGL 2, compañeros, rivales, arqueros y NPC usan instancias distintas de la malla autorizada. Solo `id === 'player'` usa `state.identity`. No hay genealogía jugable ni diversidad anatómica final.

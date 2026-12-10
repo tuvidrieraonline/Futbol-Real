@@ -81,3 +81,7 @@ Entrada por teclado, mouse, Gamepad API y táctil integrada al mismo partido/mun
 ## Subetapa 06.1 — generador humano
 
 Estado: implementación parcial. El pipeline de malla CC0, 20 morph targets originales más dos deformaciones de edad, rig de 53 huesos y carga compartida están conectados. Falta el catálogo grande, ropa y pelo 3D, texturas y acabados faciales, edades anatómicamente validadas, interacción facial directa y prueba de rendimiento en GPU. Criterio de aceptación original permanece abierto.
+
+### Avance 06.1 — 2026-12-10
+
+Perfiles visuales reproducibles distintos para compañeros, rivales, arqueros y habitantes en WebGL 2. Función de herencia visual con dos perfiles, sin sistema familiar persistente. La etapa sigue en implementación parcial; faltan cantidades de recursos, arte final y prueba visual en GPU real.
