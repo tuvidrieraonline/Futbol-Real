@@ -306,9 +306,9 @@ body.high-contrast .menu-screen { filter:contrast(1.22); }
 body.hud-off #top, body.hud-off #hint, body.hud-off #actions button:not(#menuBtn) { display:none; }
 @media(max-width:700px){ .settings-grid{grid-template-columns:1fr;max-height:56vh} .settings-bindings{grid-template-columns:1fr} }
 /* Stage 04: integrated player creator and shared provisional WebGL mannequin. */
-.creator-layout { display:grid; grid-template-columns:minmax(190px,270px) minmax(0,1fr);gap:15px;margin-top:16px;max-height:min(65vh,700px); }
+.creator-layout { display:grid; grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:15px;margin-top:16px;max-height:min(65vh,700px); }
 .creator-preview { position:relative;background:#10211c;border:1px solid #b9ee9350;min-height:320px;overflow:hidden; }
-.creator-preview canvas { position:relative;inset:auto;width:100%;height:clamp(250px,37vh,440px);touch-action:none; }
+.creator-preview canvas { position:relative;inset:auto;width:100%;height:clamp(350px,52vh,500px);touch-action:none; }
 .creator-preview p { margin:12px;font-size:10px;line-height:1.4;color:#c6d8c9; }
 .preview-controls { display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 9px;color:#b9ee93;font-size:9px;font-weight:800;letter-spacing:.07em; }
 .preview-controls button { min-width:42px; }
