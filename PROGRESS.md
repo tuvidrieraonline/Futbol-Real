@@ -81,3 +81,5 @@ Se extendió el exportador HM08 con microtexturas integradas, mallas independien
 ## 2026-12-10 — edad anual 12–80 (06.1 parcial)
 
 Se reemplazaron las tres edades aisladas del editor por un control anual y se interpolaron morphs de juventud, madurez y vejez en la misma malla utilizada por editor, mundo y partido. El modelo visual actual aún no satisface el realismo solicitado. Pruebas locales de lógica/build pasaron; captura visual de la nueva versión pendiente de CI/Chrome real.
+
+La primera captura anual reveló protrusión de los ojos a partir de la edad adulta. Se ajustó su anclaje al morph del cráneo; pendiente confirmar visualmente en una nueva compilación.

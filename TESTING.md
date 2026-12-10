@@ -213,8 +213,12 @@ La captura adicional desde `#playerPreview` usa el mismo tamaño y zoom antes/de
 
 | Ejecución | Resultado | Límite |
 |---|---|---|
-| `npm test` (Node 24 local) | 81/81 pasan; cada año 12–80 produce pesos geométricos diferentes | No evalúa plausibilidad anatómica |
+| `npm test` (Node 24 local) | 82/82 pasan; cada año 12–80 produce pesos geométricos diferentes | No evalúa plausibilidad anatómica |
 | `npm run check` y `npm run build` | Pasan; HTML autocontenido generado | No comprueba render visual |
 | `python3 scripts/record-youth.py` (Playwright local) | Bloqueado: Chromium instalado carece de ejecutable; descarga Playwright 403 | Capturas nuevas, video, inspección de frente/perfil y movimiento no verificados aquí |
 
 La CI instala Chromium y ejecuta el guion desde el mismo HTML, con capturas de 12, 20, 40, 60 y 80 años. Su resultado se debe comprobar tras el commit. No se declara calidad FC 27 ni finalización 06.1. Falta prueba en teléfono/Edge/GPU real y revisión de deformación de hombros, rodillas, pelo y ropa.
+
+La verificación adicional de `decodeSave` conserva edad 80; `advanceWeek` y el HUD ahora limitan a 80.
+
+Revisión visual de CI sobre `fb731745`: capturas 12/20/40/60/80 y video generados, pero ojos flotantes a 40–80; el aspecto de torso, pelo y ropa sigue muy lejos de la referencia. Se corrigió el anclaje ocular y se requiere una segunda revisión tras CI.

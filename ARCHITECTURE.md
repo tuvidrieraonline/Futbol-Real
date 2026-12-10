@@ -102,3 +102,7 @@ El exportador Blender deriva prendas independientes de la misma malla UV y pesos
 ## Edad visual compartida
 
 `src/age-appearance.js` calcula pesos de morph deterministas por año (12–80), sin estado ni escritura de guardado. `human-model.js` suma esos pesos a rasgos editables y usa `deriveBodyProfile` para escala corporal. `game.js` pasa edad de vista previa sólo al visor; la carrera y sus guardados conservan el nacimiento original.
+
+`core.advanceWeek`, `core.decodeSave` y el HUD comparten límite de carrera de 80 años.
+
+Los ojos/iris son mallas separadas sin morphs faciales; `human-model.js` desplaza sus anclajes en función de los morphs juveniles y de vejez. Es una compensación provisional hasta crear ojos integrados a topología facial final.

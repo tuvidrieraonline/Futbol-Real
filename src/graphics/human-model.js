@@ -27,10 +27,11 @@ const SHIRTS={'Peñarol':0xd4ad27,Nacional:0xe9e9df,'River Plate':0xe3e3dd,'Boca
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function createImportedHumanRig(identity={},club='Peñarol'){
   if(!template)throw Error('Modelo humano aún no cargado');
-  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1')||group.getObjectByName('body')||group.getObjectByProperty('isSkinnedMesh',true),deformMeshes=[],eyes=[];
+  const group=cloneSkeleton(template.scene),mesh=group.getObjectByName('body_1')||group.getObjectByName('body')||group.getObjectByProperty('isSkinnedMesh',true),deformMeshes=[],eyeAnchors=[];
   group.traverse(node=>{if(node.isMesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=false;
     node.material=Array.isArray(node.material)?node.material.map(material=>material.clone()):node.material.clone();
-    if(node.name.startsWith('Eye_'))eyes.push(node);if(node.isSkinnedMesh&&node.morphTargetDictionary)deformMeshes.push(node)}});
+    if(node.name.startsWith('Eye_')||node.name.startsWith('Iris_'))eyeAnchors.push({node,position:node.position.clone()});
+    if(node.isSkinnedMesh&&node.morphTargetDictionary)deformMeshes.push(node)}});
   const bones=Object.fromEntries(mesh.skeleton.bones.map(bone=>[bone.name,bone]));
   const original=createHumanAnimations(),clips=Object.fromEntries(Object.entries(original).map(([name,clip])=>[name,new THREE.AnimationClip(name,clip.duration,clip.tracks.map(track=>{
     const mapped=track.clone(),part=track.name.split('.')[0];mapped.name=track.name.replace(part,MAP[part]||part);return mapped}))]));
@@ -42,6 +43,12 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     const aging=ageMorphWeights(age);
     ageMorph=aging.Age12;
     for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
+    // Eye meshes lack facial morph targets: follow the changing eye sockets.
+    for(const {node,position} of eyeAnchors){
+      node.position.copy(position);
+      node.position.y-=.065*aging.Age12+.035*aging.Age70;
+      node.position.z-=.015+.035*aging.Age70;
+    }
     heightScale=physical.height/(166*(1-.14*ageMorph));
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
     group.scale.set(width,heightScale,width);
@@ -69,7 +76,6 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     group.updateMatrixWorld(true);
     for(const side of ['l','r']){const foot=bones['foot_'+side];if(!foot)continue;const world=foot.getWorldPosition(new THREE.Vector3()),surface=terrain(world.x,world.z);foot.rotation.x=clamp((surface-world.y)*.4,-.15,.15)}
     if(target==='jump'&&activity==='jump')group.position.y+=.28*Math.sin(Math.PI*clamp(actions.jump.time/.65,0,1));
-    for(const eye of eyes)eye.scale.z=Math.sin(now*.0031)>.995?.12:1;
     lastSpeed=v;lastYaw=yaw;return current;
   }
   return {group,bones,skeleton:mesh.skeleton,mixer,actions,mesh,update,setAppearance,get state(){return current},dispose(){group.traverse(node=>{if(node.isMesh){for(const material of Array.isArray(node.material)?node.material:[node.material])material.dispose()}})}};

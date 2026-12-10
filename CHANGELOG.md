@@ -55,3 +55,7 @@
 - Malla compartida: interpolación de morphs de cara/cuello/ojos y perfil corporal hasta los 80.
 - Prueba de progresión anual y capturas de cinco edades añadidas al guion de evidencia.
 - Calidad visual final y revisión de GPU real pendientes.
+
+- Carrera, HUD y carga de guardados: límite de edad ampliado de 60 a 80.
+
+- Se ajustó el anclaje ocular a los morphs de edad y se quitó un parpadeo artificial de la malla ocular.

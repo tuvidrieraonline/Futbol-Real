@@ -63,7 +63,7 @@ export function advanceWeek(state, career) {
   state.minutes += 7 * 1440;
   const result = advanceSeason(career.season, career.seasonHistory, weekOf(state.minutes), state.club);
   career.season = result.season;
-  state.age = clamp(state.identity?ageInGame(state.identity,state.minutes,state.day):12 + Math.floor(state.minutes / (365 * 1440)), 12, 60);
+  state.age = clamp(state.identity?ageInGame(state.identity,state.minutes,state.day):12 + Math.floor(state.minutes / (365 * 1440)), 12, 80);
   state.energy = clamp(state.energy + 30, 0, 100);
   state.hunger = clamp(state.hunger + 15, 0, 100);
   career.hydration = clamp(career.hydration - 10, 0, 100);
@@ -93,7 +93,7 @@ export function decodeSave(raw, defaultState, defaultBall) {
   const data = JSON.parse(raw);
   if (!data || typeof data !== 'object' || !data.state || (data.version != null && ![2,3].includes(data.version))) throw new Error('Partida inválida');
   const state = numeric(data.state, defaultState, {
-    x: [-72,51], z: [-48,48], energy:[0,100], hunger:[0,100], age:[12,60],
+    x: [-72,51], z: [-48,48], energy:[0,100], hunger:[0,100], age:[12,80],
     money:[0,1e9], minutes:[0,1e8], day:[1,36600], goals:[0,1e7]
   });
   state.name = typeof data.state.name === 'string' ? data.state.name.slice(0,40) : defaultState.name;
