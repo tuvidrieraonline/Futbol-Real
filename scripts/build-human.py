@@ -167,10 +167,10 @@ def garment(name, mat, include, offset, keep_morphs):
                     fade_z = min(1, (z-.27)/.055, (.57-z)/.055)
                     fade_x = min(1, (.27-abs(x))/.055)
                     weight = max(0, min(fade_z, fade_x))
-                    co.y = y * (1-weight) + max(y, -.107) * weight
+                    co.y = y * (1-weight) + min(y, -.23) * weight
     return cloth
 
-jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .48 and (abs(p[0]) < .27 or p[2] > .34), .009,
+jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .48 and (abs(p[0]) < .34 or p[2] > .28), .009,
     {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperarm-scale-horiz-incr', 'r-upperarm-scale-horiz-incr'})
 shorts3d = garment('Shorts3D', shorts, lambda p: -.36 < p[2] < .11 and abs(p[0]) < .47, .012,
     {'Age12', 'Age70', 'torso-scale-horiz-incr', 'l-upperleg-fat-incr', 'r-upperleg-fat-incr'})
