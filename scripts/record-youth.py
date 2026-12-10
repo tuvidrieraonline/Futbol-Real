@@ -23,10 +23,11 @@ with sync_playwright() as playwright:
     page.goto(HTML)
     page.get_by_role('button', name=re.compile('NUEVA CARRERA')).click()
     page.wait_for_function("window.futbolReal?.graphics?.().creator?.asset === 'MakeHuman HM08'", timeout=30000)
-    for _ in range(4):
+    for _ in range(5):
         page.locator('#zoomIn').click()
     page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / 'frente-antes.png'))
+    page.locator('#playerPreview').screenshot(path=str(OUT / 'rostro-antes.png'))
     for label, value in [('Nariz / volumen','90'), ('Mentón / ancho','70'),
                          ('Hombros y torso','60')]:
         page.locator('[data-morph="' + label + '"]').evaluate(
@@ -37,12 +38,14 @@ with sync_playwright() as playwright:
     assert metrics['morphWeights']['torso-scale-horiz-incr'] > .59
     page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / 'frente-despues.png'))
+    page.locator('#playerPreview').screenshot(path=str(OUT / 'rostro-despues.png'))
     page.locator('#rotateRight').click()
     page.locator('#rotateRight').click()
     page.locator('#rotateRight').click()
     page.wait_for_timeout(900)
     page.screenshot(path=str(OUT / 'perfil.png'))
-    for _ in range(4):
+    page.locator('#playerPreview').screenshot(path=str(OUT / 'rostro-perfil.png'))
+    for _ in range(5):
         page.locator('#zoomOut').click()
     page.locator('#play').click()
     page.wait_for_function("window.futbolReal?.snapshot?.().started === true")
