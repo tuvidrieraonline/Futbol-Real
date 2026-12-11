@@ -16,6 +16,10 @@ export function ageMorphWeights(age=12){
   return {
     'caucasian-male-child':child,
     'caucasian-male-young':young,
-    'caucasian-male-old':old
+    'caucasian-male-old':old,
+    // The original youth/senior proportion corrections live in the GLB as
+    // separate shape keys; they must be driven with the macro age blend.
+    Age12:child,
+    Age70:old
   };
 }

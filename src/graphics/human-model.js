@@ -32,6 +32,9 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     node.material=Array.isArray(node.material)?node.material.map(material=>material.clone()):node.material.clone();
     if(node.isSkinnedMesh&&node.morphTargetDictionary)deformMeshes.push(node)}});
   const bones=Object.fromEntries(mesh.skeleton.bones.map(bone=>[bone.name,bone]));
+  // The MakeHuman bind pose has horizontal arms. Hold a relaxed shoulder
+  // angle as the base pose so idle, walk, run and kick all inherit it.
+  if(bones.upperarm_l&&bones.upperarm_r){bones.upperarm_l.rotation.z=1.03;bones.upperarm_r.rotation.z=-1.03}
   const original=createHumanAnimations(),clips=Object.fromEntries(Object.entries(original).map(([name,clip])=>[name,new THREE.AnimationClip(name,clip.duration,clip.tracks.map(track=>{
     const mapped=track.clone(),part=track.name.split('.')[0];mapped.name=track.name.replace(part,MAP[part]||part);return mapped}))]));
   const mixer=new THREE.AnimationMixer(group),actions=Object.fromEntries(Object.entries(clips).map(([name,clip])=>[name,mixer.clipAction(clip)]));
@@ -43,7 +46,8 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
     ageMorph=aging['caucasian-male-child'];
     for(const part of deformMeshes)for(const [name,index] of Object.entries(part.morphTargetDictionary))
       part.morphTargetInfluences[index]=clamp((aging[name]||0)+(name.startsWith('caucasian-male-')||name==='Age12'||name==='Age70'?0:Number(morphs[name])||0),0,1);
-    const modelHeight=135.65*aging['caucasian-male-child']+174.813*aging['caucasian-male-young']+171.824*aging['caucasian-male-old'];
+    const modelHeight=(135.65*aging['caucasian-male-child']+174.813*aging['caucasian-male-young']+171.824*aging['caucasian-male-old'])
+      *(1-.14*aging.Age12-.045*aging.Age70);
     heightScale=physical.height/modelHeight;
     const width=clamp(physical.weight/(physical.height*.30),.76,1.28);
     group.scale.set(width,heightScale,width);
