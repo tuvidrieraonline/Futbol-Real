@@ -35,7 +35,7 @@ with sync_playwright() as playwright:
     page.wait_for_timeout(600)
     page.locator('#playerPreview').screenshot(path=str(OUT / 'perfil-antes.png'))
     for _ in range(3):
-        page.locator('#rotateRight').click()
+        page.locator('#rotateLeft').click()
     age_signatures = []
     for years in (12, 13, 15, 20, 40, 60, 80):
         page.locator('#previewAge').evaluate(

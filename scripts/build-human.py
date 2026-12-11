@@ -82,6 +82,19 @@ for i, point in enumerate(young.data):
         fade = min(1, (z-.27)/.055, (.53-z)/.055, (.30-abs(x))/.06)
         point.co.y = y + (max(y, -.105)-y) * max(0, fade)
 
+# Correct the *combined* twelve-year-old surface. The childhood and young
+# macro targets are additive glTF deltas, so flattening Age12 alone leaves
+# the two inherited adult chest lobes visible through the jersey.
+child = body.data.shape_keys.key_blocks['caucasian-male-child']
+young_macro = body.data.shape_keys.key_blocks['caucasian-male-young']
+for i, point in enumerate(young.data):
+    x, y, z = basis.data[i].co
+    if .27 < z < .53 and abs(x) < .27 and y < -.055:
+        fade = max(0, min(1, (z-.27)/.045, (.53-z)/.045, (.27-abs(x))/.045))
+        combined = y + .7*(child.data[i].co.y-y) + .3*(young_macro.data[i].co.y-y) + .7*(point.co.y-y)
+        target = -.115 + .023*(abs(x)/.27)**2
+        point.co.y += max(0, target-combined) * fade / .7
+
 rig_data = json.loads((SOURCE / 'rig.game_engine.json').read_text())
 armature = bpy.data.armatures.new('MakeHuman game rig')
 rig = bpy.data.objects.new('Human skeleton', armature)

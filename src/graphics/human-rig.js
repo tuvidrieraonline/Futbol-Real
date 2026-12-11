@@ -48,7 +48,7 @@ export function createHumanAnimations(){return Object.freeze({
   sit:clip('sit',1,[key('leftThigh.rotation[x]',[0,.5,1],[0,-1.25,-1.25]),key('rightThigh.rotation[x]',[0,.5,1],[0,-1.25,-1.25]),key('leftShin.rotation[x]',[0,.5,1],[0,1.2,1.2])]),
   rest:clip('rest',1,[key('spine.rotation[x]',[0,.5,1],[0,-.6,-.6]),key('leftThigh.rotation[x]',[0,.5,1],[0,-.7,-.7]),key('rightThigh.rotation[x]',[0,.5,1],[0,-.7,-.7])]),
   talk:clip('talk',1.3,[key('rightArm.rotation[z]',[0,.3,.65,1,1.3],[0,-.2,-.55,-.2,0]),key('head.rotation[y]',[0,.4,.8,1.3],[0,.08,-.08,0])]),
-  kick:clip('kick',.45,[key('rightThigh.rotation[x]',[0,.15,.28,.45],[0,-.55,.85,0]),key('rightShin.rotation[x]',[0,.15,.28,.45],[0,.55,-.2,0])])
+  kick:clip('kick',.52,[key('rightThigh.rotation[x]',[0,.16,.34,.52],[0,-.25,.42,0]),key('rightShin.rotation[x]',[0,.16,.34,.52],[0,.35,-.12,0]),key('spine.rotation[x]',[0,.2,.4,.52],[0,.08,-.04,0])])
 })}
 function surfaceTextures(){
   const size=32,skin=new Uint8Array(size*size*4),cloth=new Uint8Array(size*size*4),normal=new Uint8Array(size*size*4);
