@@ -110,3 +110,7 @@ Los ojos/iris son mallas separadas sin morphs faciales; `human-model.js` desplaz
 Los tres targets macro `caucasian-male-{child,young,old}` son del mismo índice de vértices HM08 y se conservan también en camiseta, short, botines y pelo. La escala vertical compensa su altura medida (135,65/174,813/171,824 cm). Los ojos/iris, sin morph propio, siguen los desplazamientos medios de sus vértices auxiliares; este anclaje requiere revisión visual.
 
 Corrección posterior: el exportador aplica los tres macro targets directamente a los 72 vértices de cada globo ocular y desplaza cada iris por el promedio del target correspondiente. Se eliminó la compensación ocular aproximada en runtime.
+
+## Ajuste de camiseta por morph
+
+En `build-human.py`, Jersey3D conserva los índices y pesos del rig, pero su panel frontal usa la misma selección topológica en todos los targets. La profundidad proviene del décimo percentil frontal del torso central de cada shape key, más 0,014 m de holgura. Se evitan coordenadas absolutas adultas sobre el niño. `human-preview.js` deriva el foco de cámara de la altura estimada y del zoom; no modifica la identidad persistida. Diagnósticos de editor y mundo exponen pesos geométricos para la prueba de continuidad.

@@ -169,20 +169,28 @@ def garment(name, mat, include, offset, keep_morphs):
     for key in list(cloth.data.shape_keys.key_blocks)[1:]:
         if key.name not in keep_morphs:
             cloth.shape_key_remove(key)
+    reference_positions = [point.co.copy() for point in cloth.data.shape_keys.key_blocks['Basis'].data]
+    torso_indices = [i for i, point in enumerate(body.data.shape_keys.key_blocks['Basis'].data)
+                     if .22 < point.co.z < .46 and abs(point.co.x) < .07 and point.co.y < -.03]
+    assert torso_indices
     for key in cloth.data.shape_keys.key_blocks:
+        if name == 'Jersey3D':
+            source = body.data.shape_keys.key_blocks[key.name]
+            depths = sorted(source.data[i].co.y for i in torso_indices)
+            front_depth = depths[int(len(depths) * .1)] - .014
         for i, vertex in enumerate(cloth.data.vertices):
             co = key.data[i].co
             co += vertex.normal * offset
             if name == 'Jersey3D':
-                # Tailor a loose front panel across the adolescent chest.
-                # The anatomical base has defined pectorals that should not
-                # print through fabric. Fade the correction at the seams.
-                x, y, z = co
+                # Same torso topology at every age; the cloth depth follows
+                # each anatomical target instead of using one adult offset.
+                x, y, z = reference_positions[i]
                 if .19 < z < .57 and abs(x) < .29 and y < -.06:
-                    fade_z = min(1, (z-.19)/.045, (.57-z)/.055)
-                    fade_x = min(1, (.29-abs(x))/.045)
+                    fade_z = min(1, (z-.19)/.055, (.57-z)/.055)
+                    fade_x = min(1, (.29-abs(x))/.055)
                     weight = max(0, min(fade_z, fade_x))
-                    co.y = y * (1-weight) + (-.20 + .015*(abs(x)/.29)**2) * weight
+                    target = front_depth + .018*(abs(x)/.29)**2
+                    co.y = co.y * (1-weight) + target * weight
     return cloth
 
 jersey = garment('Jersey3D', shirt, lambda p: .11 < p[2] < .57 and abs(p[0]) < .48 and (abs(p[0]) < .34 or p[2] > .28), .009,
@@ -204,15 +212,28 @@ hair.data.materials.clear()
 hair.data.materials.append(material('Hair', (.11, .075, .052), .72, detail_image('Hair strands', 'hair')))
 scalp = bmesh.new()
 scalp.from_mesh(hair.data)
-bmesh.ops.delete(scalp, geom=[face for face in scalp.faces
-    if sum(vertex.co.z for vertex in face.verts) / len(face.verts) < .75 + .035 * abs(sum(vertex.co.x for vertex in face.verts) / len(face.verts))], context='FACES')
+def below_hairline(face):
+    x,y,z = (sum(vertex.co[i] for vertex in face.verts)/len(face.verts)
+             for i in range(3))
+    front = max(0, min(1, (-y-.02)/.12))
+    center = (1-min(1,abs(x)/.18))**1.4
+    return z < .73 + front*(.052+.031*center) + .006*math.sin(31*x)
+bmesh.ops.delete(scalp, geom=[face for face in scalp.faces if below_hairline(face)], context='FACES')
 scalp.to_mesh(hair.data)
 scalp.free()
 hair.data.update()
 for key in hair.data.shape_keys.key_blocks:
     for i, vertex in enumerate(hair.data.vertices):
-        key.data[i].co += vertex.normal * (.012 + .012 * max(0, min(1, (vertex.co.z-.75)/.22)))
+        crown = max(0, min(1, (vertex.co.z-.76)/.22))
+        wave = math.sin(49*vertex.co.x+13*vertex.co.y)*math.sin(29*vertex.co.y-7*vertex.co.x)
+        key.data[i].co += vertex.normal * (.013+.024*crown+.005*crown*wave)
 hair.modifiers.new('Hair volume', 'SOLIDIFY').thickness = .006
+
+# HM08 imports with flat face normals. Keep the anatomical topology and
+# interpolate normals across its polygons, including all separate garments.
+for obj in (body, jersey, shorts3d, boots3d, hair):
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
 
 for eye_name in ('helper-l-eye', 'helper-r-eye'):
     eye = bpy.data.objects[eye_name]

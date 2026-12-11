@@ -95,3 +95,5 @@ Se añadió un primer pase de materiales, ojos y prendas 3D al jugador juvenil, 
 Implementación parcial: vista anual 12–80, morphs interpolados y evolución corporal conectados al mismo rig. Pendiente: revisión visual real, reconstrucción anatómica y validación de materiales, prendas, cabello, expresiones y locomoción a lo largo de todas las edades. La etapa 06.1 permanece abierta.
 
 06.1 sigue en implementación parcial tras incorporar objetivos macro anatómicos CC0 para edades 12–80; la aceptación depende de revisar capturas del HTML y deformación en movimiento.
+
+06.1 permanece en implementación parcial: se corrigió la profundidad fija de la camiseta sobre el pecho juvenil, se suavizaron normales y se amplió el encuadre del editor. Falta aceptación visual de silueta, pelo, prendas y deformación en movimiento con GPU real.

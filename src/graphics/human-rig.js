@@ -34,7 +34,12 @@ function key(track,times,values){return new THREE.NumberKeyframeTrack(track,time
 function clip(name,duration,tracks){return new THREE.AnimationClip(name,duration,tracks)}
 function cycle(name,amplitude,frequency=1){const t=[0,.25,.5,.75,1].map(v=>v/frequency),v=[0,amplitude,0,-amplitude,0];return clip(name,1/frequency,[key('leftThigh.rotation[x]',t,v),key('rightThigh.rotation[x]',t,v.map(n=>-n)),key('leftShin.rotation[x]',t,[.03,.08,.35,.12,.03]),key('rightShin.rotation[x]',t,[.35,.12,.03,.08,.35]),key('leftArm.rotation[x]',t,v.map(n=>-n*.65)),key('rightArm.rotation[x]',t,v.map(n=>n*.65)),key('spine.rotation[z]',t,[0,.03,0,-.03,0])])}
 export function createHumanAnimations(){return Object.freeze({
-  idle:clip('idle',2,[key('chest.rotation[x]',[0,1,2],[0,.025,0])]),
+  idle:clip('idle',2,[
+    key('chest.rotation[x]',[0,1,2],[0,.018,0]),
+    key('spine.rotation[z]',[0,1,2],[-.012,.012,-.012]),
+    key('leftArm.rotation[x]',[0,1,2],[.045,.06,.045]),
+    key('rightArm.rotation[x]',[0,1,2],[-.045,-.06,-.045])
+  ]),
   walk:cycle('walk',.38),run:cycle('run',.75,1.45),
   accelerate:clip('accelerate',.35,[key('spine.rotation[x]',[0,.18,.35],[0,.12,.03])]),
   brake:clip('brake',.38,[key('spine.rotation[x]',[0,.16,.38],[0,-.14,0])]),

@@ -89,3 +89,7 @@ Se incorporaron tres morphs anatómicos oficiales de MakeHuman (niño, adulto jo
 La revisión visual del primer GLB macro encontró ojos fuera de las cuencas. El exportador ahora deforma cada ojo con sus 72 índices HM08 y acompaña el iris; pendiente nueva captura y aceptación visual.
 
 La segunda revisión de cinco edades confirmó los ojos alineados y reveló rostro juvenil aún adulto y pecho de camiseta poco creíble. Se reforzó el target infantil y se dio más holgura uniforme a la prenda; no está aceptado visualmente.
+
+## 2026-12-11 — corrección de torso juvenil (06.1 parcial)
+
+La causa de la punta era un panel frontal de camiseta a -0,20 m para todos los morphs, frente a un torso infantil cercano a -0,12 m. Se calcula la profundidad del pecho de cada target y se añade 1,4 cm de holgura, con transición continua en bordes. Se suavizaron normales de cuerpo/prendas/pelo; el cuero cabelludo tiene nacimiento curvo y volumen variable. El editor muestra cuerpo entero y retrato continuo. Pruebas locales 82/82 y build/smoke pasan; evaluación visual del nuevo HTML pendiente de CI.

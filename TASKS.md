@@ -152,3 +152,7 @@
 
 - Comparar las cinco edades con el nuevo morph macro CC0 en primer plano y perfil; corregir ojos, cuello, hombros, pecho, prendas y pelo.
 - Adaptar o esculpir variantes anatómicas para rostros/géneros diversos sin depender de un único target caucásico masculino.
+
+- Revisar perfil de 12 años en la nueva captura: si aún hay punta o penetración, rediseñar la topología de camiseta y ocultar superficies cubiertas de piel sin romper rig/guardados.
+- Mejorar peinado con mechones o tarjetas capilares originales/licenciadas y geometría de nacimiento, no sólo la cáscara suavizada.
+- Verificar manos, hombros, rodillas y shorts en giro, carrera y remate con captura de GPU real; volver a iterar donde haya colisiones.

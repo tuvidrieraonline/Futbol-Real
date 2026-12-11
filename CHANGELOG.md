@@ -63,3 +63,10 @@
 - Se integraron objetivos anatómicos CC0 originales MakeHuman de niño, adulto joven y mayor al GLB y a la ropa esquelética. La interpolación anual reemplaza las deformaciones sintéticas de edad en runtime.
 
 - Ojos e iris ahora contienen morphs de edad exportados con el GLB; se quitó el desplazamiento ocular aproximado en JavaScript.
+
+## 2026-12-11 — primer juvenil, ajuste del cuerpo
+
+- Frente de camiseta ajustado a cada morph anatómico para evitar el pecho fijo en punta.
+- Normales suaves en cuerpo, ropa y pelo; nacimiento de pelo menos recto y relieve corto.
+- Cámara del editor abre en cuerpo entero y acerca al rostro de forma continua; idle con movimiento leve de brazos y columna.
+- Registro visual ampliado a 12, 13, 15, 20, 40, 60 y 80 y antes/después frontal y lateral; prueba de morph de camiseta y mundo.

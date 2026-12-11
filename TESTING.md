@@ -228,3 +228,14 @@ Nueva compilación local `blender -b -t 2 --python-exit-code 1 --python scripts/
 Primera revisión visual del macro GLB en CI: ojos fuera de la cara a 12–80, por lo que esa compilación no es aceptable. Corrección local: ojos e iris tienen targets de edad; prueba `human-asset` confirma los seis flujos geométricos. Repetir grabación de Chromium para validar posición real.
 
 Tras corregir los ojos, las cinco capturas de CI los muestran alineados. Persisten apariencia adulta a los 12 y penetración/volumen antinatural en el pecho de la camiseta; nueva mezcla juvenil y frente de prenda necesitan revisión visual en CI.
+
+## 2026-12-11 — ajuste visual del primer juvenil
+
+| Prueba | Resultado local | Pendiente |
+|---|---|---|
+| Medición Blender, mismo torso y targets HM08 | A los 12, el frente central de camiseta pasó de ~5,8 cm a ~2,8 cm por delante del pecho en el corte de 0,29 m; la fuente era la profundidad fija -0,20 m | Confirmar silueta de perfil en HTML |
+| `blender -b -t 2 --python-exit-code 1 --python scripts/build-human.py` | GLB exportado con rig, morphs y prendas separadas | GPU real |
+| `npm test`, `npm run check`, `npm run build`, `npm run smoke` | 82/82 y compilación/HTTP pasan | Revisión visual |
+| `scripts/record-youth.py` | Preparado para Chromium CI: siete edades, frente/perfil antes/después, morphs de cara/torso/jersey, cancha y reabrir guardado | Aún no ejecutado en esta revisión |
+
+No se declara calidad FC 27. Materiales, pelo y topología de prendas necesitan revisión artística. No se probó en teléfono/Edge físico.
