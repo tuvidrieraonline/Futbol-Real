@@ -184,13 +184,13 @@ def garment(name, mat, include, offset, keep_morphs):
             cloth.shape_key_remove(key)
     reference_positions = [point.co.copy() for point in cloth.data.shape_keys.key_blocks['Basis'].data]
     torso_indices = [i for i, point in enumerate(body.data.shape_keys.key_blocks['Basis'].data)
-                     if .24 < point.co.z < .49 and abs(point.co.x) < .23 and point.co.y < -.03]
+                     if .22 < point.co.z < .46 and abs(point.co.x) < .07 and point.co.y < -.03]
     assert torso_indices
     for key in cloth.data.shape_keys.key_blocks:
         if name == 'Jersey3D':
             source = body.data.shape_keys.key_blocks[key.name]
             depths = sorted(source.data[i].co.y for i in torso_indices)
-            front_depth = depths[int(len(depths) * .04)] - .014
+            front_depth = depths[int(len(depths) * .1)] - .014
         for i, vertex in enumerate(cloth.data.vertices):
             co = key.data[i].co
             co += vertex.normal * offset
@@ -198,11 +198,11 @@ def garment(name, mat, include, offset, keep_morphs):
                 # Same torso topology at every age; the cloth depth follows
                 # each anatomical target instead of using one adult offset.
                 x, y, z = reference_positions[i]
-                if .17 < z < .61 and abs(x) < .32 and y < -.045:
-                    fade_z = min(1, (z-.17)/.045, (.61-z)/.045)
-                    fade_x = min(1, (.32-abs(x))/.06)
+                if .19 < z < .57 and abs(x) < .29 and y < -.06:
+                    fade_z = min(1, (z-.19)/.055, (.57-z)/.055)
+                    fade_x = min(1, (.29-abs(x))/.055)
                     weight = max(0, min(fade_z, fade_x))
-                    target = front_depth + .023*(abs(x)/.32)**2
+                    target = front_depth + .018*(abs(x)/.29)**2
                     co.y = co.y * (1-weight) + target * weight
     return cloth
 
