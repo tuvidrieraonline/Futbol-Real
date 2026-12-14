@@ -48,6 +48,7 @@ test('packaged human has a skin, UVs and real morph position streams for every e
     assert.ok(node?.skin!==undefined && node.mesh!==undefined, label+' must follow the head rig');
     const targets=gltf.meshes[node.mesh].extras?.targetNames||[];
     for(const age of ['child','young','old'])assert.ok(targets.includes('caucasian-male-'+age), label+' must follow '+age);
+    assert.ok(targets.includes('Age70'), label+' must follow the senior head correction');
   }
   const scalp = gltf.nodes.find(node => node.name === 'HairCap');
   assert.ok(scalp && scalp.skin !== undefined && scalp.mesh !== undefined);

@@ -36,7 +36,14 @@ export function createImportedHumanRig(identity={},club='Peñarol'){
   // angle as the base pose so idle, walk, run and kick all inherit it.
   if(bones.upperarm_l&&bones.upperarm_r){bones.upperarm_l.rotation.z=1.03;bones.upperarm_r.rotation.z=-1.03}
   const original=createHumanAnimations(),clips=Object.fromEntries(Object.entries(original).map(([name,clip])=>[name,new THREE.AnimationClip(name,clip.duration,clip.tracks.map(track=>{
-    const mapped=track.clone(),part=track.name.split('.')[0];mapped.name=track.name.replace(part,MAP[part]||part);return mapped}))]));
+    const mapped=track.clone(),part=track.name.split('.')[0],boneName=MAP[part]||part;
+    mapped.name=track.name.replace(part,boneName);
+    // The source clips are offsets around a neutral pose. MakeHuman bones
+    // have nonzero rest Euler angles (the thigh is almost 180 degrees on X).
+    // Absolute zero tracks flipped the entire leg during a kick.
+    const axis=/\.rotation\[([xyz])\]/.exec(track.name)?.[1],rest=bones[boneName]?.rotation[axis];
+    if(axis&&Number.isFinite(rest))for(let i=0;i<mapped.values.length;i++)mapped.values[i]+=rest;
+    return mapped}))]));
   const mixer=new THREE.AnimationMixer(group),actions=Object.fromEntries(Object.entries(clips).map(([name,clip])=>[name,mixer.clipAction(clip)]));
   for(const name of ['jump','kick','accelerate','brake','turn','sit','rest']){actions[name].setLoop(THREE.LoopOnce,1);actions[name].clampWhenFinished=true}
   actions.idle.play();let current='idle',lastTime=null,lastSpeed=0,lastYaw=0,lastAppearance='',heightScale=1,ageMorph=1;

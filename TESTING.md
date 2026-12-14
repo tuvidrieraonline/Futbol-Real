@@ -239,3 +239,11 @@ Tras corregir los ojos, las cinco capturas de CI los muestran alineados. Persist
 | `scripts/record-youth.py` | Preparado para Chromium CI: siete edades, frente/perfil antes/después, morphs de cara/torso/jersey, cancha y reabrir guardado | Aún no ejecutado en esta revisión |
 
 No se declara calidad FC 27. Materiales, pelo y topología de prendas necesitan revisión artística. No se probó en teléfono/Edge físico.
+
+## Revisión visual posterior, 06.1
+
+La CI 48691226134 compiló el GLB y el HTML y ejecutó `scripts/record-youth.py` en Chromium headless con SwiftShader desde `file://`. Produjo capturas de 12, 13, 15, 20, 40, 60 y 80 años, frente/perfil antes y después, cancha y WebM. El guion verificó las influencias geométricas de nariz, mentón, torso y camiseta, recorrió cancha/partido y reabrió el guardado con los tres cambios conservados. Las pruebas de Node pasaron 82/82.
+
+La inspección manual de esas capturas **rechaza la calidad visual**: a los 12 persisten formas pronunciadas en el pecho de la camiseta, línea de pelo de casco y cara poco natural; a los 80 los ojos quedan por encima de la cara; el fotograma del remate muestra la pierna casi vertical también en rivales. La causa de la pierna es que los clips de Euler aplicaban cero absoluto sobre el rig MakeHuman, cuyos muslos tienen rotaciones base cercanas a 180°. Se añadió el ángulo de reposo a las pistas importadas y el morph `Age70` a ojos/iris. Estas dos correcciones requieren nueva inspección del HTML en Chromium antes de considerarlas verificadas. La camiseta y el peinado requieren reconstrucción artística de malla y cabello; el suavizado de normales y la textura actual no los resuelven.
+
+No se probó en Chrome/Edge con GPU real, teléfono físico ni se midió fluidez representativa. La etapa sigue parcial y el personaje no alcanza la referencia FC 27.

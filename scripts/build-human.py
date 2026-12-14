@@ -258,6 +258,11 @@ for eye_name in ('helper-l-eye', 'helper-r-eye'):
         key = eye.shape_key_add(name=name)
         for i in range(72):
             key.data[i].co += offsets.get(start+i, Vector((0, 0, 0)))
+    senior = eye.shape_key_add(name='Age70')
+    for i, vertex in enumerate(eye.data.shape_keys.key_blocks['Basis'].data):
+        x, y, z = vertex.co
+        h = max(0, min(1, (z - .15) / .4))
+        senior.data[i].co = (x*.98, y + .045*h, z*(1-.045*h))
     eye.data.materials.append(material('Sclera '+eye_name, (.82, .82, .77), .22))
     eye.vertex_groups.new(name='head').add(list(range(len(eye.data.vertices))), 1, 'REPLACE')
     eye.parent = rig
@@ -297,6 +302,11 @@ for eye_name in ('Eye l-eye', 'Eye r-eye'):
         shift = sum((offsets.get(start+i, Vector((0, 0, 0))) for i in range(72)), Vector((0, 0, 0))) / 72
         for point in key.data:
             point.co += shift
+    senior = iris.shape_key_add(name='Age70')
+    for i, vertex in enumerate(iris.data.shape_keys.key_blocks['Basis'].data):
+        x, y, z = vertex.co
+        h = max(0, min(1, (z - .15) / .4))
+        senior.data[i].co = (x*.98, y + .045*h, z*(1-.045*h))
     iris.data.materials.append(material('Pupil', (.012, .01, .009), .12))
     iris.data.materials.append(material('Iris', (.19, .11, .055), .22))
     for polygon in iris.data.polygons:
